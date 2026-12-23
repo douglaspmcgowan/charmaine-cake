@@ -27,7 +27,7 @@ from them into your folder, never edit there.
 Use her real cakes: `docs/her-cakes.jpg` shows them, `media-inbox/crops/NNN.png` are the photos (only 220 px, so show them
 at 240 px or less) and `media-inbox/catalog.json` has names, occasions and descriptions. Do not use 050. Lead
 with 005, 036, 009, 015, 023, 031, 003, 025, 043. Her signature is objects made of cake: a gramophone, a crown on a pillow, a hat.
-The generic cakes in the shared kitchen are for scenery only. The business name is probably "Crafty Cakes": use it.
+The generic cakes in the shared kitchen are for scenery only. The business name is "Charmaine's Cakes": use it.
 
 ## Deliver, in `mockups/<your-concept>/`
 

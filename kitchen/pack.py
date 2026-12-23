@@ -46,7 +46,7 @@ def pack(demo):
     html = read('index.html')
     table = {}
     for folder, dirs, files in os.walk(here):
-        dirs[:] = [d for d in dirs if d != 'src']
+        dirs[:] = [d for d in dirs if d not in ('src', 'turn', 'make', 'test')]      # the two runs of pictures stay as files; publish them beside the page
         for f in files:
             path = os.path.relpath(os.path.join(folder, f), here)
             if os.path.splitext(f)[1] in ('.webp', '.png', '.jpg', '.svg', '.json', '.glb') and f != 'poster.jpg':

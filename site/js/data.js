@@ -1,6 +1,6 @@
 /* data.js: everything Charmaine would change. Lists marked sample are placeholders until she sends hers. */
 window.CC = window.CC || {};
-CC.NAME = 'Crafty Cakes';
+CC.NAME = 'Charmaine’s Cakes';
 CC.OCCASIONS = ['Birthday', 'Wedding', 'Baby shower', 'Christening', 'Communion', 'Christmas', 'Another occasion'];
 CC.COLOURS = { chalk: ['Chalk white', '#f8f1e2'], butter: ['Butter yellow', '#f6cc5e'], blush: ['Blush', '#f5b9a0'], persimmon: ['Persimmon', '#ee6334'], sky: ['Sky blue', '#a4baf2'], cornflower: ['Cornflower', '#5b7fe0'], mint: ['Mint', '#a9d8bd'], lilac: ['Lilac', '#c3a6de'], cherry: ['Cherry red', '#b52a20'], chocolate: ['Chocolate', '#62351c'] };
 CC.SPONGES = { vanilla: ['Vanilla', '#efd084'], chocolate: ['Chocolate', '#5d311b'], lemon: ['Lemon', '#f4da62'], velvet: ['Red velvet', '#a42b22'], carrot: ['Carrot', '#c98a48'] };                                    // sample

@@ -15,7 +15,7 @@ Source: a screen recording of the `cee_crafty_cakes` Instagram feed, 56 cakes, S
 to September 2015 (`media-inbox/SUMMARY.md`). About 21 of them are objects made of cake: a
 gramophone, a stiletto, a crown on a pillow, a carousel, a briefcase of cash, a hat, a crib.
 Her signature is "that can't be cake". The site should be built on that, not on generic
-piped or floral cakes. The captions call the business "Crafty Cakes"; confirm the name.
+piped or floral cakes. The business is called Charmaine's Cakes.
 The recording is 220 px wide: good for planning, too small to publish. Originals are needed.
 
 ## Leading concept: a room where everything is cake

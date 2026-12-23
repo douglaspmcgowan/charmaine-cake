@@ -1,6 +1,5 @@
-/* cake3d.js: cakes with real depth. Two of them:
-   striped(): a model of the black and white cake in photograph 025, in stages from bare sponge to flowers
-   order(o):  the cake somebody is ordering, which can also be cut
+/* cake3d.js: the cake on the order form, with real depth.
+   orderCake(o) builds it and cutCake cuts it.
    Everything is built here from numbers; there are no model files. */
 import * as T from '../vendor/three.module.min.js';
 const CC = window.CC, PI = Math.PI, TAU = PI * 2, calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -27,8 +26,6 @@ const bump = k => once('t' + k, () => texture({ knifed, crumb, rolled }[k]()));
 const M = {
   fondant: c => new T.MeshPhysicalMaterial({ color: col(c), roughness: .52, bumpMap: bump('rolled'), bumpScale: 1.2, sheen: .35, sheenRoughness: .6, sheenColor: col('#ffe9d8'), envMapIntensity: .9 }),
   butter: c => new T.MeshPhysicalMaterial({ color: col(c), roughness: .46, bumpMap: bump('knifed'), bumpScale: 3, clearcoat: .18, clearcoatRoughness: .5, envMapIntensity: .85 }),
-  sponge: c => new T.MeshStandardMaterial({ color: col(c), roughness: .95, bumpMap: bump('crumb'), bumpScale: 3.4, envMapIntensity: .6 }),
-  gel: c => new T.MeshPhysicalMaterial({ color: col(c), roughness: .16, clearcoat: .8, clearcoatRoughness: .1 }),
   icing: c => new T.MeshPhysicalMaterial({ color: col(c), roughness: .4, clearcoat: .15, clearcoatRoughness: .4 }),
   sugar: () => new T.MeshPhysicalMaterial({ vertexColors: true, roughness: .62, side: T.DoubleSide, sheen: .5, sheenRoughness: .5, sheenColor: col('#fff0dd'), envMapIntensity: .8 }),
   steel: () => new T.MeshPhysicalMaterial({ color: col('#e9edf3'), metalness: .72, roughness: .26, envMapIntensity: 1.5 }),
@@ -48,7 +45,6 @@ const wall = (r, h, y, { round = .07, cover = 0, foot = .55 } = {}) => {   // pr
   const p = []; for (let i = 0; i <= 14; i++) { const k = i / 14; p.push([r, y + k * (h - round), 1, 0, mix(foot, 1, sat(k * h / .13))]); } for (let i = 1; i <= 7; i++) { const a = i / 7 * PI / 2; p.push([r - round + Math.cos(a) * round, y + h - round + Math.sin(a) * round, Math.cos(a), Math.sin(a)]); }
   const rin = r - round; for (let i = 1; i <= 10; i++) { const q = rin * (1 - i / 10); p.push([q, y + h, 0, 1, cover ? mix(.45, 1, sat((q - cover) / .12)) : 1]); } return p;
 };
-const wind = (mesh, t) => { const { m, per } = mesh.geometry.userData; mesh.geometry.setDrawRange(0, Math.round(m * sat(t)) * per); mesh.visible = t > .001; };
 const tube = (pts, rad, mat, ribs = 0, side = 8) => {                       // icing out of a nozzle along a list of points
   const c = new T.CatmullRomCurve3(pts, false, 'centripetal'), n = Math.max(6, pts.length * 3), fr = c.computeFrenetFrames(n), P = [], I = [], s = ribs ? ribs * 4 : side;
   for (let i = 0; i <= n; i++) { const t = i / n, p = c.getPointAt(t), R = (typeof rad === 'function' ? rad(t) : rad) * (i === 0 || i === n ? .25 : 1); for (let j = 0; j < s; j++) { const a = j / s * TAU, q = R * (1 + (ribs ? .16 * Math.cos(a * ribs + t * n * .12) : 0)); P.push(p.x + q * (Math.cos(a) * fr.normals[i].x + Math.sin(a) * fr.binormals[i].x), p.y + q * (Math.cos(a) * fr.normals[i].y + Math.sin(a) * fr.binormals[i].y), p.z + q * (Math.cos(a) * fr.normals[i].z + Math.sin(a) * fr.binormals[i].z)); } }
@@ -87,25 +83,6 @@ const stand = (ribbon = '#15121a') => {
   g.traverse(o => { o.castShadow = o.receiveShadow = true; }); return g;
 };
 const shade = g => { g.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); return g; };
-
-/* ---------- her striped cake, in stages ---------- */
-CC.striped = () => {
-  const g = new T.Group(), TIERS = [[.90, .80, 0, 3], [.70, .72, .80, 3], [.525, .70, 1.52, 3]], bits = { sponge: [], fill: [], coat: [], skin: [], band: [], flower: [] }; g.add(stand());
-  const jam = M.gel('#a3152f'), cream = M.icing('#f8ecd0'); let k = 0;
-  TIERS.forEach(([r, h, y, n], ti) => { const up = TIERS[ti + 1]?.[0] || 0, lh = (h - .10) / 3;
-    for (let i = 0; i < 3; i++) { const g0 = new T.Group(), m = new T.Mesh(turned([[0, 0], [r - .10, 0, 0, 0, .8], ...wall(r - .065, lh - .012, 0, { round: .025, foot: .75 }).map(p => p)], { seg: 96, lift: (u, v) => .010 * n2(u * 60, v * 14) }), M.sponge(['#e9bd70', '#e4b465', '#e7ba6c'][i])); m.material.vertexColors = true; g0.add(m); g0.position.y = y + i * (lh + .03); g0.userData = { y: g0.position.y, i, ti }; bits.sponge.push(g0); g.add(g0);
-      if (i < 2) { const f = new T.Mesh(turned([[0, -.004], [r - .075, -.004], [r - .05, .010], [r - .045, .022], [r - .06, .034], [0, .036]], { seg: 96, lift: (u) => 0 }), i ? cream : jam); f.position.y = y + i * (lh + .03) + lh - .008; f.userData = { y: f.position.y, i, ti }; bits.fill.push(f); g.add(f); } }
-    const K = knifed(), coat = new T.Mesh(turned(wall(r - .012, h - .008, y, { cover: up }), { seg: 220, lift: (u, v) => .030 * (smp(K, u, v) - .4) }), M.butter('#f6e8c6')); coat.material.vertexColors = true; coat.material.bumpScale = 2.4; bits.coat.push(coat); g.add(coat);
-    const skin = new T.Mesh(turned(wall(r + .010, h, y, { cover: up }), { seg: 160, lift: (u, v) => .010 * n2(Math.sin(u * TAU) * 2.4 + ti * 5, Math.cos(u * TAU) * 2.4 + v * 3) }), M.fondant('#f8f4ea')); skin.material.vertexColors = true; bits.skin.push(skin); g.add(skin);
-    for (let i = 0; i < n; i++) { const bh = h / (n * 2) * 1.04, by = y + h - .115 - bh * .5 - i * h / n + .01, R0 = r + .014, th = .013, e = .008, p = [[R0 - .012, by - bh / 2], [R0 + th - e * .3, by - bh / 2], [R0 + th, by - bh / 2 + e], [R0 + th, by], [R0 + th, by + bh / 2 - e], [R0 + th - e * .3, by + bh / 2], [R0 - .012, by + bh / 2]], w = i * 3.7 + ti * 9; const geo = turned(p, { seg: 160 }), A = geo.attributes.position; for (let q = 0; q < A.count; q++) { const a = Math.atan2(A.getX(q), A.getZ(q)); A.setY(q, A.getY(q) + .011 * Math.sin(a + w) + .005 * Math.sin(a * 3 + w * 2)); const d = 1 + .010 * n2(Math.sin(a) * 2.4 + ti * 5, Math.cos(a) * 2.4 + 1.5) / R0; A.setX(q, A.getX(q) * d); A.setZ(q, A.getZ(q) * d); } geo.computeVertexNormals(); const m = new T.Mesh(geo, once('blk', () => { const q = M.fondant('#17131a'); q.roughness = .42; return q; })); m.rotation.y = .4 + i * .5; m.userData.k = k++; bits.band.push(m); g.add(m); } });
-  const F = [['lily', -.62, .60, 1.93, 1.18, .5], ['marigold', -.10, .585, 1.70, 1.12, .3], ['anemone', -.66, .74, 1.42, 1.12, .8], ['rose', -.24, .74, 1.28, .82, .2], ['marigold', .50, .76, .92, .98, 1.1], ['anemone', .50, .955, .50, 1.18, .4], ['lily', .93, .93, .66, .62, .9, ['#a3164e', '#f75f92']], ['rose', .28, .955, .26, .72, .7]];
-  F.forEach(([kind, a, r, y, s, spin, c], i) => { const f = flower(kind, c, s, i + 2), h = stick(f, a, r, y, .22, spin); h.userData.f = f; bits.flower.push(h); g.add(h); });
-  const top = new T.Group(), steel = M.steel(); for (const s of CC.GLYPHS.S.s) { const pts = s.filter((_, i) => i % 4 === 0 || i === s.length - 1).map(p => new T.Vector3((p[0] - CC.GLYPHS.S.w / 2) * .00058, p[1] * .00058, 0)); if (pts.length > 1) top.add(tube(pts, .021, steel, 0, 10)); } top.position.set(0, 2.24, 0); top.add(tube([new T.Vector3(0, .02, 0), new T.Vector3(0, -.1, 0), new T.Vector3(0, -.2, 0)], .010, steel)); g.add(top); shade(g);
-  // t runs 0 bare sponge, 1 filled, 2 iced, 3 covered, 4 striped, 5 flowered
-  g.stage = t => { const lift = 1 - ease(sat(t)); bits.sponge.forEach(s => { const { y, i, ti } = s.userData; s.position.y = y + (ti * .30 + i * .11) * lift; s.visible = t < 2.98; }); bits.fill.forEach(f => { const { y, i, ti } = f.userData, q = ease(sat(t * 1.8 - .15 - ti * .12 - i * .1)); f.scale.set(q, 1, q); f.visible = q > .01 && t < 2.98; f.position.y = y + (ti * .30 + i * .11) * lift; }); bits.coat.forEach((c, i) => { wind(c, (t - 1) * 1.5 - i * .22); if (t > 3.02) c.visible = false; }); bits.skin.forEach((c, i) => wind(c, (t - 2) * 1.5 - i * .22)); bits.band.forEach(b => wind(b, (t - 3) * 2.4 - b.userData.k * .155));
-    bits.flower.forEach((h, i) => { const q = sat((t - 4) * 1.9 - i * .11); h.visible = q > .001; h.userData.f.petals.forEach((p, j, all) => { const e = ease(sat(q * 2 - j / all.length)); p.scale.setScalar(Math.max(.001, e)); }); h.position.y += 0; }); const q = ease(sat((t - 4.75) * 5)); top.visible = q > .01; top.position.y = 2.24 + (1 - q) * .5; };
-  g.stage(5); g.userData.h = 2.9; return g;
-};
 
 /* ---------- the cake on the order form ---------- */
 const FLOWERS = { persimmon: [['lily'], ['marigold'], ['anemone', ['#a43c0a', '#f58a3c']], ['rose']], butter: [['marigold'], ['anemone', ['#d9c9a4', '#fffaf0']], ['marigold', ['#e2d3b0', '#fff8ea']], ['rose']], cornflower: [['anemone', ['#1c2f8f', '#5b7fe0']], ['marigold', ['#d6cdb9', '#fffaf0']], ['anemone'], ['rose']] };

@@ -16,7 +16,7 @@ One banquet table made of cake, 88 table units long, joined end to end so it nev
 - The invitation sends and saves nothing.
 
 ## What a real build needs
-- Charmaine's photographs at full size. These are 220 px, so the cookies show them small.
+- Charmaine's photographs at full size. The cookies hold renderings modelled on small copies.
 - More wedding and christening photographs. There is one wedding cake to show.
 - A decision on the branded and character cakes, which are left out until the trademark question is settled.
 - Film or stills of one real cake being cut, from a locked camera.

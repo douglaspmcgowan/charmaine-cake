@@ -152,7 +152,7 @@ function fly(from, inn) {
   return big.animate(inn ? [s, m, { transform: "none" }] : [{ transform: "none" }, s], { duration: inn ? 620 : 340, easing: "cubic-bezier(.3,.7,.25,1)" }).finished;
 }
 function open(id, src) {
-  const c = byId[id]; opened = { id, src }; big.dataset.mat = c.occ; $(".plate", big).src = ($(".plate", src) || { src: `assets/card-${c.occ}.webp` }).src; $(".pic", big).src = `assets/her/${id}.webp`; $(".pic", big).alt = `Photograph of the ${c.name} cake`; $(".name", big).textContent = c.name;
+  const c = byId[id]; opened = { id, src }; big.dataset.mat = c.occ; $(".plate", big).src = ($(".plate", src) || { src: `assets/card-${c.occ}.webp` }).src; $(".pic", big).src = `assets/her/${id}.webp`; $(".pic", big).alt = `Rendering of the ${c.name} cake`; $(".name", big).textContent = c.name;
   $("#dh").textContent = c.name; $(".occ", detail).textContent = c.when; $(".txt", detail).textContent = c.text; detail.hidden = false; detail.scrollTop = 0; src.style.opacity = 0; vel = 0; fly(src, true); for (const e of [$("main"), $("#gallery"), $("#top")]) e.inert = true; $("#dh").focus({ preventScroll: true });
 }
 async function shut() {

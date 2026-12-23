@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Crafty Cakes design tasting</title>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Charmaine’s Cakes design tasting</title>
 <meta name="claude:search" content="A tasting page for a cake website in progress. Look through the full site, a second concept, cake-themed component sets, seven rendering styles of the same cut cake, and a grid of 55 real cakes with occasion filters. Each piece opens full screen. Deep raspberry with pink frosting.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@400;600;700&display=swap">
@@ -27,14 +27,14 @@ iframe{flex:1;border:0;width:100%}dialog>img{flex:1;min-height:0;object-fit:cont
 @media(max-width:720px){header{grid-template-columns:1fr}header img{order:-1;max-height:52vh;-webkit-mask:linear-gradient(#000 75%,#0000);mask:linear-gradient(#000 75%,#0000)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<header><div><h1>Crafty Cakes design tasting</h1><p>Start with the full site. The other concept, the parts and the looks are there to borrow from.</p></div><img src="hub/styles/photo.jpg" alt="Computer render of a pink piped cake with cherries, cut open to show sponge, cream and jam"></header>
+<header><div><h1>Charmaine’s Cakes design tasting</h1><p>Start with the full site. The other concept, the parts and the looks are there to borrow from.</p></div><img src="hub/styles/photo.jpg" alt="Computer render of a pink piped cake with cherries, cut open to show sponge, cream and jam"></header>
 <nav aria-label="Sections"><a href="#site">The full site</a><a href="#concepts">Another concept</a><a href="#parts">Cake-made parts</a><a href="#looks">Looks</a><a href="#cakes">Her cakes</a></nav>
 <main>
-<section id="site" class="cream"><h2>The full site</h2><p>Every page is one sheet of icing, with the words piped or pressed into it. It has 54 of her cakes, the five steps of making one, and an order form that builds your cake in 3D.</p><button class="item wide" type="button" id="full"><img src="hub/site.jpg" alt=""><span><b>Open the site</b></span></button></section>
+<section id="site" class="cream"><h2>The full site</h2><p>Every page is made of fondant and buttercream, with the words piped or pressed into it. It has 54 of her cakes as renderings, the five steps of making one, and an order form that builds your cake in 3D.</p><button class="item wide" type="button" id="full"><img src="hub/site.jpg" alt=""><span><b>Open the site</b></span></button></section>
 <section id="concepts" class="dark"><h2>Another concept</h2><p>A small working website where you walk sideways past her cakes.</p><div class="grid" data-list="concepts"></div></section>
 <section id="parts" class="pink"><h2>Cake-made parts</h2><p>The same buttons, cards, menus and forms, made from four different kinds of cake. The big cakes in these are computer-made samples.</p><div class="grid" data-list="sets"></div></section>
-<section id="looks" class="dark"><h2>Looks</h2><p>We rendered one cake seven ways, with the same camera and the same cut. These are computer images; her real cakes are in the next section.</p><div class="grid styles" data-list="styles"></div></section>
-<section id="cakes" class="cream"><h2>Her cakes</h2><p>These 55 cakes come from a screen recording of her Instagram, 2013 to 2015. The recording is only 220 pixels wide, so the real site needs the original photos.</p><div class="chips" role="group" aria-label="Filter by occasion"></div><ul class="cakes"></ul></section>
+<section id="looks" class="dark"><h2>Looks</h2><p>We rendered one cake seven ways, with the same camera and the same cut. Her own cakes are in the next section.</p><div class="grid styles" data-list="styles"></div></section>
+<section id="cakes" class="cream"><h2>Her cakes</h2><p>These are renderings of 54 cakes she made between 2013 and 2015. Each one was modelled on her photograph. Names are left off, and logos and figures are simplified.</p><div class="chips" role="group" aria-label="Filter by occasion"></div><ul class="cakes"></ul></section>
 </main>
 <dialog id="view" aria-labelledby="vt"><div class="bar"><b id="vt"></b><button id="close">Back to the tasting</button></div></dialog>
 <script src="hub/cakes.js"></script><script src="hub/status.js"></script>
@@ -46,6 +46,6 @@ const open=(k,w)=>{dlg.querySelectorAll('iframe,img').forEach(x=>x.remove());$('
 $('#close').onclick=()=>dlg.close();dlg.addEventListener('close',()=>dlg.querySelectorAll('iframe,img').forEach(x=>x.remove()));
 for(const box of document.querySelectorAll('[data-list]')){const k=box.dataset.list;for(const w of WORK[k]){const s=el('span',{},el('h3',{textContent:w.name}));if(w.text)s.append(el('p',{textContent:w.text}));if(w.ready){if(k!=='styles')s.append(el('b',{textContent:'Open it'}))}else s.append(el('b',{textContent:'Still in the oven'}));const b=el('button',{className:'item',type:'button',disabled:!w.ready});if(w.ready)b.append(el('img',{src:pic[k](w.id),alt:'',loading:'lazy'}));b.append(s);b.onclick=()=>open(k,w);box.append(b)}}
 const group=o=>/wedding/i.test(o)?'Wedding':/birthday/i.test(o)?'Birthday':/shower/i.test(o)?'Baby shower':/christen|communion|bapt/i.test(o)?'Christening and communion':'Other',ul=$('.cakes'),chips=$('.chips');
-const show=g=>{ul.replaceChildren(...CAKES.filter(c=>g==='All'||group(c.occ)===g).map(c=>el('li',{},el('img',{src:`hub/cakes/${c.n}.jpg`,alt:c.name+' cake',loading:'lazy'}),el('b',{textContent:c.name}),group(c.occ))));chips.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.textContent===g))};
+const show=g=>{ul.replaceChildren(...CAKES.filter(c=>g==='All'||group(c.occ)===g).map(c=>el('li',{},el('img',{src:`site/assets/cakes/${c.n}.webp`,alt:'Rendering of the '+c.name+' cake',loading:'lazy'}),el('b',{textContent:c.name}),group(c.occ))));chips.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.textContent===g))};
 for(const g of ['All','Birthday','Baby shower','Christening and communion','Wedding','Other'])chips.append(el('button',{type:'button',textContent:g,onclick:()=>show(g)}));show('All');
 }</script></body></html>

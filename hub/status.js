@@ -1,7 +1,7 @@
 // The lead updates this file as work lands. ready:true makes an entry open.
 window.WORK = {
   concepts: [
-    { id: 'table', name: 'The Endless Table', text: 'You move along a banquet table that never ends. Her photographs stand on it in iced cookie frames, beside a 3D model of her striped cake.', ready: true },
+    { id: 'table', name: 'The Endless Table', text: 'You move along a banquet table that never ends. Her cakes stand on it as renderings in iced cookie frames, beside a 3D model of the striped one.', ready: true },
   ],
   sets: [
     { id: 'piped', name: 'Piped', text: 'Vintage piped borders, ruffles, bows and cherries.', ready: true },

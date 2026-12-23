@@ -1,7 +1,7 @@
 /* order.js: the order, kept in this browser until it is cleared. */
 window.CC = window.CC || {};
 (() => {
-  const KEY = 'crafty-order', fresh = { occasion: '', date: '', guests: 40, tiers: 2, finish: 'strokes', colour: 'chalk', second: 'butter', flowers: 'persimmon', sponge: 'vanilla', filling: 'raspberry', message: '', name: '', contact: '', notes: '', like: '', step: 0 };
+  const KEY = 'cake-order', fresh = { occasion: '', date: '', guests: 40, tiers: 2, finish: 'strokes', colour: 'chalk', second: 'butter', flowers: 'persimmon', sponge: 'vanilla', filling: 'raspberry', message: '', name: '', contact: '', notes: '', like: '', step: 0 };
   let o; try { o = { ...fresh, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { o = { ...fresh }; }
   const set = p => { Object.assign(o, p); try { localStorage.setItem(KEY, JSON.stringify(o)); } catch { } };
   const day = d => { const t = new Date(d + 'T12:00'); return isNaN(t) ? '' : t.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); };

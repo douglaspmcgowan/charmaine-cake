@@ -252,12 +252,6 @@ window.CAKES=[
 "style": "sport"
 },
 {
-"n": "043",
-"name": "Christening carousel",
-"occ": "christening",
-"style": "sculptural"
-},
-{
 "n": "044",
 "name": "Tuxedo 30",
 "occ": "30th birthday",

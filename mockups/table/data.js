@@ -22,7 +22,6 @@ const CAKES = [
   ["053", "birthday", "Tiara on a purple pillow", "Birthday", "A carved purple pillow with gold cord and tassels, and an openwork tiara."],
   ["026", "birthday", "Pink and gold princess", "First birthday", "Two tiers of pink with gold scrollwork, a bead border and an openwork gold crown."],
   ["010", "birthday", "White bling", "Birthday", "Three white tiers with glitter bands, gem dots and a looped bow."],
-  ["043", "christening", "Christening carousel", "Christening", "A raised canopy on twisted poles, with white horses, framed photo panels and a bead border."],
   ["007", "christening", "Christening Bible", "Christening", "A carved closed book with painted page edges, a draped cloth, modelled booties and a beaded cross."],
   ["029", "christening", "Christening train", "Christening", "A pale green cake with a modelled train that carries letters, and small bears."],
   ["035", "christening", "First Communion", "First Communion", "White quilting with small flowers, a cross on top and a pink board."],
@@ -58,7 +57,7 @@ const FLAMES = {
 };
 const TABLE = [
   ["sign", 3.2, 1.0, "birthday"], ["striped", 7.8, 2.2], ["card", 11.5, 0.9, "036"], ["card", 14.6, 1.3, "031"], ["card", 17.6, 0.9, "023"], ["card", 20.7, 1.3, "048"], ["card", 23.8, 0.9, "003"], ["card", 26.8, 1.3, "047"], ["card", 29.9, 0.9, "005"],
-  ["sign", 35.2, 1.0, "christening"], ["card", 39.6, 0.9, "043"], ["card", 42.8, 1.3, "007"], ["card", 46.0, 0.9, "029"],
+  ["sign", 35.2, 1.0, "christening"], ["card", 39.6, 0.9, "035"], ["card", 42.8, 1.3, "007"], ["card", 46.0, 0.9, "029"],
   ["sign", 51.2, 1.0, "wedding"], ["card", 55.6, 1.1, "032"], ["empty", 60.0, 1.3],
   ["sign", 67.2, 1.0, "shower"], ["card", 71.5, 0.9, "037"], ["card", 74.3, 1.3, "016"], ["card", 77.2, 0.9, "051"], ["card", 80.2, 1.3, "002"], ["card", 83.0, 0.9, "038"], ["card", 86.0, 1.3, "024"]
 ];
