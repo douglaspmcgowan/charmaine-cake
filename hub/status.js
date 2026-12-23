@@ -15,7 +15,7 @@ window.WORK = {
     { id: 'knife', name: 'Palette knife', text: 'Thick painterly buttercream and torn wafer paper.' },
   ],
   styles: [
-    { id: 'photo', name: 'Photoreal', ready: true }, { id: 'hyper', name: 'Hyperreal' }, { id: 'porcelain', name: 'Porcelain', ready: true },
-    { id: 'film', name: 'Animated film' }, { id: 'clay', name: 'Clay miniature' }, { id: 'oil', name: 'Oil painting' }, { id: 'ink', name: 'Ink and watercolour' },
+    { id: 'photo', name: 'Photoreal', ready: true }, { id: 'hyper', name: 'Hyperreal', ready: true }, { id: 'porcelain', name: 'Porcelain', ready: true },
+    { id: 'film', name: 'Animated film', ready: true }, { id: 'clay', name: 'Clay miniature', ready: true }, { id: 'oil', name: 'Oil painting' }, { id: 'ink', name: 'Ink and watercolour' },
   ],
 };

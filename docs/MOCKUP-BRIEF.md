@@ -95,3 +95,5 @@ Written with the harness `ghostwriter` skill, refined register, rules only. Thes
 - Never invent facts about the business: no made-up prices, reviews, history or promises. Placeholder quotes and prices are labelled as samples.
 - Before handing over, put the visible text (one heading or paragraph per line, headings marked `#`) in a file and run
   `python3 /home/user/doug-harness/.agents/skills/ghostwriter/scripts/check_rules.py --register refined <file>`; fix every FAIL.
+
+- Stop your own background jobs by process id only, never with pkill or a name pattern: designers share one machine and script names overlap.
