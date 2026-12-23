@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crafty Cakes</title>
+<meta name="color-scheme" content="only light">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700&family=Yeseva+One&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="img/room.webp">
+<link rel="stylesheet" href="room.css">
+</head>
+<body>
+<a class="skip" href="#list">Go to the cake list</a>
+<main id="stage">
+
+  <section id="cabinet" aria-label="Gallery" tabindex="-1">
+    <div class="post l"></div><div class="post r"></div>
+    <header>
+      <h1><img src="parts/title.webp" alt="Crafty Cakes" width="990" height="286"></h1>
+      <nav id="filters" aria-label="Occasion"></nav>
+    </header>
+    <p id="said" class="sr" aria-live="polite"></p>
+    <div id="shelves"></div>
+    <p class="note">Photos come from the cee_crafty_cakes Instagram feed.</p>
+  </section>
+
+  <section id="room" aria-label="Dressing room">
+    <div id="pan"></div>
+    <p id="line"><span class="plaque">Everything in this room is cake.</span></p>
+    <div id="dark"></div>
+  </section>
+
+  <section id="close" aria-label="Cake" tabindex="-1">
+    <canvas id="cv" role="img"></canvas>
+    <div id="slabwrap"><div id="slab"></div></div>
+    <div id="hint" aria-hidden="true"></div>
+    <article class="card" id="info"></article>
+    <div id="tools">
+      <button class="ic i0" data-do="left"><span>Turn left</span></button>
+      <button class="btn on" data-do="cut" id="cutb">Cut the cake</button>
+      <button class="ic i1" data-do="right"><span>Turn right</span></button>
+      <button class="ic i3" data-do="zoom" id="zoomb"><span>Look closer</span></button>
+    </div>
+  </section>
+
+  <section id="order" aria-label="Order a cake" tabindex="-1">
+    <article class="card"><h2>Order a cake</h2>
+      <p>This shelf is empty for now. Ordering opens later, and requests will start from this card.</p>
+      <p>You'll describe the object, the occasion and the date, and add a photo if you have one.</p>
+      <button class="btn" data-go="back">Close the card</button></article>
+  </section>
+
+  <section id="list" aria-label="Cake list" tabindex="-1">
+    <div class="card sheet"><h2>Cake list</h2><p>Every cake in the gallery is listed here by occasion.</p><div id="rows"></div></div>
+  </section>
+</main>
+<nav id="bar" aria-label="Site">
+  <button class="btn sm" data-go="room" id="b-room">Room</button>
+  <button class="btn sm" data-go="gallery" id="b-gal">Gallery</button>
+  <button class="btn sm" data-go="list" id="b-list">Cake list</button>
+</nav>
+<button class="btn sm" id="skip">Skip</button>
+<div id="halves" aria-hidden="true"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div id="knife" aria-hidden="true"></div>
+<noscript><p style="color:#f7ead2;padding:2rem">The gallery needs JavaScript.</p></noscript>
+<script type="module" src="room.js"></script>
+</body>
+</html>
