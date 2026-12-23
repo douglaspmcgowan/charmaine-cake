@@ -20,5 +20,5 @@
 .shells { --v: .1; position: relative; height: 62px; margin: 0 0 .2rem; }
 .shells i { position: absolute; inset: 0; background: url(../assets/loaders/shells.webp) 0 50% / auto 62px repeat-x; clip-path: inset(-10px calc((1 - var(--v)) * 100%) -10px 0); transition: clip-path .7s cubic-bezier(.4, .1, .3, 1); filter: drop-shadow(1px 3px 2px rgb(90 30 20 / .35)); }
 .shells b { position: absolute; left: calc(var(--v) * 100%); bottom: 50%; width: 84px; aspect-ratio: 1; margin-left: -42px; background: url(../assets/loaders/nozzle.webp) 50% 100% / contain no-repeat; transition: left .7s cubic-bezier(.4, .1, .3, 1); filter: drop-shadow(6px 9px 5px rgb(60 24 10 / .3)); }
-.cutter canvas { width: 100%; display: block; }
+.cutter canvas { width: 100%; display: block; mask: linear-gradient(to right, #0000 0, #000 3%, #000 90%, #0000 99%) intersect, linear-gradient(#000 88%, #0000 98%); }   /* the shadow fades before the picture ends */
 @media (prefers-reduced-motion: reduce) { .loader__name .ck-heading { -webkit-mask: none; mask: none; } .smear.is-on img { -webkit-mask: none; mask: none; } }
