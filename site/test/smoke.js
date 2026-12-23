@@ -1,28 +1,37 @@
-// Opens every page at two sizes, then places an order. Serve the repository root on port 8123 first.
-// NODE_PATH=$(npm root -g) node site/test/smoke.js [folder for screenshots]
-const { chromium } = require('playwright'), assert = require('assert'); const out = process.argv[2], at = (process.env.SITE || 'http://localhost:8123/site/') + 'index.html';
+// Opens every page at two sizes, places an order, and tries the site without WebGL. Serve the repository root on port 8123 first.
+// NODE_PATH=$(npm root -g) node site/test/smoke.js [pages|phone|order|orderphone|plain|motion ...] [--shots=folder]
+// SITE=http://.../index.html tests another address. Icing is drawn at a low resolution here, because test machines often have no graphics card.
+const { chromium } = require('playwright'), assert = require('assert'), at = process.env.SITE || 'http://localhost:8123/site/index.html';
+const args = process.argv.slice(2), shots = args.find(a => a.startsWith('--shots='))?.slice(8), want = args.filter(a => !a.startsWith('--')), WIDE = [1280, 800], PHONE = [390, 844];
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] }), bad = [];
-  const open = async (w, h, o = {}) => { const p = await (await b.newContext({ viewport: { width: w, height: h }, ...o })).newPage(); p.on('pageerror', e => bad.push(e.message)); p.on('console', m => m.type() === 'error' && bad.push(m.text())); p.on('response', r => r.status() >= 400 && bad.push(r.status() + ' ' + r.url())); return p; };
-  const settle = p => p.waitForFunction(() => document.getElementById('loader').hidden && !CC.spread.up, null, { timeout: 40000 }).catch(async e => { throw Error('the loader is stuck: ' + JSON.stringify(await p.evaluate(() => [location.hash, innerWidth, CC.spread.up, CC.spread.mode, loader.hidden, document.readyState]))); });
-  for (const [w, h] of [[1280, 800], [390, 844]]) {
-    const p = await open(w, h, { reducedMotion: 'reduce' }); await p.goto(at); await settle(p);
-    for (const r of ['', 'cakes', 'cakes/gramophone', 'flavours', 'order', 'about', 'care', 'contact', 'cakes/nothing', 'nothing']) {
-      await p.evaluate(r => { location.hash = '#/' + r; }, r); await p.waitForTimeout(150); await settle(p); const s = await p.evaluate(() => ({ h1: document.querySelectorAll('h1').length, wide: document.documentElement.scrollWidth - innerWidth, title: document.title }));
-      assert.equal(s.h1, 1, r + ' has one main heading'); assert(s.wide <= 0, `${r} is ${s.wide}px too wide at ${w}`); assert.equal(/not found/.test(s.title), /nothing/.test(r), r + ' title: ' + s.title);
+  const open = async ([w, h], hash = '', o = {}, plain) => {
+    const p = await (await b.newContext({ viewport: { width: w, height: h }, reducedMotion: 'reduce', ...o })).newPage(); p.setDefaultTimeout(40000);
+    p.on('pageerror', e => bad.push(e.message)); p.on('console', m => m.type() === 'error' && bad.push(m.text())); p.on('response', r => r.status() >= 400 && bad.push(r.status() + ' ' + r.url()));
+    await p.addInitScript(plain => { window.CC_SCALE = .5; if (plain) HTMLCanvasElement.prototype.getContext = () => null; }, plain); await p.goto(at + '#/' + hash, { waitUntil: 'commit' }); await still(p); return p;
+  };
+  const still = p => p.waitForFunction(() => window.CC?.still?.(), null, { timeout: 40000 }), cake = p => p.waitForSelector('.view3d.is-on', { state: 'attached' });
+  const pages = async (size, plain) => {
+    const p = await open(size, '', {}, plain); assert.equal(await p.evaluate(() => document.documentElement.classList.contains('is-iced')), !plain, 'icing is ' + (plain ? 'off' : 'on'));
+    for (const r of ['', 'making', 'cakes', 'cakes/gramophone', 'flavours', 'order', 'about', 'care', 'contact', 'cakes/nothing', 'nothing']) {
+      await p.evaluate(r => { location.hash = '#/' + r; }, r); await p.waitForTimeout(120); await still(p); const s = await p.evaluate(() => ({ h1: document.querySelectorAll('h1').length, wide: document.documentElement.scrollWidth - innerWidth, title: document.title }));
+      assert.equal(s.h1, 1, r + ' has one main heading'); assert(s.wide <= 0, `${r} is ${s.wide}px too wide at ${size[0]}`); assert.equal(/not found/.test(s.title), /nothing/.test(r), r + ' title: ' + s.title);
     }
-    await p.context().close();
-  }
-  for (const [w, h] of [[1280, 800], [390, 844]]) {
-    const p = await open(w, h), shot = n => out && p.screenshot({ path: `${out}/order-${w}-${n}.png` }), next = async () => { await p.click('[data-next]'); await p.waitForTimeout(800); }; await p.goto(at + '#/cakes/gramophone'); await settle(p);
-    await p.click('main .ck-btn:has-text("Order one like this")'); await p.waitForTimeout(200); await settle(p); assert(await p.locator('.like').count(), 'the similar cake is carried over');
-    await next(); assert(await p.isVisible('#o-date-error'), 'an empty date is reported'); await shot(0);
-    await p.check('[name=occasion][value=Birthday]', { force: true }); await p.fill('#o-date', '2099-06-01'); await next();
-    await p.fill('#o-guests', '120'); assert.equal(await p.locator('[name=tiers]:checked').getAttribute('value'), await p.evaluate(() => String(CC.tiersFor(120)))); await p.waitForTimeout(900); await shot(1); await next(); await p.check('[name=sponge][value=chocolate]', { force: true }); await p.waitForTimeout(900); await shot(2); await next();
-    await p.check('[name=colour][value=sky]', { force: true }); await p.check('[name=finish][value=petals]', { force: true }); await p.fill('#o-message', '<b>Happy birthday'); assert.equal(await p.locator('.order__pic .message text').textContent(), '<b>Happy birthday', 'the message is written as typed'); await p.fill('#o-message', 'Happy birthday'); await p.waitForTimeout(900); await shot(3); await next();
-    await next(); assert(await p.isVisible('#o-name-error')); await p.fill('#o-name', 'Sample'); await p.fill('#o-contact', '555 010 0199'); await next(); await p.waitForTimeout(900); await shot(4);
-    await p.reload(); await settle(p); assert.match(await p.textContent('.order__at'), /6 of 6/, 'the order survives a reload'); await p.click('[data-done]'); await p.waitForTimeout(1300); await shot(5); await p.waitForSelector('[data-save]', { timeout: 15000 }); await p.waitForTimeout(500); await shot(6);
-    const [d] = await Promise.all([p.waitForEvent('download'), p.click('[data-save]')]); assert.equal(d.suggestedFilename(), 'cake-order.txt'); await p.click('[data-new]'); assert.match(await p.textContent('.order__at'), /1 of 6/); await p.context().close();
-  }
-  await b.close(); if (bad.length) { console.log([...new Set(bad)].join('\n')); process.exit(1); } console.log('every page and the order pass');
+    await p.evaluate(() => { location.hash = '#/cakes'; }); await p.waitForTimeout(120); await still(p); await p.check('[name=occasion][value=Wedding]', { force: true }); assert.equal(await p.locator('.card:visible').count(), await p.evaluate(() => CC.CAKES.filter(c => c.occasion === 'Wedding').length), 'the filter shows only weddings');
+  };
+  const order = async size => {
+    const p = await open(size, 'cakes/gramophone'), shot = n => shots && p.screenshot({ path: `${shots}/order-${size[0]}-${n}.jpg`, type: 'jpeg' }), next = async () => { await p.click('[data-next]'); await p.waitForTimeout(150); }, pick = (n, v) => p.check(`[name=${n}][value="${v}"]`, { force: true }), step = () => p.textContent('.order__at');
+    await p.click('[data-like]'); await p.waitForTimeout(120); await still(p); await cake(p); assert(await p.locator('.like').count(), 'the similar cake is carried over');
+    await next(); assert(await p.isVisible('#o-date-error'), 'an empty date is reported'); await shot(0); await pick('occasion', 'Birthday'); await p.fill('#o-date', '2099-06-01'); await next();
+    await p.fill('#o-guests', '120'); assert.equal(await p.locator('[name=tiers]:checked').getAttribute('value'), await p.evaluate(() => String(CC.tiersFor(120)))); await next(); await pick('sponge', 'chocolate'); await next();
+    await pick('colour', 'sky'); await p.fill('#o-message', '<b>Hello'); await shot(1); await next(); await next(); assert(await p.isVisible('#o-name-error'), 'an empty name is reported'); await p.fill('#o-name', 'Sample'); await p.fill('#o-contact', '555 010 0199'); await next();
+    assert.equal(await p.locator('.summary b').count(), 0, 'the message stays text'); assert.match(await p.textContent('.summary'), /<b>Hello/); await p.reload({ waitUntil: 'commit' }); await still(p); await cake(p); assert.match(await step(), /6 of 6/, 'the order survives a reload'); await shot(2);
+    await p.click('[data-finish]'); await p.waitForSelector('[data-save]'); await p.waitForTimeout(600); await shot(3); const [d] = await Promise.all([p.waitForEvent('download'), p.click('[data-save]')]); assert.equal(d.suggestedFilename(), 'cake-order.txt'); await p.click('[data-new]'); assert.match(await step(), /1 of 6/);
+  };
+  const jobs = {
+    pages: () => pages(WIDE), phone: () => pages(PHONE), plain: () => pages(WIDE, true), order: () => order(WIDE), orderphone: () => order(PHONE),
+    async motion() { const p = await open([800, 500], 'care', { reducedMotion: 'no-preference' }); await p.click('#nav a[href="#/contact"], .menu'); if (!/contact/.test(p.url())) await p.click('#nav a[href="#/contact"]'); await p.waitForTimeout(300); await still(p); assert.match(await p.title(), /Contact/); assert.equal(await p.evaluate(() => [...document.querySelectorAll('.tools img')].filter(i => i.style.visibility === 'visible').length), 0, 'the knife and bag are put away'); }
+  };
+  for (const j of want.length ? want : Object.keys(jobs)) { const t = Date.now(); await jobs[j]().catch(e => { bad.push(`${j}: ${e.message}`); }); console.log(j, ((Date.now() - t) / 1000).toFixed(0) + 's'); }
+  await b.close(); if (bad.length) { console.log([...new Set(bad)].join('\n')); process.exit(1); } console.log('all passed');
 })().catch(e => { console.error(e.message); process.exit(1); });

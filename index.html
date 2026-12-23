@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Crafty Cakes design tasting</title>
-<meta name="claude:search" content="A tasting page for a cake website in progress. Look through website concepts, cake-themed component sets, seven rendering styles of the same cut cake, and a grid of 55 real cakes with occasion filters. Finished pieces open full screen; the rest are marked as still in the oven. Deep raspberry with pink frosting.">
+<meta name="claude:search" content="A tasting page for a cake website in progress. Look through the full site, a second concept, cake-themed component sets, seven rendering styles of the same cut cake, and a grid of 55 real cakes with occasion filters. Each piece opens full screen. Deep raspberry with pink frosting.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@400;600;700&display=swap">
 <style>
@@ -27,12 +27,12 @@ iframe{flex:1;border:0;width:100%}dialog>img{flex:1;min-height:0;object-fit:cont
 @media(max-width:720px){header{grid-template-columns:1fr}header img{order:-1;max-height:52vh;-webkit-mask:linear-gradient(#000 75%,#0000);mask:linear-gradient(#000 75%,#0000)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<header><div><h1>Crafty Cakes design tasting</h1><p>Open anything that's finished and pick a favourite concept, set of parts and look (you can mix them).</p></div><img src="hub/styles/photo.jpg" alt="Computer render of a pink piped cake with cherries, cut open to show sponge, cream and jam"></header>
-<nav aria-label="Sections"><a href="#site">The full site</a><a href="#concepts">Concepts</a><a href="#parts">Cake-made parts</a><a href="#looks">Looks</a><a href="#cakes">Her cakes</a></nav>
+<header><div><h1>Crafty Cakes design tasting</h1><p>Start with the full site. The other concept, the parts and the looks are there to borrow from.</p></div><img src="hub/styles/photo.jpg" alt="Computer render of a pink piped cake with cherries, cut open to show sponge, cream and jam"></header>
+<nav aria-label="Sections"><a href="#site">The full site</a><a href="#concepts">Another concept</a><a href="#parts">Cake-made parts</a><a href="#looks">Looks</a><a href="#cakes">Her cakes</a></nav>
 <main>
-<section id="site" class="cream"><h2>The full site</h2><p>A working website built from the Palette knife parts. It has 54 of her cakes, a page for each one, flavours, an order form that draws the cake as you choose it, and icing spread and scraped by a knife between pages.</p><button class="item wide" type="button" id="full"><img src="hub/site.jpg" alt=""><span><b>Open the site</b></span></button></section>
-<section id="concepts" class="dark"><h2>Website concepts</h2><p>Each one is a small working website, with menus, buttons and frames made of cake.</p><div class="grid" data-list="concepts"></div></section>
-<section id="parts" class="pink"><h2>Cake-made parts</h2><p>Four designers each made the same buttons, cards, menus and forms from a different kind of cake.</p><div class="grid" data-list="sets"></div></section>
+<section id="site" class="cream"><h2>The full site</h2><p>Every page is one sheet of icing, with the words piped or pressed into it. It has 54 of her cakes, the five steps of making one, and an order form that builds your cake in 3D.</p><button class="item wide" type="button" id="full"><img src="hub/site.jpg" alt=""><span><b>Open the site</b></span></button></section>
+<section id="concepts" class="dark"><h2>Another concept</h2><p>A small working website where you walk sideways past her cakes.</p><div class="grid" data-list="concepts"></div></section>
+<section id="parts" class="pink"><h2>Cake-made parts</h2><p>The same buttons, cards, menus and forms, made from four different kinds of cake. The big cakes in these are computer-made samples.</p><div class="grid" data-list="sets"></div></section>
 <section id="looks" class="dark"><h2>Looks</h2><p>We rendered one cake seven ways, with the same camera and the same cut. These are computer images; her real cakes are in the next section.</p><div class="grid styles" data-list="styles"></div></section>
 <section id="cakes" class="cream"><h2>Her cakes</h2><p>These 55 cakes come from a screen recording of her Instagram, 2013 to 2015. The recording is only 220 pixels wide, so the real site needs the original photos.</p><div class="chips" role="group" aria-label="Filter by occasion"></div><ul class="cakes"></ul></section>
 </main>

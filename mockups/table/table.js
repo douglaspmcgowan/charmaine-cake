@@ -37,6 +37,7 @@ TABLE.slice().forEach(([k, px, y, a]) => {
     const sl = el("div", "slice", s), kn = el("img", "knife", s); kn.src = "assets/knife.webp"; kn.alt = ""; kn.style.cssText = `left:calc(var(--u)*${(DX * .95 - .3).toFixed(3)});bottom:calc(var(--u)*.3);width:calc(var(--u)*.6);height:calc(var(--u)*3.9)`; o.e.classList.add("cake"); cutter = { o, whole, cut, sl, kn, t: 0 }; hit(o, "Cut the birthday cake", 1.75, 2.9, openCut);
   } else pic(o.e, k);
   flames(o.e, k);
+  if (k === "striped") { o.e.style.filter = "drop-shadow(calc(var(--u)*.12) calc(var(--u)*.05) calc(var(--u)*.09) #5a10205c)"; hit(o, "Stripes and sugar flowers", 1.6, 3.4, () => open("025", $("button", o.e))); }
   if (k === "empty") { hit(o, "Order a cake for this empty stand", 1.6, 1.4, () => go("order")); const t = card({ id: "", occ: "shower", name: "Reserved" }, "div"); t.remove(); }
 });
 function hit(o, label, w, h, fn) { const b = el("button", "hit", o.e); b.setAttribute("aria-label", label); b.style.cssText = `left:calc(var(--u)*${-w});bottom:calc(var(--u)*-.4);width:calc(var(--u)*${2 * w});height:calc(var(--u)*${h + .4})`; b.addEventListener("click", () => moved || fn()); }
@@ -75,7 +76,7 @@ function step(dir) {
 }
 $("#prev").onclick = () => step(-1); $("#next").onclick = () => step(1);
 const railPills = $("#rail .pills"); occKeys.forEach(k => { const b = el("button", "pill", railPills); b.type = "button"; b.textContent = OCC[k].name; b.dataset.k = k; b.onclick = () => glide(OCC[k].x + lead(k)); });
-const lead = (k = "birthday") => vw / U > 9 ? 5.4 : stops.find(s => s.kind === k).x - OCC[k].x;      // a narrow window opens on the cake
+const lead = (k = "birthday") => vw / U > 9 ? 5.4 : stops.filter(s => !s.sign && s.x > OCC[k].x)[0].x - OCC[k].x;      // a narrow window opens on the cake
 
 addEventListener("wheel", e => { if (view !== "table" || e.ctrlKey) return; e.preventDefault(); goal = null; const d = (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) * (e.deltaMode ? 30 : 1); if (calm.matches) { x += d / U; dirty = true; } else vel = clamp(vel + d / U * 3.4, -26, 26); }, { passive: false });
 let held = null, moved = false;
@@ -151,7 +152,7 @@ function fly(from, inn) {
   return big.animate(inn ? [s, m, { transform: "none" }] : [{ transform: "none" }, s], { duration: inn ? 620 : 340, easing: "cubic-bezier(.3,.7,.25,1)" }).finished;
 }
 function open(id, src) {
-  const c = byId[id]; opened = { id, src }; big.dataset.mat = c.occ; $(".plate", big).src = $(".plate", src).src; $(".pic", big).src = `assets/her/${id}.webp`; $(".pic", big).alt = `Photograph of the ${c.name} cake`; $(".name", big).textContent = c.name;
+  const c = byId[id]; opened = { id, src }; big.dataset.mat = c.occ; $(".plate", big).src = ($(".plate", src) || { src: `assets/card-${c.occ}.webp` }).src; $(".pic", big).src = `assets/her/${id}.webp`; $(".pic", big).alt = `Photograph of the ${c.name} cake`; $(".name", big).textContent = c.name;
   $("#dh").textContent = c.name; $(".occ", detail).textContent = c.when; $(".txt", detail).textContent = c.text; detail.hidden = false; detail.scrollTop = 0; src.style.opacity = 0; vel = 0; fly(src, true); for (const e of [$("main"), $("#gallery"), $("#top")]) e.inert = true; $("#dh").focus({ preventScroll: true });
 }
 async function shut() {

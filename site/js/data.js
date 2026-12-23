@@ -17,10 +17,3 @@ CC.CARE = [                                                            // sample
   ['Allergies', 'Put every allergy in the notes on the order form. Charmaine confirms what she can make.'],
   ['Sugar flowers', 'Most sugar flowers are held on wire. Take them off before anyone eats the cake.']
 ];
-CC.SCULPTS = [
-  ['bloom', 'Persimmon peony', 'One flower covers the whole cake. It has 66 petals.', 'A cake shaped as one giant orange and gold flower on a white stand'],
-  ['swell', 'Breaking wave', 'Blue buttercream curls over, with foam along the crest.', 'A blue buttercream cake shaped as a breaking wave with white foam'],
-  ['drape', 'Tilted drapery', 'Three tiers of folded fondant lean over a ring of flowers.', 'Three tilted tiers of yellow and white draped fondant over flowers'],
-  ['moon', 'Flower ring', 'A ring of cake stands on its edge, planted along one side.', 'An upright cake ring covered in flowers on its left side'],
-  ['sail', 'Wafer staircase', 'Torn wafer paper winds round a tall blue tier.', 'A tall blue column cake wrapped in torn white wafer paper']
-];

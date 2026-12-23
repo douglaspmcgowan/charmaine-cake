@@ -1,26 +1,21 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Crafty Cakes</title>
-<meta name="description" content="Custom cakes by Charmaine: her cakes, flavours, and an order form that draws your cake."><meta name="color-scheme" content="only light">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playpen+Sans:wght@500..800&family=Sansita+Swashed:wght@700..900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kit/cake.css"><link rel="stylesheet" href="css/type.css"><link rel="stylesheet" href="css/site.css"><link rel="stylesheet" href="css/loaders.css"></head>
-<body class="ck-sides">
-<template id="blade"><svg viewBox="0 0 210 210" width="210" height="210"><defs><linearGradient id="kb" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#8d95a8"/><stop offset=".35" stop-color="#f3f5fa"/><stop offset=".5" stop-color="#c2c9d8"/><stop offset=".75" stop-color="#fdfdff"/><stop offset="1" stop-color="#7e869b"/></linearGradient><linearGradient id="kw" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#6b2f14"/><stop offset=".5" stop-color="#d98546"/><stop offset="1" stop-color="#7a3a1a"/></linearGradient></defs>
-<path d="M12 10C30 8 62 22 82 48c12 16 20 30 24 38l-10 10c-10-4-26-13-42-26C28 50 10 30 12 10Z" fill="url(#kb)" stroke="#6d7488" stroke-width=".8"/><path d="M99 89c8 4 10 10 14 16s8 6 13 8" fill="none" stroke="url(#kb)" stroke-width="7" stroke-linecap="round"/><path d="M122 108c6-3 12 0 20 7l52 52c9 9 12 18 6 25s-17 4-26-5l-52-53c-7-8-8-18 0-26Z" fill="url(#kw)"/><path d="M130 116l50 52" stroke="#f3b27c" stroke-width="3" stroke-linecap="round" opacity=".7"/><path d="M12 10c14 2 34 14 50 34 8 10 14 19 18 27-10-4-19-10-28-17C30 38 14 26 12 10Z" fill="#f7f2e6" opacity=".93"/></svg></template>
-<div id="loader"><div class="cream is-full"></div><canvas aria-hidden="true"></canvas><div class="knife" aria-hidden="true"></div><p class="loader__name" aria-hidden="true"><span class="ck-heading ck-heading--xl">Crafty Cakes</span></p></div>
-<a class="ck-skip ck-btn ck-stroke ck-tint-butter" href="#page">Skip to the content</a>
-<header class="top"><nav class="ck-nav ck-stroke ck-stroke--long ck-tint-chalk" aria-label="Main"><a class="ck-nav__name" href="#/">Crafty Cakes</a><button class="menu ck-btn ck-btn--small ck-stroke ck-tint-butter" type="button" aria-expanded="false" aria-controls="nav"><span class="t">Menu</span></button><ul id="nav"><li><a href="#/cakes">Cakes</a></li><li><a href="#/flavours">Flavours</a></li><li><a href="#/about">About</a></li><li><a href="#/care">Cake care</a></li><li><a href="#/contact">Contact</a></li><li><a class="ck-btn ck-btn--small ck-stroke ck-tint-persimmon plain" href="#/order"><span class="t">Order a cake</span></a></li></ul></nav></header>
+<meta name="description" content="Custom cakes by Charmaine: her cakes, how they are made, flavours, and an order form that builds your cake."><meta name="color-scheme" content="only light"><meta name="theme-color" content="#fbf4e4">
+<link rel="stylesheet" href="css/site.css"></head>
+<body>
+<canvas id="icing" aria-hidden="true"></canvas>
+<a class="skip" href="#page">Skip to the page</a>
+<header class="top" data-slab="bar" data-c="#fbf4e4"><a class="brand piped" data-c="#c2331f" data-done="1" href="#/">Crafty Cakes</a><button class="btn menu" data-slab="button" data-lift="6" data-c="#f7cf63" type="button" aria-expanded="false" aria-controls="nav">Menu</button><nav id="nav" aria-label="Main"><a href="#/cakes">Cakes</a><a href="#/making">Making</a><a href="#/flavours">Flavours</a><a href="#/care">Care</a><a href="#/about">About</a><a href="#/contact">Contact</a><a class="btn" data-slab="button" data-lift="6" data-c="#f2673a" href="#/order">Order a cake</a></nav></header>
 <main id="page" tabindex="-1"></main>
-<footer class="ck-surface ck-surface--ink ck-tier"><div class="ck-in ck-footer"><div><p class="ck-heading ck-heading--m">Crafty Cakes</p><p>Custom cakes by Charmaine. This is a sample site.</p></div><ul><li><a href="#/cakes">Cakes</a></li><li><a href="#/flavours">Flavours</a></li><li><a href="#/about">About</a></li><li><a href="#/care">Cake care</a></li><li><a href="#/contact">Contact</a></li><li><a href="#/order">Order a cake</a></li></ul></div></footer>
+<div class="tools" aria-hidden="true"><img id="spatula" src="assets/tools/spatula.webp" alt=""><img id="bag" src="assets/tools/bag.webp" alt=""></div>
 <p class="ck-vh" id="announce" role="status"></p>
-<noscript><p style="padding:3rem">This site needs JavaScript to show the cakes.</p><style>#loader{display:none}</style></noscript>
-<script src="kit/cake.js"></script>
-<script src="js/type.js"></script>
+<noscript><p style="padding:7rem 2rem">This site needs JavaScript to show the cakes.</p></noscript>
+<script src="js/glyphs.js"></script>
+<script src="js/icing.js"></script>
 <script src="js/cakes.js"></script>
 <script src="js/data.js"></script>
 <script src="js/parts.js"></script>
 <script src="js/order.js"></script>
 <script src="js/pages.js"></script>
-<script src="js/spread.js"></script>
 <script src="js/app.js"></script>
 </body></html>
