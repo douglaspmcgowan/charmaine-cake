@@ -12,7 +12,7 @@ window.WORK = {
     { id: 'piped', name: 'Piped', text: 'Vintage piped borders, ruffles, bows and cherries.' },
     { id: 'baked', name: 'Baked', text: 'Sponge, dough, jam, iced cookies and macarons.' },
     { id: 'glaze', name: 'Glaze', text: 'Glossy poured glaze, live in the browser.' },
-    { id: 'knife', name: 'Palette knife', text: 'Thick painterly buttercream and torn wafer paper.' },
+    { id: 'knife', name: 'Palette knife', text: 'Thick, painterly buttercream with torn wafer paper and sugar flowers. Drag across the first cake to spread more.', ready: true },
   ],
   styles: [
     { id: 'photo', name: 'Photoreal', ready: true }, { id: 'hyper', name: 'Hyperreal', ready: true }, { id: 'porcelain', name: 'Porcelain', ready: true },
