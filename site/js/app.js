@@ -6,8 +6,9 @@
   const read = () => { const [, a = '', b] = (location.hash || '#/').split('/'); return !b && a !== 'lost' && Object.hasOwn(CC.PAGES, a) && a !== 'cake' ? CC.PAGES[a]() : a === 'cakes' && b ? CC.PAGES.cake(decodeURIComponent(b)) : CC.PAGES.lost(); };
   const spreadPics = root => root.querySelectorAll('.smear img').forEach(i => { const s = i.parentElement, on = () => s.classList.add('is-on'); s.parentElement.closest('.ck-frame') && i.addEventListener('error', () => s.classList.add('is-lost')); i.complete && i.naturalWidth ? on() : i.addEventListener('load', on, { once: true }); });
   const ready = root => Promise.race([wait(2600), Promise.all([document.fonts?.ready, ...[...root.querySelectorAll('img')].filter(i => i.loading !== 'lazy').slice(0, 4).map(i => i.decode?.().catch(() => { }))])]);
+  // a fault in one page must not leave the cream over it, hence the try
   const paint = page => {
-    main.innerHTML = page.html; page.after?.(main); document.title = page.title === CC.NAME ? CC.NAME : `${page.title}, ${CC.NAME}`; CC.letter(main); spreadPics(main);
+    main.innerHTML = page.html; try { page.after?.(main); } catch (e) { console.error(e); } document.title = page.title === CC.NAME ? CC.NAME : `${page.title}, ${CC.NAME}`; CC.letter(main); spreadPics(main);
     const at = '#/' + ((location.hash.split('/')[1]) || ''); nav.querySelectorAll('a').forEach(a => a.getAttribute('href') === at && at !== '#/' ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); menu.setAttribute('aria-expanded', false); nav.classList.remove('is-open');
     scrollTo({ top: 0, behavior: 'instant' }); live.textContent = page.title;
   };

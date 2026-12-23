@@ -4,7 +4,7 @@ const { chromium } = require('playwright'), assert = require('assert'); const ou
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] }), bad = [];
   const open = async (w, h, o = {}) => { const p = await (await b.newContext({ viewport: { width: w, height: h }, ...o })).newPage(); p.on('pageerror', e => bad.push(e.message)); p.on('console', m => m.type() === 'error' && bad.push(m.text())); p.on('response', r => r.status() >= 400 && bad.push(r.status() + ' ' + r.url())); return p; };
-  const settle = p => p.waitForFunction(() => document.getElementById('loader').hidden && !CC.spread.up, null, { timeout: 40000 });
+  const settle = p => p.waitForFunction(() => document.getElementById('loader').hidden && !CC.spread.up, null, { timeout: 40000 }).catch(async e => { throw Error('the loader is stuck: ' + JSON.stringify(await p.evaluate(() => [location.hash, innerWidth, CC.spread.up, CC.spread.mode, loader.hidden, document.readyState]))); });
   for (const [w, h] of [[1280, 800], [390, 844]]) {
     const p = await open(w, h, { reducedMotion: 'reduce' }); await p.goto(at); await settle(p);
     for (const r of ['', 'cakes', 'cakes/gramophone', 'flavours', 'order', 'about', 'care', 'contact', 'cakes/nothing', 'nothing']) {
