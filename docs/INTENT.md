@@ -12,13 +12,30 @@ Her work is the subject. These are showpiece cakes, so well made they look unrea
 
 1. **One piece of work.** The whole screen, on every page, is one continuous thing. Parts grow out of it, are pressed into it, or are piped on it. Nothing is laid on top.
 2. **Made by hand.** Every shape has a cause: a thumb, a rolling pin, a cutter, a piping bag, a knife. If no tool or hand would leave that shape, it goes.
-3. **Text is icing.** Letters are piped and belong to the surface. They are also sharp and easy to read.
+3. **Text is icing.** Letters are piped and draped: they rest on whatever is under them, bend over it and sink in a little. They are also sharp and easy to read.
 4. **It is an interface first.** Buttons, fields, menus and steps are designed as cake work from the start, and it is always plain what to do next. Clean beats clever.
 5. **The cakes are the stars.** They are separate, solid, three-dimensional things that turn, and they look like real cakes. Everything round them is quieter than they are.
 6. **Only her cakes.** Each one is a rendering checked against a photo of a cake she made. No invented cakes, prices, reviews or facts.
-7. **Movement comes from making.** Spreading, cutting, piping, pressing, turning. It is smooth and it starts somewhere sensible.
+7. **Movement comes from making.** Spreading, cutting, piping, pressing, turning. It is smooth and it starts somewhere sensible. Loading is icing being spread across the screen, then the words being piped.
 8. **Equal care everywhere.** The last page and the smallest button get the same attention as the top of the home page.
 9. **Gallery now, ordering later.** It markets custom cakes first and grows into a full ordering site.
+
+10. **Shapes come from physics.** Icing, folds, lettering and light are worked out by code that follows how the material behaves. Edges are where the material ends, so nothing needs an outline.
+
+## Where the cakes go
+
+- **Home:** one cake sunk into the icing, as if the page was iced round it.
+- **Gallery:** each cake floats clear of the icing, turns, and can be turned by hand. It takes the same light as the page and drops its shadow on it.
+
+## Being decided now
+
+The same two screens are made three ways, each in fondant and in frosting, to be compared on a phone. They are in `trial/`, made by `kitchen/scene/`.
+
+- **Live:** the phone works out the icing and the light as you touch it.
+- **Film:** every picture is rendered ahead, and buttons play them.
+- **Mix:** rendered pictures, with live icing where you touch.
+
+Nothing else on the site changes until one is picked.
 
 ## Questions to ask of every part
 
@@ -40,6 +57,7 @@ Her work is the subject. These are showpiece cakes, so well made they look unrea
 | Components sitting on a sheet of frosting | Reads as pasted on digitally |
 | Text over the surface | Has to be piped into it |
 | A knife the visitor has to work out | Nobody knew when to use it |
+| Outlines round things | Icing has no outline. It makes parts look like stickers |
 | A mark in the middle of her cakes | Hides whose work it is |
 | Sponge cut-outs behind each cake | Busy, looks less handmade, and she never shows cakes that way |
 

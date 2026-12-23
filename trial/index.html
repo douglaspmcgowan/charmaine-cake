@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Charmaine's Cakes icing trials</title>
+<meta name="claude:search" content="Trial screens for a custom cake website, drawn as pink fondant or buttercream with piped lettering and a crown cake. Six versions to compare: live, rendered ahead and a mix, each in fondant and in frosting. Drag to push the icing or turn the cake, press the yellow button to move between two screens.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#f0a3b1;font:600 14px/1 system-ui,sans-serif;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+nav{position:fixed;z-index:3;left:0;right:0;top:0;display:flex;justify-content:center;gap:14px;padding:4px 6px}
+nav div{display:flex}
+nav button{min-height:44px;padding:0 8px;border:0;background:none;color:#5a2413;font:inherit;opacity:.72;cursor:pointer}
+nav button[aria-pressed=true]{opacity:1;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
+#go{position:fixed;z-index:2;border:0;background:none;color:transparent;font-size:1px;cursor:pointer;border-radius:40px;touch-action:none}
+button:focus-visible{outline:3px solid #5a2413;outline-offset:-3px}
+#say{position:fixed;z-index:4;left:12px;right:12px;bottom:12px;color:#5a2413;text-align:center;line-height:1.4}
+</style>
+<script type="importmap">{"imports":{"three":"./js/three.js"}}</script>
+</head>
+<body>
+<h1 style="position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden">Charmaine's Cakes</h1>
+<canvas id="c" aria-label="A cake on pink icing. Drag to turn it or push the icing."></canvas>
+<nav aria-label="Versions to compare">
+<div role="group" aria-label="How it is made"><button data-way="live">Live</button><button data-way="film">Rendered</button><button data-way="mix">Mix</button></div>
+<div role="group" aria-label="Made from"><button data-kind="fondant">Fondant</button><button data-kind="frosting">Frosting</button></div>
+</nav>
+<button id="go">See the cakes</button>
+<div id="say" role="status"></div>
+<script type="module" src="./js/trial.js"></script>
+</body>
+</html>
