@@ -25,8 +25,9 @@
       const to = I.lampTo || [I.w * .24, -I.h * .12]; for (const j of [0, 1]) { const d = to[j] - I.lamp[j]; if (Math.abs(d) > .5) { I.lamp[j] += d * Math.min(1, dt * 3.2); I.dirty = true; } }
       const hk = I.hotTo || 0; if (Math.abs(hk - I.hotk) > .01) { I.hotk += (hk - I.hotk) * Math.min(1, dt * 12); I.dirty = true; }
       if (press) { I.finger(press.a, press.b, press.k, sy - was); press.a = press.b; if (!press.held) press = null; } else if (I.dents) I.finger([-99, -99], [-99, -99], 0, sy - was);
-      if (wipe) sweep(now); if (page) pipe(dt, now);
-      if (I.dirty && (page || wipe)) { I.dirty = false; I.clear(); if (wipe) { I.layer(wipe.old, wipe.sy); I.layer(page, 0, wipe); I.dirty = true; } else I.layer(page, sy); if (head) I.layer(head, 0); } else if (page && !wipe && !busy) I.ahead(page, sy);
+      if (wipe) sweep(now); if (page) pipe(dt, now); if (I.turning && !wipe && page) for (const b of page.slabs) if (b.kind === 5) {      // every cake turns slowly on its stand, faster under the pointer
+        const e = b.el; if (e.hold) continue; const to = calm.matches ? 0 : e.matches(':hover,a:hover *,a:focus-visible *') ? 1.1 : .28; e.vel = (e.vel || 0) + (to - (e.vel || 0)) * Math.min(1, dt * 2.2); if (Math.abs(e.vel) > .002) { e.spin = (e.spin || 0) + e.vel * dt; I.dirty = true; } }
+      if (I.dirty && (page || wipe)) { I.dirty = false; I.clear(); if (wipe) { I.layer(wipe.old, wipe.sy); I.layer(page, 0, wipe); I.dirty = true; } else I.layer(page, sy); if (head) I.layer(head, 0); } if (page && !wipe && !busy) I.ahead(page, sy);
     }
     for (const v of views) v.step(now, dt);
   };
@@ -58,15 +59,19 @@
   const read = () => { const [, a = '', b] = (location.hash || '#/').split('/'); return !b && a !== 'lost' && a !== 'cake' && Object.hasOwn(CC.PAGES, a) ? CC.PAGES[a]() : a === 'cakes' && b ? CC.PAGES.cake(decodeURIComponent(b)) : CC.PAGES.lost(); };
   const paint = p => {
     views.forEach(v => v.V.end()); views = []; main.innerHTML = p.html; try { p.after?.(main); } catch (e) { console.error(e); } document.title = p.title === CC.NAME ? CC.NAME : `${p.title}, ${CC.NAME}`; const at = '#/' + (location.hash.split('/')[1] || ''); nav.querySelectorAll('a').forEach(a => a.getAttribute('href') === at ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); openMenu(false); scrollTo({ top: 0, behavior: 'instant' }); live.textContent = p.title; const S = main.querySelector('[data-ice]'); top.style.setProperty('--ink', S.style.getPropertyValue('--ink')); top.style.setProperty('--p', S.style.getPropertyValue('--p')); $('.brand').dataset.c = S.style.getPropertyValue('--p');
-    main.querySelectorAll('img').forEach(i => { if (!i.complete) i.addEventListener('load', () => { clearTimeout(i.ownerDocument.late); i.ownerDocument.late = setTimeout(CC.reice, 90); }, { once: true }); }); main.querySelectorAll('[data-cake]').forEach(el => { if (I) mount(el); });
+    main.querySelectorAll('img').forEach(i => { if (!i.complete) i.addEventListener('load', () => { clearTimeout(i.ownerDocument.late); i.ownerDocument.late = setTimeout(CC.reice, 90); }, { once: true }); }); main.querySelectorAll('[data-turn]').forEach(turnable); main.querySelectorAll('[data-cake]').forEach(el => { if (I) mount(el); });
+  };
+  const turnable = e => {                                                                                                       // take hold of a cake and turn it
+    let x = null, t = 0; const up = () => { x = null; e.hold = false; e.classList.remove('is-held'); }; e.draggable = false; e.addEventListener('pointerdown', v => { x = v.clientX; t = v.timeStamp; e.hold = true; e.vel = 0; e.setPointerCapture(v.pointerId); e.classList.add('is-held'); }); e.addEventListener('pointermove', v => { if (x === null) return; const d = -(v.clientX - x) * 5 / e.offsetWidth; e.spin = (e.spin || 0) + d; e.vel = e.vel * .5 + .5 * Math.max(-9, Math.min(9, d / Math.max(.008, (v.timeStamp - t) / 1000))); t = v.timeStamp; x = v.clientX; if (I) I.dirty = true; }); e.addEventListener('pointerup', up); e.addEventListener('pointercancel', up);
+    e.addEventListener('keydown', v => { const d = { ArrowLeft: 1, ArrowRight: -1 }[v.key]; if (d) { v.preventDefault(); e.spin = (e.spin || 0) + d * .26; if (I) I.dirty = true; } });
   };
   const near = () => Promise.race([wait(1500), Promise.all([...main.querySelectorAll('img[data-slab]')].filter(i => i.getBoundingClientRect().top < innerHeight).map(i => i.decode().catch(() => { })))]);
-  const blank = () => { const L = { fixed: false, h: 1e4, tiles: new Map(), slabs: [], words: [], ropes: [], ground: [{ y: 0, w: 100, c1: [.99, .96, .90], c2: [.95, .89, .80] }] }; I.strokes(L); return L; };
+  const blank = () => { const L = { fixed: false, h: 1e4, tiles: new Map(), slabs: [], words: [], ropes: [], ground: [{ y: 0, w: 100, c1: [.99, .96, .90], c2: [.95, .89, .80] }] }; return L; };
   let turn = 0;
   const go = async first => {
     const me = ++turn, p = read(); busy = true; if (wipe) wipe.end(); if (!I) { paint(p); await near(); busy = false; if (!first) main.querySelector('h1')?.focus({ preventScroll: true }); return; }
     const old = first ? blank() : page, from = first ? 0 : sy; views.forEach(v => v.V.cv.classList.remove('is-on')); if (!first && !calm.matches) await wait(200); if (me !== turn) return;
-    page = null; paint(p); await near(); if (me !== turn) { page ??= old; return; } I.dents = null; sy = 0; float(); page = null; look(); for (let k = 0; k * 480 < I.h; k++) I.build(page, k);
+    page = null; paint(p); await near(); if (me !== turn) { page ??= old; return; } I.dents = null; sy = 0; float(); page = null; look(); I.pace(page); for (let k = 0; k * 480 < I.h; k++) I.build(page, k);
     if (!calm.matches) await new Promise(r => { const lanes = I.w < 700 ? 4 : 3; wipe = { old, sy: from, lanes, ms: lanes * 430, t0: performance.now() + 40, c: page.ground[0].c1, end: () => { wipe = null; r(); } }; I.dirty = true; });
     knife.style.visibility = 'hidden'; if (old !== page) I.drop(old); I.dirty = true; busy = false; readAll(); if (me === turn && !first) main.querySelector('h1')?.focus({ preventScroll: true });
   };

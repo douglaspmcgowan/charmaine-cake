@@ -1,36 +1,20 @@
+# python3 trace.py font.ttf out.js NAME [weight]
 # Letters as nozzle paths: thin each glyph to its middle line, order the branches into strokes, keep the half width.
 import json, math, sys, numpy as np
 from fontTools.ttLib import TTFont
 from fontTools.pens.recordingPen import DecomposingRecordingPen
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 from skimage.morphology import medial_axis, skeletonize
 from scipy import ndimage as nd
-f=TTFont('package/files/pacifico-latin-400-normal.woff'); gs=f.getGlyphSet(); cm=f.getBestCmap(); U=f['head'].unitsPerEm; S=220/U*1.0
-CH="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789&!?.,'-"
-def flat(g):
-    p=DecomposingRecordingPen(gs); gs[g].draw(p); C=[];c=[]
-    for op,a in p.value:
-        if op=='moveTo': c=[a[0]]
-        elif op=='lineTo': c.append(a[0])
-        elif op=='curveTo':
-            p0=c[-1]; 
-            for t in np.linspace(0,1,13)[1:]: c.append(tuple((1-t)**3*p0[i]+3*(1-t)**2*t*a[0][i]+3*(1-t)*t*t*a[1][i]+t**3*a[2][i] for i in (0,1)))
-        elif op=='qCurveTo':
-            pts=list(a); p0=c[-1]
-            for k in range(len(pts)-1):
-                q=pts[k]; e=pts[-1] if k==len(pts)-2 else tuple((pts[k][i]+pts[k+1][i])/2 for i in (0,1))
-                for t in np.linspace(0,1,9)[1:]: c.append(tuple((1-t)**2*p0[i]+2*(1-t)*t*q[i]+t*t*e[i] for i in (0,1)))
-                p0=e
-        elif op in('closePath','endPath'): C.append(c)
-    return C
+SRC,OUTF,NAME=sys.argv[1:4]; WT=int(sys.argv[4]) if len(sys.argv)>4 else 0
+f=TTFont(SRC); gs=f.getGlyphSet(); cm=f.getBestCmap(); U=f['head'].unitsPerEm; S=220/U*1.0
+CH="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789&!?.,'-"+("’:;/()<>@+×−–#%\"_=*" if WT else '’')
+PF=ImageFont.truetype(SRC,220)
+if WT: PF.set_variation_by_axes([WT])
 N8=[(-1,-1),(-1,0),(-1,1),(0,-1),(0,1),(1,-1),(1,0),(1,1)]
-def strokes(g):
-    C=flat(g)
-    if not C: return []
-    P=np.concatenate([np.array(c) for c in C]); x0,y0=P.min(0)-40; x1,y1=P.max(0)+40; W=int((x1-x0)*S); H=int((y1-y0)*S)
-    im=np.zeros((H,W),bool)
-    for c in C:                                   # nonzero-ish: union of outer contours, minus holes by winding
-        l=Image.new('1',(W,H)); ImageDraw.Draw(l).polygon([((x-x0)*S,(y1-y)*S) for x,y in c],fill=1); im^=np.array(l)
+def strokes(c):
+    l=Image.new('L',(620,620)); ImageDraw.Draw(l).text((160,400),c,font=PF,fill=255,anchor='ls'); im=np.array(l)>110; H=W=620; x0=-160/S; y1=400/S
+    if not im.any(): return []
     im=nd.binary_closing(im,iterations=2)|im; D=nd.distance_transform_edt(im); sk=skeletonize(im); pts=set(map(tuple,np.argwhere(sk)))
     nb=lambda p:[(p[0]+a,p[1]+b) for a,b in N8 if (p[0]+a,p[1]+b) in pts]
     deg={p:len(nb(p)) for p in pts}
@@ -95,11 +79,18 @@ def strokes(g):
     return out
 G={}
 for c in CH:
-    g=cm[ord(c)]; G[c]={'w':round(f['hmtx'][g][0]/U*1000),'s':strokes(g)}
+    g=cm[ord(c)]; G[c]={'w':round(f['hmtx'][g][0]/U*1000),'s':strokes(c)}
 G[' ']={'w':round(f['hmtx'][cm[32]][0]/U*1000*1.1),'s':[]}
-json.dump(G,open('glyphs.json','w'),separators=(',',':')); import os; print(os.path.getsize('glyphs.json'), f['hhea'].ascent/U)
+def thin(q,tol):                                    # fewer points where the line is nearly straight
+    if len(q)<3: return q
+    a,b=np.array(q[0][:2],float),np.array(q[-1][:2],float); d=b-a; n=np.linalg.norm(d); P=np.array([p[:2] for p in q],float)-a
+    e=np.abs(P[:,0]*d[1]-P[:,1]*d[0])/n if n>1 else np.linalg.norm(P,axis=1); k=int(e.argmax()); return thin(q[:k+1],tol)[:-1]+thin(q[k:],tol) if e[k]>tol else [q[0],q[-1]]
+if WT:
+    for g in G.values(): g['s']=[thin(s,5) for s in g['s']]
+open(OUTF,'w').write('window.CC=window.CC||{};/* nozzle paths traced from '+f['name'].getDebugName(1)+' (SIL Open Font License) by kitchen/trace.py: [x, y, half width] in thousandths of an em */CC.'+NAME+'='+json.dumps(G,separators=(',',':'),ensure_ascii=False)+';')
+import os; print(os.path.getsize(OUTF), sum(len(s) for g in G.values() for s in g['s'])/len(G))
 im=Image.new('RGB',(1900,1000),'white'); d=ImageDraw.Draw(im); x,y=20,130; cols=['#c33','#36c','#292','#a3a','#c80']
-for t in ["Crafty Cakes by Charmaine","ABCDEFGHIJKLMNOPQRST","UVWXYZ abcdefghijklmnop","qrstuvwxyz 0123456789 &!?","Her cakes Flavours How a cake is made"]:
+for t in ["Charmaine’s Cakes","ABCDEFGHIJKLMNOPQRST","UVWXYZ abcdefghijklmnop","qrstuvwxyz 0123456789 &!?","Her cakes Flavours How a cake is made"]:
     x=20
     for c in t:
         for i,s in enumerate(G[c]['s']):
@@ -107,4 +98,4 @@ for t in ["Crafty Cakes by Charmaine","ABCDEFGHIJKLMNOPQRST","UVWXYZ abcdefghijk
             if len(s)>1: d.line([(x+p[0]*.13,y-p[1]*.13) for p in s],fill=cols[i%5],width=3)
         x+=G[c]['w']*.13
     y+=190
-im.save('trace.png')
+im.save(OUTF+'.png')

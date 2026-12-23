@@ -15,7 +15,11 @@ window.CC = window.CC || {};
     tick() {
       if (Math.abs(this.v) > .0004) { this.spin += this.v; this.v *= .94; this.dirty = true; } const w = this.want(); if (w !== this.was) this.dirty = true; if (!this.dirty || !this.w) return false;
       const { n, loop, im } = this; let m; for (let d = 0; d < n && !m; d++) m = im[loop ? (w + d) % n : w - d] || im[loop ? (w - d + n) % n : w + d]; if (!m) return false; this.dirty = false; this.was = w;
-      const { width: W, height: H } = this.cv, k = Math.min(W * 1.06, H); this.c.clearRect(0, 0, W, H); this.c.imageSmoothingQuality = 'high'; this.c.drawImage(m, (W - k) / 2, H - k, k, k); return true;
+      const { width: W, height: H } = this.cv, k = Math.min(W * 1.06, H); this.c.clearRect(0, 0, W, H); this.c.imageSmoothingQuality = 'high'; this.stand((W - k) / 2, H - k, k); this.c.drawImage(m, (W - k) / 2, H - k, k, k); return true;
+    }
+    stand(x, y, k) {                                                             // the same shadow the icing gives the other cakes: dark where it touches, falling away from the lamp
+      const c = this.c, r = .25 * k, oval = (cx, cy, w, h, a, from) => { c.save(); c.translate(cx, cy); c.scale(w, h); const g = c.createRadialGradient(0, 0, from, 0, 0, 1); for (let i = 0; i <= 6; i++) { const t = 1 - i / 6; g.addColorStop(i / 6, `rgba(43,18,9,${a * t * t * (3 - 2 * t)})`); } c.fillStyle = g; c.fillRect(-1, -1, 2, 2); c.restore(); }, X = x + k / 2, Y = y + .915 * k;
+      oval(X + r * .34, Y + r * .10, r * 1.75, r * .62, .34, .3); oval(X, Y, r * 1.35, r * .46, .34, .45); oval(X, Y + r * .10, r * .82, r * .25, .5, .8);
     }
     drag(el) { let x = null; const up = () => { x = null; el.classList.remove('is-held'); }; el.addEventListener('pointerdown', e => { x = e.clientX; el.setPointerCapture(e.pointerId); el.classList.add('is-held'); }); el.addEventListener('pointermove', e => { if (x === null) return; this.v = (e.clientX - x) * .0062; x = e.clientX; }); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); this.v = d * .035; } }); }
     end() { this.gone = true; this.im = []; }

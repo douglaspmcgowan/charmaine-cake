@@ -1,0 +1,55 @@
+# Intent
+
+What this site is for and how to judge it, drawn from every request so far. Read it before designing anything, and check the result against it before showing it. Newer requests win: when one changes something here, change this file.
+
+## The idea in one line
+
+Charmaine was handed a board the size of the screen and made the website on it by hand, out of the things she makes cakes from.
+
+Her work is the subject. These are showpiece cakes, so well made they look unreal. The site has to look as if the same person made it with the same skill.
+
+## What that means
+
+1. **One piece of work.** The whole screen, on every page, is one continuous thing. Parts grow out of it, are pressed into it, or are piped on it. Nothing is laid on top.
+2. **Made by hand.** Every shape has a cause: a thumb, a rolling pin, a cutter, a piping bag, a knife. If no tool or hand would leave that shape, it goes.
+3. **Text is icing.** Letters are piped and belong to the surface. They are also sharp and easy to read.
+4. **It is an interface first.** Buttons, fields, menus and steps are designed as cake work from the start, and it is always plain what to do next. Clean beats clever.
+5. **The cakes are the stars.** They are separate, solid, three-dimensional things that turn, and they look like real cakes. Everything round them is quieter than they are.
+6. **Only her cakes.** Each one is a rendering checked against a photo of a cake she made. No invented cakes, prices, reviews or facts.
+7. **Movement comes from making.** Spreading, cutting, piping, pressing, turning. It is smooth and it starts somewhere sensible.
+8. **Equal care everywhere.** The last page and the smallest button get the same attention as the top of the home page.
+9. **Gallery now, ordering later.** It markets custom cakes first and grows into a full ordering site.
+
+## Questions to ask of every part
+
+- What would she have done here, with her hands and her tools?
+- Does she do this in her own photos?
+- Take it away. Is anything lost? If not, leave it out.
+- Is this a website habit (a card, a frame, a banner, a border) dressed up as cake? Then rethink it.
+- Does it compete with the cake next to it?
+- Look at it full size, cold. What is the first thing that looks fake? Fix that before showing it.
+
+## Tried and turned down
+
+| What | Why it failed |
+|---|---|
+| Pictures and text neatly arranged | Any site can do that. It has to be built from the ground up |
+| A room, a dollhouse | Scenery round the site. The site itself is the cake work |
+| Every page as a tall tiered cake | Too literal. "Made like a cake" is about how it is put together, not its outline |
+| Decorative borders, trims, edge patterns | Random, and they look fake |
+| Components sitting on a sheet of frosting | Reads as pasted on digitally |
+| Text over the surface | Has to be piped into it |
+| A knife the visitor has to work out | Nobody knew when to use it |
+| A mark in the middle of her cakes | Hides whose work it is |
+| Sponge cut-outs behind each cake | Busy, looks less handmade, and she never shows cakes that way |
+
+## How she shows her cakes
+
+From the 56 photos: what matters is under the cake, never behind it. About 20 stand on boards decorated to match, with the same colour or pattern carried on. About nine are on stands, five of them white with a ribbon in the cake's colour threaded through the rim. Some sit on plain white scalloped boards. The rooms behind are incidental. No photo has sponge behind a cake.
+
+## How to work
+
+- Decide, build it, look hard at it, and fix it. Bring finished choices with reasons rather than questions.
+- Try real alternatives side by side on the real page before settling.
+- Say plainly what still falls short.
+- Keep going past "it works" to "it looks real".
