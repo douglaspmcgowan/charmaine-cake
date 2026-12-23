@@ -1,7 +1,7 @@
 // The lead updates this file as work lands. ready:true makes an entry open.
 window.WORK = {
   concepts: [
-    { id: 'giant', name: 'The Giant Cake', text: 'You scroll down one towering cake, tier by tier, and through the sponge in the middle.' },
+    { id: 'giant', name: 'The Giant Cake', text: 'You scroll down one towering cake, tier by tier, and through the sponge in the middle.', ready: true },
     { id: 'room', name: 'Everything Is Cake', text: 'Every object in a lamp-lit room is cake, and you can cut any of them open.' },
     { id: 'dollhouse', name: 'The Dollhouse Cake', text: 'A house-shaped cake swings open, and each room holds a collection.' },
     { id: 'table', name: 'The Endless Table', text: 'You move along a banquet table that never ends, covered in her cakes.' },

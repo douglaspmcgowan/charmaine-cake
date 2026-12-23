@@ -58,7 +58,7 @@ window.CC = window.CC || {};
       }
     }),
     order: () => ({
-      title: 'Order a cake', cream: ['#f4764a', '#f7b36a'],
+      title: 'Order a cake', cream: ['#f4764a', '#f79a66'],
       html: chain(['blush', `${h('Order a cake', 'xl', 1, 'cherry')}<div class="order"><div class="order__pic"><div data-pic></div><div class="cutter" data-cut hidden></div></div><form class="order__form" novalidate><div class="shells" role="progressbar" aria-label="Order progress" aria-valuemin="1" aria-valuemax="6"><i></i><b></b></div><p class="order__at" role="status"></p><div class="ck-slab"><h2 class="ck-title ck-title--big" tabindex="-1"></h2><div data-step></div></div><div class="order__nav"></div></form></div>`, 'first']),
       after(root) {
         const O = CC.order, form = root.querySelector('form'), step = root.querySelector('[data-step]'), pic = root.querySelector('[data-pic]'), bar = root.querySelector('.shells'), title = root.querySelector('.ck-title--big'), nav = root.querySelector('.order__nav'), cut = root.querySelector('[data-cut]');

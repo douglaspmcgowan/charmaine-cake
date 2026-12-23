@@ -77,6 +77,7 @@ window.CC = window.CC || {};
     }
     hold(p, deg, size) {                                                                    // the cream rides on the leading side, so the knife turns over when it travels left
       const back = Math.abs(deg) > 90; if (back) deg -= 180 * Math.sign(deg); const K = CC.KNIFE, s = size / K.blade;
+      this.knife.classList.toggle('is-clean', !!this.c && Math.min(...this.c[0]) < .7);           // white cream on the blade only suits pale icing
       this.knife.style.opacity = 1; this.knife.style.transform = `translate(${p[0] - K.x}px,${p[1] - K.y}px) rotate(${deg}deg) scale(${back ? -s : s},${s}) rotate(${K.turn}deg)`;
     }
     // legs: straight pulls with a small bow. each leg = [from, to, half width, bow]
@@ -126,6 +127,6 @@ window.CC = window.CC || {};
   }
   /* where the knife sits in its picture: size, the middle of the blade edge that touches the cream, blade length, and the turn that makes it lie across a pull to the right */
   // the rendered knife: x, y is the middle of its working edge and blade is that edge's length, in pixels of the picture; turn stands it upright
-  CC.KNIFE = { x: 185, y: 560, blade: 415, turn: -35, html: () => '<img src="assets/loaders/knife.webp" alt="" width="576" height="720">' };
+  CC.KNIFE = { x: 250, y: 692, blade: 400, turn: -32, html: () => ['knife', 'knife-clean'].map(n => `<img class="is-${n}" src="assets/loaders/${n}.webp" alt="" width="720" height="900">`).join('') };
   CC.Spread = Spread;
 })();

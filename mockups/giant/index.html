@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="only light">
+<link rel="icon" href="assets/cherry.webp"><title>Crafty Cakes</title>
+<link rel="preload" as="image" href="assets/hero.webp">
+<link rel="stylesheet" href="giant.css">
+</head>
+<body class="at-map">
+<h1 class="sr">Crafty Cakes, cakes by Charmaine</h1>
+
+<main id="cake" aria-label="The cake, from the top tier to the board">
+  <div class="topair"></div>
+  <img class="joint j0" src="assets/joint0.webp" alt="Crafty Cakes in gold letters on top of a tall cake, between cherries" width="1400" height="520">
+  <section class="tier t0" id="objects" data-t="0"><h2 class="icing">Objects made of cake</h2><p class="wordy">Every one of these is a cake, from the record to the pillow.</p><div class="row"></div></section>
+  <img class="joint j1" src="assets/joint1.webp" alt="" width="1400" height="520">
+  <section class="tier t1" id="birthdays" data-t="1"><h2 class="icing">Birthday cakes</h2><div class="row"></div>
+    <div class="cut" id="inside"><div class="hole"><div class="rim"></div><div class="sponge"></div></div>
+      <div class="plq in1"><h2>Chocolate sponge</h2><p>This layer is chocolate, with buttercream above and below it and a line of ganache underneath.</p></div>
+      <div class="plq in2"><h2>Vanilla sponge</h2><p>Below the ganache there’s vanilla sponge, then cherry jam and more buttercream.</p><p class="small">These layers are samples. Charmaine’s own flavours will be listed here.</p></div>
+      <img class="knife" src="assets/knife.webp" alt="">
+    </div>
+  </section>
+  <img class="joint j2" src="assets/joint2.webp" alt="" width="1400" height="520">
+  <section class="tier t2" id="showers" data-t="2"><h2 class="icing">Baby showers and christenings</h2><div class="row"></div></section>
+  <img class="joint j3" src="assets/joint3.webp" alt="" width="1400" height="520">
+  <section class="tier t3" id="celebrations" data-t="3"><h2 class="icing">Celebration cakes</h2><div class="row"></div>
+    <div class="order" id="order"><div class="orderpic"></div>
+      <div class="plq"><h2>Order a cake</h2><p class="orderline">Ordering will open on this part of the cake later. You’ll pick a cake you like, then give the occasion, the date and the number of tiers.</p><button class="bis" data-act="list">Pick a cake</button></div></div>
+  </section>
+  <img class="joint j4" src="assets/joint4.webp" alt="" width="1400" height="520">
+  <footer class="tier t4" id="board"><h2 class="icing light">Crafty Cakes</h2>
+    <p>Charmaine posts her cakes on Instagram as <a href="https://www.instagram.com/cee_crafty_cakes/" rel="noopener" target="_blank">cee_crafty_cakes</a>.</p>
+    <p class="small">The photographs show cakes she made. The big cake, and the one you can cut, are computer drawings.</p>
+    <button class="bis" data-act="map">See the whole cake</button></footer>
+</main>
+
+<div id="map" role="region" aria-label="The whole cake">
+  <div class="mapcam"><img class="hero" src="assets/hero.webp" alt="A tall four-tier cake with gold letters on top that read Crafty Cakes"><div class="tags"></div></div>
+  <canvas class="dust" aria-hidden="true"></canvas>
+</div>
+
+<nav id="dock" aria-label="Main"><button data-act="map">Whole cake</button><button data-act="filter" aria-expanded="false" aria-controls="tray">Occasions</button><button data-act="list">List</button></nav>
+<div id="tray" role="radiogroup" aria-label="Occasion" hidden></div>
+
+<div id="stage" role="dialog" aria-modal="true" aria-labelledby="st-name" hidden>
+  <div class="photo"></div>
+  <div class="about plq"><h2 id="st-name" tabindex="-1"></h2><p class="st-meta"></p><p class="st-det"></p></div>
+  <div class="table"><div class="cam"><canvas id="spin" width="640" height="550" tabindex="0" role="img" aria-label="A drawn pink cake. Drag sideways to turn it, or use the arrow keys."></canvas></div><img class="blade" src="assets/knife.webp" alt=""></div>
+  <p class="hint" aria-live="polite"></p>
+  <div class="acts"><button class="bis" data-act="cut">Cut the cake</button><button class="bis" data-act="near">Look closer</button><button class="bis" data-act="like">Order one like this</button></div>
+  <button class="round" data-act="close" aria-label="Go back to the big cake"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button>
+</div>
+
+<dialog id="list" aria-labelledby="ls-h"><div class="slab"><button class="round" data-act="unlist" aria-label="Close the list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button><h2 id="ls-h" class="icing">All the cakes</h2><ul></ul></div></dialog>
+<p class="sr" id="say" aria-live="polite"></p>
+<script src="baked.js"></script><script src="cakes.js"></script><script src="giant.js"></script>
+</body>
+</html>

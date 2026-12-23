@@ -6,7 +6,7 @@
 .cream.is-on, .cream.is-off { opacity: 1; -webkit-mask: url(../assets/smear.webp) 0 0 / 1200% 100% no-repeat; mask: url(../assets/smear.webp) 0 0 / 1200% 100% no-repeat; animation: smear var(--ms, .6s) steps(11) forwards; }
 .cream.is-off { animation-direction: reverse; animation-fill-mode: both; }
 @keyframes smear { to { -webkit-mask-position: 100% 0; mask-position: 100% 0; } }
-.knife { position: absolute; left: 0; top: 0; opacity: 0; transition: opacity .12s; will-change: transform; filter: drop-shadow(14px 24px 10px rgb(60 24 10 / .42)); } .knife svg, .knife img { display: block; max-width: none; }
+.knife { position: absolute; left: 0; top: 0; opacity: 0; transition: opacity .12s; will-change: transform; } .knife img { max-width: none; } .is-knife { display: block; } .is-knife-clean, .knife.is-clean .is-knife { display: none; } .knife.is-clean .is-knife-clean { display: block; }
 .loader__name { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; max-width: none; transition: opacity .2s; padding: 0 6vw; text-align: center; }
 .loader__name .ck-heading { color: var(--ck-cherry); font-size: clamp(3.2rem, 11vw, 9rem); margin: 0; -webkit-mask: url(../assets/wipe.webp) 100% 0 / 320% 100% no-repeat; mask: url(../assets/wipe.webp) 100% 0 / 320% 100% no-repeat; animation: spread-on 1.05s .1s cubic-bezier(.35, .1, .25, 1) forwards; }
 .is-in .loader__name { opacity: 0; }
