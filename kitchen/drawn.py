@@ -33,10 +33,10 @@ def oil(src, out):
             col = r[iy, ix] * (1 + rng.normal(0, .025)) + rng.normal(0, .012, 3); A = al[..., None]
             can[y0:y1, x0:x1] = can[y0:y1, x0:x1] * (1 - A) + (col + (br[..., None] - .5) * .03) * A
             load_ = size ** .55 * (.35 + .9 * lum[iy, ix]); rim = np.exp(-((d + 1.6) / 1.8) ** 2)
-            hgt[y0:y1, x0:x1] = hgt[y0:y1, x0:x1] * (1 - al * .8) + al * load_ * (.55 + .30 * br + .75 * rim)
-    H = ndi.gaussian_filter(hgt, .8); gy, gx = np.gradient(H * .62); n = 1 / np.sqrt(gx*gx + gy*gy + 1); L = np.array([-.52, -.55, .65]); L /= np.linalg.norm(L)
+            hgt[y0:y1, x0:x1] = hgt[y0:y1, x0:x1] * (1 - al * .8) + al * load_ * (.55 + .30 * br + .35 * rim)
+    H = ndi.gaussian_filter(hgt, 1.5); gy, gx = np.gradient(H * .30); n = 1 / np.sqrt(gx*gx + gy*gy + 1); L = np.array([-.52, -.55, .65]); L /= np.linalg.norm(L)
     df = np.clip((-gx*L[0] - gy*L[1] + L[2]) * n, 0, 1) / L[2]; hv = L + [0, 0, 1]; hv = hv / np.linalg.norm(hv); sp = np.clip((-gx*hv[0] - gy*hv[1] + hv[2]) * n, 0, 1) ** 70
-    save(can * (.42 + .58 * df)[..., None] + sp[..., None] * .10 * np.clip(df - .95, 0, 1)[..., None] * 4, out)
+    save(can * (.55 + .45 * df)[..., None] + sp[..., None] * .10 * np.clip(df - .95, 0, 1)[..., None] * 4, out)
 
 def ink(base, normal, albedo, out):
     b, n, a = load(base), load(normal), load(albedo); h, w, _ = b.shape; lum = b @ [.3, .59, .11]

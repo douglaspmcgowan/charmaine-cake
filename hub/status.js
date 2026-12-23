@@ -16,6 +16,6 @@ window.WORK = {
   ],
   styles: [
     { id: 'photo', name: 'Photoreal', ready: true }, { id: 'hyper', name: 'Hyperreal', ready: true }, { id: 'porcelain', name: 'Porcelain', ready: true },
-    { id: 'film', name: 'Animated film', ready: true }, { id: 'clay', name: 'Clay miniature', ready: true }, { id: 'oil', name: 'Oil painting' }, { id: 'ink', name: 'Ink and watercolour' },
+    { id: 'film', name: 'Animated film', ready: true }, { id: 'clay', name: 'Clay miniature', ready: true }, { id: 'oil', name: 'Oil painting', ready: true }, { id: 'ink', name: 'Ink and watercolour', ready: true },
   ],
 };
