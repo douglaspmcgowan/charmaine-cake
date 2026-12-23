@@ -71,7 +71,7 @@ def train():
 def lipstick():
     k, s, y = fon('#1a1819'), mat('lustre', '#c9ccd2', rough=.3), fon('#f7c21c'); b_ = board_sq(2.9, 3.3, '#1a1819', m=fon('#201e1f')); b_.location.x += .42; r = .62
     P = lambda a, b, n=14: [(0, a + (b - a) * t, r + .0) for t in np.linspace(0, 1, n)]
-    tube(P(-1.25, .12, 20), r, k, radii=[.86, .97] + [1] * 17 + [.98], res=14); tube(P(.10, .78), r * .97, s, res=14); tube(P(.2, .26, 3), r * .985, s, res=14); tube(P(.77, 1.34, 24), r * .72, y, radii=[1] * 14 + list(np.linspace(1, .42, 10) ** .6), res=14); o = group(apply_all([]), (0, 0, 0)); [group(wire(s_, .40, .015, gold(), 0)[0], (1.24, .95 - .42 * i_, .02)) for i_, s_ in enumerate(('This', 'is', '30'))]
+    tube(P(-1.25, .12, 20), r, k, radii=[.86, .97] + [1] * 17 + [.98], res=14); tube(P(.10, .78), r * .97, s, res=14); tube(P(.2, .26, 3), r * .985, s, res=14); tube(P(.77, 1.72, 30), r * .80, y, radii=[1] * 21 + list(np.linspace(1, .50, 9) ** .6), res=14); o = group(apply_all([]), (0, 0, 0)); [group(wire(s_, .40, .015, gold(), 0)[0], (1.24, .95 - .42 * i_, .02)) for i_, s_ in enumerate(('This', 'is', '30'))]
     t = apply(text('LIPSTICK', .17, k, 'bold', .02)); V = verts(t); a = V[:, 0] / r; set_verts(t, np.stack([(r + V[:, 2]) * np.sin(a) * .985, .47 + V[:, 1], r + (r + V[:, 2]) * np.cos(a) * .985], -1))
 def apply_all(o): return o
 
@@ -146,33 +146,44 @@ def storybook():
     def wv(d, i): i.paste(Image.fromarray((np.array([36, 92, 178]) + np.array([90, 90, 60]) * np.clip(noise(np.mgrid[0:256, 0:1024][1] / 26, np.mgrid[0:256, 0:1024][0] / 9), 0, 1)[..., None]).clip(0, 255).astype(np.uint8)))
     tier(1.22, 1.0, 0, w, .1); lay(cutout([circle(1.1)], .02, mat('fondant', '#2f6fc0', bump=5)), (0, 0, 1.0)); band(1.225, .0, .14, ye, .02); band(1.225, .14, .24, fon('#ee8a2c'), .02); band(1.225, .24, .44, sk, .02); band(1.225, .44, .5, fon(BLACK), .02)
     g, _ = wire('Oh, the places', .33, .02, bl, 1); [wrap(q, 1.23, 0, .73) for q in g]
-    tier(.8, 1.55, 1.0, w, .06, .84)
+    tier(.86, 1.52, 1.0, w, .10, .98); br = fon('#6b4230')
+    ripples = lambda th, W: .03 * np.sin(th * 7) * (1 - W)
+    ring(.86, [(0, 0), (.10, .015), (.16, .05), (.08, .07), (0, .10)], mat('fondant', '#2f6fc0', bump=5)).location.z = 1.0
     fish = lambda s: smoothpts([(-.34 * s, 0), (-.2 * s, .12 * s), (.05 * s, .15 * s), (.24 * s, .04 * s), (.4 * s, .16 * s), (.36 * s, 0), (.4 * s, -.16 * s), (.24 * s, -.04 * s), (.05 * s, -.14 * s), (-.2 * s, -.12 * s)], 5)
-    for a, z, s, c in ((-.35, 2.12, .55, ye), (.35, 1.95, .6, gn), (-.45, 1.68, .6, rd), (.42, 1.6, .5, bl)): wrap(cutout([fish(s)], .03, c), .82, a, z); ball(.02, on(.86, a - .2 * s, z + .03), w); ball(.01, on(.878, a - .2 * s, z + .03), fon(BLACK))
-    wrap(cutout([rrect(.5, .17, .05)], .04, rd), .81, .15, 1.28); [wrap(cutout([circle(.065), circle(.03)], .03, fon(BLACK)), .83, .15 + d / .8, 1.17) for d in (-.16, .16)]
-    lay(cutout([smoothpts([(1.12 * math.cos(a) * (1 + .03 * math.sin(3 * a)), 1.12 * math.sin(a)) for a in np.linspace(0, TAU, 18, endpoint=False)], 5)], .11, w, .045), (0, 0, 2.60)); rope([on(.90, a, 2.69) for a in np.linspace(0, TAU, 80, endpoint=False)], .035, w, 3, True)
-    for i in range(3): tier(.86 - i * .05, .24, 2.7 + i * .2, rd if i % 2 == 0 else w, .1)
+    at = lambda z: .86 + .12 * (z - 1) / 1.52
+    for a, z, s, c in ((-.92, 2.22, .5, ye), (-.24, 1.96, .55, gn), (-.02, 1.80, .55, gn), (-.72, 1.62, .5, rd), (.86, 1.62, .5, ye)): wrap(cutout([[(-x * k, y) for x, y in fish(s)][::k]], .025, c) if (k := -1 if a > -.5 else 1) else None, at(z) + .005, a, z); ball(.016, on(at(z) + .035, a - .2 * s * (1 if a > -.5 else 1), z + .03), fon(BLACK))
+    for t, a, z in (('One fish', -.36, 2.22), ('two fish', .42, 1.94)): wrap(text(t, .21, fon('#2a2422'), t=.012, bev=.003), at(z) + .004, a, z)
+    P = [(-.34, .02), (-.36, .24), (-.30, .28), (.26, .28), (.34, .36), (.40, .34), (.36, .02)]; wrap(cutout([P], .04, rd), at(1.3), .30, 1.22); [wrap(cutout([circle(.085), circle(.035)], .035, fon('#f4ede0')), at(1.2) + .03, .30 + d / .86, 1.22) for d in (-.22, .22)]
+    tier(.92, .42, 2.36, br, .2)                                                  # somebody asleep, tucked under a red blanket with ermine edges
+    lift = lambda th: .30 * np.exp(-(th / .75) ** 2) - .06 * np.exp(-((np.abs(th) - 1.35) / .4) ** 2)
+    def blanket(a, b, off):
+        def f(U, W): th = (U - .5) * TAU; W = a + (b - a) * W; t = W * PI / 2; q = (1.03 + off) * np.cos(t) ** .75 + .018 * np.sin(th * 6 + 1) * np.cos(t); return q * np.sin(th), -q * np.cos(th), 2.44 + off + lift(th) * (1 - W) ** 1.5 + .58 * np.sin(t) ** .85 + .012 * np.sin(th * 9 + W * 14)
+        return f
+    er, red = fon('#fbf7ee'), mat('fondant', '#c01c2a', bump=1.5); sh = blanket(0, 1, 0); grid(sh, 200, 80, red)
+    for a, b in ((0, .30), (.56, 1)):
+        f = blanket(a, b, .035); o = grid(f, 200, 40, er); solid(o, .045, -1)
+        for k in range(46 if a == 0 else 26): u, v = (k * .618) % 1, R.uniform(.15, .8 if a == 0 else .55); X, Y, Z = f(np.array(u), np.array(v)); ball(.03, (float(X), float(Y), float(Z)), fon(BLACK), (1, 1, .55))
 
 @cake('042', el=34, az=-14)
 def football():
     rd, bl, w, ye, k = mat('cream', '#c0202c'), mat('cream', '#1d4a94'), fon('#fbf6ea'), fon('#f4c12a'), fon(BLACK); board_sq(3.0, 3.6, m=mat('silver', '#c4c7cd')); W, D, H = 2.5, 3.0, .85; slab(W, D, H, 0, rd, .16)
-    key = piped([(0, 0, 0), (0, 0, .06), (0, 0, .13)], .062, rd, 6, 0, [1, .85, .08]); d = key.data; bpy.data.objects.remove(key); s = .098
+    key = piped([(0, 0, 0), (0, 0, .06), (0, 0, .13)], .050, rd, 6, 0, [1, .85, .08]); d = key.data; bpy.data.objects.remove(key); s = .080
     def st(p, rot): m = rd if p[0] < 0 else bl; o = link(bpy.data.objects.new('st', d), m); put(o, p, rot, R.uniform(.9, 1.12))
     for i in range(int(W / s) + 1):
         x = -W / 2 + i * s
         for j in range(int(D / s) + 1): y = -D / 2 + j * s; st((x + R.uniform(-.012, .012), y + R.uniform(-.012, .012), H - .02 - .1 * max(0, abs(x) - W / 2 + .1) - .3 * max(0, abs(y) - D / 2 + .08)), (R.uniform(-.15, .15), R.uniform(-.15, .15), 0))
-        for j in range(8): st((x, -D / 2, .03 + j * s), (PI / 2, 0, 0)); st((x, D / 2, .03 + j * s), (-PI / 2, 0, 0))
+        for j in range(10): st((x, -D / 2, .03 + j * s), (PI / 2, 0, 0)); st((x, D / 2, .03 + j * s), (-PI / 2, 0, 0))
     for i in range(int(D / s) + 1):
-        for j in range(8): [st((sx * W / 2, -D / 2 + i * s, .03 + j * s), (0, sx * PI / 2, 0)) for sx in (-1, 1)]
-    sh = lambda q: [(x * q, y * q) for x, y in smoothpts([(-.55, .62), (0, .56), (.55, .62), (.66, .38), (.52, .1), (.5, -.3), (.24, -.58), (0, -.72), (-.24, -.58), (-.5, -.3), (-.52, .1), (-.66, .38)], 5)]; T = H + .1; at = lambda o, dz: lay(o, (0, .35, T + dz)); at(cutout([sh(1.06)], .05, k), 0); at(cutout([sh(.98)], .05, ye), .02); at(cutout([rrect(.92, .17, .02, 0, .13)], .03, k), .055); at(cutout([rrect(.44, .34, .03, -.25, .41)], .02, w), .06); at(cutout([rect(.07, .34, -.25, .41)], .02, fon('#c0202c')), .075); at(cutout([rect(.44, .07, -.25, .41)], .02, fon('#c0202c')), .075); [at(cutout([rect(.05, .34, .08 + i * .1, .41)], .02, fon('#c0202c')), .06) for i in range(5)]; [at(cutout([rect(.13, .42 if abs(i) < 3 else .3, i * .13, -.17 if abs(i) < 3 else -.12)], .02, fon('#1d4a94' if i % 2 else '#c0202c')), .06) for i in range(-3, 4)]; ball(.13, (0, .13, T + .09), ye, (1, 1, .45))
+        for j in range(10): [st((sx * W / 2, -D / 2 + i * s, .03 + j * s), (0, sx * PI / 2, 0)) for sx in (-1, 1)]
+    sh = lambda q: [(x * q, y * q) for x, y in smoothpts([(-.55, .62), (0, .56), (.55, .62), (.66, .38), (.52, .1), (.5, -.3), (.24, -.58), (0, -.72), (-.24, -.58), (-.5, -.3), (-.52, .1), (-.66, .38)], 5)]; T = H + .1; at = lambda o, dz: setattr(lay(o, (0, .30, T + dz)), 'scale', (1.36, 1.36, 1)); at(cutout([sh(1.06)], .05, k), 0); at(cutout([sh(.98)], .05, ye), .02); at(cutout([rrect(.92, .17, .02, 0, .13)], .03, k), .055); at(cutout([rrect(.44, .34, .03, -.25, .41)], .02, w), .06); at(cutout([rect(.07, .34, -.25, .41)], .02, fon('#c0202c')), .075); at(cutout([rect(.44, .07, -.25, .41)], .02, fon('#c0202c')), .075); [at(cutout([rect(.05, .34, .08 + i * .1, .41)], .02, fon('#c0202c')), .06) for i in range(5)]; [at(cutout([rect(.13, .42 if abs(i) < 3 else .3, i * .13, -.17 if abs(i) < 3 else -.12)], .02, fon('#1d4a94' if i % 2 else '#c0202c')), .06) for i in range(-3, 4)]; ball(.17, (0, .0, T + .09), ye, (1, 1, .45))
     g, _ = wire('Happy Birthday', .34, .024, w, 1); group(g, (0, -D / 2 - .13, .45), (PI / 2, 0, 0))
 
 @cake('044', el=19)
 def tuxedo():
     k, w, gk = fon('#19171b'), fon('#fbf8f1'), mat('gloss', '#141217'); board(1.75, m=mat('glitter', '#b9bcc2'), edge=True); r = 1.25; tier(r, 1.3, 0, k, .11); wrap(cutout([[(-.62, 1.14), (.62, 1.14), (.17, .02), (-.17, .02)]], .025, w), r, 0, 0); [wrap(cutout([[(s * .62, 1.15), (s * .86, 1.15), (s * .92, .78), (s * .68, .72), (s * .2, .02), (s * .13, .02)][::s]], .035, k), r + .015, 0, 0) for s in (-1, 1)]; [tube([on(r + .055, s * x / r, z) for x, z in ((.64, 1.13), (.42, .6), (.16, .03))], .008, w) for s in (-1, 1)]; [ball(.045, on(r + .04, 0, z), gk, (1, 1, 1)) for z in (.16, .36, .56)]
     put(bow(.34, gk, False, fat=.85), on(r + .07, 0, .92)); wrap(cutout([[(-.13, 0), (.13, 0), (.15, .1), (.05, .03), (0, .13), (-.05, .03), (-.12, .12)]], .02, w), r + .01, .72, .78); put(bow(.24, gk, True), (.0, -.35, 1.36), (-.6, 0, 0))
-    for x, s, a in ((-.42, '3', .16), (.42, '0', -.2)): o = [text(s, 1.1, k, 'bold', .11, .02, .05), put(text(s, 1.1, w, 'bold', .05, .012, -.004), (0, 0, .065))]; group(o, (x, 0, 1.3 + .47), (PI / 2, 0, 0)).rotation_euler = (PI / 2, a * -1, 0)
-    group([tier(.2, .26, 0, k, .03, .21), lay(cutout([circle(.31)], .04, k), (0, 0, 0)), band(.2, .03, .09, gk, .015)], (-.55, 0, 2.16), (0, -.15, 0))
+    for x, s, a in ((-.44, '3', .24), (.42, '0', -.30)): o = [text(s, 1.5, k, 'bold', .11, .02, .05), put(text(s, 1.5, w, 'bold', .05, .012, -.004), (0, 0, .065))]; group(o, (x, 0, 1.3 + .62), (PI / 2, 0, 0)).rotation_euler = (PI / 2, a * -1, 0)
+    group([tier(.2, .26, 0, k, .03, .21), lay(cutout([circle(.31)], .04, k), (0, 0, 0)), band(.2, .03, .09, gk, .015)], (-.70, 0, 2.37), (0, -.26, 0))
 
 @cake('045', el=16)
 def twins():
@@ -189,12 +200,12 @@ def twins():
 @cake('046', el=18)
 def splatter():
     w = fon(WHITE); stand_china(1.75, .85, ribbonc='#2f9a9a'); tier(1.15, 1.4, 0, w, .14); cs = [mat('gloss', c) for c in ('#1f9a3c', '#ee7a24', '#3b2f8f', '#f4c92a', '#5bc0e0', '#e8437f')]
-    for i in range(62):
-        m = cs[i % len(cs)] if i % 7 else cs[0]; th, z = R.random() * TAU, R.uniform(.05, 1.35); a = R.random() * TAU; P = []; n = R.randint(14, 34)
+    for i in range(150):
+        m = cs[i % len(cs)] if i % 7 else cs[0]; th, z = R.random() * TAU, R.uniform(.05, 1.35); a = R.random() * TAU; P = []; n = R.randint(18, 42)
         for k in range(n): a += R.uniform(-.45, .45); th += .05 * math.cos(a); z = min(1.38, max(.03, z + .05 * math.sin(a))); P.append(on(1.163 - max(0, z - 1.28) ** 1.4 * 1.6, th, z))
         tube(P, .022, m, radii=[R.uniform(.5, 1.3) for _ in P], kind='NURBS')
         for _ in range(2): ball(R.uniform(.02, .05), on(1.155, R.random() * TAU, R.uniform(.05, 1.25)), m, (1, 1, 1))
-    for i in range(38):
+    for i in range(74):
         m = cs[i % len(cs)]; x, y = R.uniform(-.9, .9), R.uniform(-.9, .9); a = R.random() * TAU; P = []
         for k in range(20): a += R.uniform(-.5, .5); x += .06 * math.cos(a); y += .06 * math.sin(a); q = math.hypot(x, y); P.append((x, y, 1.41) if q < 1.0 else (x / q * 1.0, y / q * 1.0, 1.41))
         tube(P, .022, m, radii=[R.uniform(.5, 1.3) for _ in P], kind='NURBS')
@@ -237,14 +248,14 @@ def shoes():
 
 @cake('053', el=25, az=-10)
 def tiara():
-    p, g = fon('#4b2a9c'), gold(); board_sq(3.7, 3.0, edge=True); pillow(2.7, 2.1, .95, p, g); crown((0, .05, .93), .62, g, .62, 7); [lay(text(s, .6, fon(c), 'bold', .09), (x * 1.3, -1.32, .03)) for s, c, x in (('2', '#2f9a4a', -.17), ('0', '#8a3fb0', .19))]
+    p, g = fon('#4b2a9c'), gold(); board_sq(3.7, 3.0, edge=True); pillow(2.7, 2.1, 1.2, p, g, mid=.32, p=4.2, e=.42, q=.045); crown((0, .05, 1.09), .62, g, .62, 7); [lay(text(s, .6, fon(c), 'bold', .09), (x * 1.3, -1.32, .03)) for s, c, x in (('2', '#2f9a4a', -.17), ('0', '#8a3fb0', .19))]
 
 @cake('054', el=48, az=16)
 def polo():
     o, n, w = fon('#f5a066'), fon('#1c2a63'), fon(WHITE); board_sq(2.7, 3.6, '#f3efe6'); shaped(rrect(2.0, 2.9, .16, n=8), .48, o, .12); T = .48
     lay(cutout([[(-.17, .1), (.17, .1), (.17, -.62), (-.17, -.62)]], .03, o), (0, 1.02, T)); lay(cutout([[(-.13, .4), (.13, .4), (0, -.2)]], .03, w), (0, 1.05, T + .01)); [ball(.045, (0, y, T + .04), w, (1, 1, .5)) for y in (.72, .5)]
-    for s in (-1, 1): q = [(s * .0 + s * .10, .44), (s * .52, .5), (s * .62, .22), (s * .40, -.25), (s * .04, .10)]; lay(cutout([q[::s]], .09, n, .03), (0, 1.03, T + .0))
-    tube([(.42 * math.cos(a), 1.42 + .13 * math.sin(a), T + .05) for a in np.linspace(0, PI, 20)], .07, n); lay(cutout([smoothpts([(-.1, -.12), (-.07, 0), (-.12, .06), (-.04, .07), (0, .16), (.04, .08), (.12, .1), (.1, 0), (.12, -.12), (.06, -.05), (-.05, -.05)], 4)], .025, n), (.55, .62, T)); [tube([(x, -1.36, T - .02 + .0), (x + .03, -1.36, T - .02)], .008, w) for x in np.linspace(-.85, .85, 30)]
+    for s in (-1, 1): q = [(s * .0, .52), (s * .50, .50), (s * .62, .22), (s * .40, -.27), (s * .05, .02), (s * .20, .37), (s * .0, .39)]; lay(cutout([q[::s]], .09, n, .03), (0, 1.03, T + .0))
+    lay(cutout([smoothpts([(-.1, -.12), (-.07, 0), (-.12, .06), (-.04, .07), (0, .16), (.04, .08), (.12, .1), (.1, 0), (.12, -.12), (.06, -.05), (-.05, -.05)], 4)], .025, n), (.55, .62, T)); [tube([(x, -1.36, T - .02 + .0), (x + .03, -1.36, T - .02)], .008, w) for x in np.linspace(-.85, .85, 30)]
     for y in (-1.3,): [tube([(x, y, T + .012), (x + .035, y, T + .012)], .009, fon('#e08a50')) for x in np.linspace(-.9, .86, 34)]
 
 @cake('055', el=36)

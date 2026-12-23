@@ -23,8 +23,8 @@ def shirt():
     for sx in (-1, 1):
         for i in range(3):
             for j in range(5): ball(.024, on(.985, sx * (.17 + i * .11), 1.05 + j * .13 + (i % 2) * .06), t)
-        P = [(sx * .03, .02), (sx * .16, .02), (sx * .62, .24), (sx * .52, .52), (sx * .1, .2)]; wrap(cutout([P[::sx]], .035, t), .99, 0, 1.70)
-        for k in range(3): u = .2 + k * .27; a = np.array([.12 + .46 * u, .06 + .20 * u]); c = np.array([.09 + .40 * u, .20 + .30 * u]); d = .045; Q = [(sx * a[0], a[1]), (sx * (a[0] + d), a[1] + d * .4), (sx * (c[0] + d), c[1] + d * .6), (sx * c[0], c[1])]; wrap(cutout([Q[::sx]], .015, w, .003), 1.025, 0, 1.70)
+        P = [(sx * .0, -.10), (sx * .30, -.02), (sx * .74, .22), (sx * .58, .56), (sx * .02, .16)]; wrap(cutout([P[::sx]], .035, t), .99, 0, 1.70)
+        for k in range(3): u = .12 + k * .29; a = np.array([.06 + .64 * u, -.05 + .27 * u]); c = np.array([.05 + .51 * u, .14 + .38 * u]); d = .06; Q = [(sx * a[0], a[1]), (sx * (a[0] + d), a[1] + d * .4), (sx * (c[0] + d), c[1] + d * .6), (sx * c[0], c[1])]; wrap(cutout([Q[::sx]], .015, w, .003), 1.025, 0, 1.70)
     tube([(0, 0, 2.0), (0, 0, 2.75)], .022, fon('#f3ead2'))
     M = smoothpts([(0, .06), (.18, .17), (.36, .10), (.55, -.02), (.72, .05), (.70, .16), (.82, .06), (.74, -.10), (.55, -.17), (.3, -.15), (.1, -.09), (0, -.05), (-.1, -.09), (-.3, -.15), (-.55, -.17), (-.74, -.10), (-.82, .06), (-.70, .16), (-.72, .05), (-.55, -.02), (-.36, .10), (-.18, .17)], 6); stand(cutout([M], .12, b, .045), (0, 0, 2.8))
 
@@ -48,12 +48,12 @@ def mask():
     group(parts, (0, -1.0, 1.22), (-.14, 0, 0), 1.08)
     for sx in (-1, 1):
         for i in range(3): r = ribbon([(sx * .4, -1.32, .55), (sx * (.7 + i * .06), -1.36 - i * .04, .46 - i * .06), (sx * (1.02 + i * .05), -1.15, .42 - i * .16), (sx * (1.28 - i * .1), -.98, .28 - i * .17)], .3 - i * .04, w, .015, (0, .2, 1), [.4, .8, 1, .9]); sub(r)
-        for i in range(10): a = .7 + i * .12; feather((sx * .9, .15 + .02 * i, 1.6), sx * a * .8, 1.0 + .1 * math.sin(i), w)
-def feather(p, lean, L, m):
-    q = [(math.sin(lean) * L * t + math.copysign(.12, lean) * t * t, .05 * t, math.cos(lean) * L * t - .16 * t * t) for t in np.linspace(0, 1, 26)]; o = [tube(q, .01, m)]
-    for i in range(2, 26):
-        for s in (-1, 1):
-            for k in range(2): b = np.array(q[i]); d = np.array(q[i]) - np.array(q[i - 1]); d /= np.linalg.norm(d); n = np.array([d[2], 0, -d[0]]) * s; ln = .2 * math.sin(i / 26 * PI) ** .6 * R.uniform(.8, 1.15) + .02; y = np.array([0, R.uniform(-.06, .06), 0]); o.append(tube([b, b + (n * .6 + d * .5) * ln + y * .5, b + (n * .95 + d * .8) * ln + y + np.array([0, 0, -.05])], .008, m, radii=[1, .8, .3], res=1))
+        for i in range(5): a = .45 + i * .26; feather((sx * .72, .32 + .07 * i, 1.55), sx * a, .96 + .1 * math.sin(i * 2), w)
+def feather(p, lean, L, m):                                          # an ostrich plume: long soft barbs that droop at the ends
+    q = [(math.sin(lean) * L * t + math.copysign(.22, lean) * t * t, .05 * t, math.cos(lean) * L * t - .34 * t ** 3) for t in np.linspace(0, 1, 34)]; o = [tube(q, .014, m)]
+    for i in range(3, 34):
+        d = np.array(q[i]) - np.array(q[i - 1]); d /= np.linalg.norm(d); b = np.array(q[i])
+        for s in (-1, 1): n = np.array([d[2], 0, -d[0]]) * s; ln = .30 * math.sin((i + 2) / 36 * PI) ** .5; o.append(tube([b, b + (n * .55 + d * .45) * ln, b + (n * .95 + d * .62) * ln + (0, 0, -.05), b + (n * 1.12 + d * .5) * ln + (0, 0, -.13)], .017, m, radii=[1, 1.1, .8, .25], res=2, kind='NURBS'))
     return group(o, p)
 
 @cake('021', el=15)

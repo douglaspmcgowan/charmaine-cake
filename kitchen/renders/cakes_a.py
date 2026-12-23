@@ -30,22 +30,32 @@ def striped(flowers=True):
     monogram('S', .95, z)
     for f, *a in blooms(): place(f(), *a)
 
-@cake('036', el=26, az=-28)
+@cake('036', el=33, az=-34)
 def pillow_crown():
-    bl, nv, g = fon('#68b7d6'), fon('#1d2c86'), gold(); board_sq(3.6, 3.1, edge=False)
-    pillow(2.7, 2.2, .95, bl, g)
-    z = .96; c = []; ring(.56, [(0, 0), (.05, .02), (.06, .1), (.05, .18), (0, .2), (-.03, .1), (0, 0)], g).location.z = z
-    d = ball(1, (0, 0, z + .42), nv, (.5, .5, .5))
-    def arch(th): return [(math.sin(t * PI) * .0 + .6 * math.cos(t * PI) * (1 + .75 * math.sin(t * PI)) * math.cos(th), .6 * math.cos(t * PI) * (1 + .75 * math.sin(t * PI)) * math.sin(th), z + .14 + .92 * math.sin(t * PI) ** .9 - .14 * math.exp(-((t - .5) / .09) ** 2)) for t in np.linspace(0, 1, 40)]
-    for th in (.4, .4 + PI / 2): P = arch(th); tube(P, .055, g); [ball(.034, np.array(P[i]) + np.array([0, 0, 0]) + (np.array(P[i]) - np.array([0, 0, z + .5])) * .07, fon('#fdf6e2')) for i in range(2, 39, 2)]
-    stand(cutout(fleur(.36), .08, g, .02), (0, 0, z + 1.14), -.4)
-    for i in range(6): th = i / 6 * TAU + .1; wrap(cutout(fleur(.13), .03, g, .008), .61, th, z + .26, .0); ball(.035, on(.63, th + .5, z + .1), fon('#c8202a'))
-    for x, y in ((-1.55, -1.3), (1.3, -1.35), (1.62, .3), (-1.6, .6)): lay(cutout(fleur(.17), .03, g, .008), (x, y, .0), R.uniform(0, 6))
-def pillow(w, d, h, m, g, tassels=True, quilted=True, dots=True):
+    bl, nv, g, iv = fon('#68b7d6'), fon('#1d2c86'), gold(), fon('#fdf6e2'); board_sq(3.7, 3.2, edge=False)
+    pillow(2.8, 2.4, 1.5, bl, g, tassels=False, mid=.24, p=4.6, e=.40, q=.06)
+    for sx in (-1, 1):
+        for sy in (-1, 1): ball(.10, (sx * 1.44, sy * 1.24, .36), g); stand(cutout(fleur(.26), .05, g, .012), (sx * 1.46, sy * 1.30, .22), .5 * sx * -sy)
+    for x, y in ((-.2, -1.45), (1.68, -.1), (-1.68, .1), (.9, -1.45)): lay(cutout(fleur(.20), .035, g, .008), (x, y, .0), R.uniform(0, 6))
+    def crown():
+        ring(.60, [(0, 0), (.06, .02), (.075, .1), (.06, .20), (0, .22), (-.03, .1), (0, 0)], g); tier(.50, 1.02, .05, nv, .22, .70)
+        S = np.array(smoothpts([(.60, .10), (.76, .42), (.93, .74), (.86, 1.04), (.52, 1.20), (.0, 1.16)], 8, False))
+        for q in range(4):
+            th = .55 + q * PI / 2; c, n = math.cos(th), math.sin(th)
+            for w in (-.055, 0, .055): tube([(r * c - w * n, r * n + w * c, z) for r, z in S], .062, g)
+            for w in (-.085, .085):
+                D = np.r_[0, np.cumsum(np.linalg.norm(np.diff(S, axis=0), axis=1))]
+                for d in np.arange(.08, D[-1] - .1, .068): r, z = np.interp(d, D, S[:, 0]), np.interp(d, D, S[:, 1]); a, b = np.interp(d + .02, D, S[:, 0]) - r, np.interp(d + .02, D, S[:, 1]) - z; k = math.hypot(a, b); r += .05 * b / k; z -= .05 * a / k; ball(.032, (r * c - w * n, r * n + w * c, z), iv)
+            wrap(cutout(fleur(.20), .035, g, .008), .60, th + PI / 4, .40, .0, slope=.2); ball(.055, on(.675, th + PI / 4, .11), fon('#c8202a'), (1, 1, 1))
+            for sx in (-1, 1): tube([on(.60 + .2 * (z - .1), th + PI / 4 + sx * a, z) for a, z in ((.12, .26), (.24, .27), (.31, .36), (.34, .46))], .011, iv); [ball(.019, on(.68, th + PI / 4 + sx * .36 + dx, .50 + dz), iv) for dx, dz in ((-.035, 0), (.035, 0), (0, .035), (0, -.03))]
+        ball(.10, (0, 0, 1.20), g); stand(cutout(fleur(.60), .12, g, .03), (0, 0, 1.52), -.45)
+    group(new(crown), (0, 0, 1.33), s=1.06)
+def pillow(w, d, h, m, g, tassels=True, quilted=True, dots=True, mid=.42, p=3.2, e=.55, q=.035):
+    Q = q
     def f(sgn):
         def q(U, W):
-            x, y = (U - .5) * 2, (W - .5) * 2; X = x * w / 2 * (1 - .10 * (1 - y * y) * 1.0 + .03 * np.abs(y)); Y = y * d / 2 * (1 - .10 * (1 - x * x) + .03 * np.abs(x)); k = np.clip((1 - np.abs(x) ** 3.2) * (1 - np.abs(y) ** 3.2), 0, 1) ** .55; Z = h * .42 + sgn * k * h * .52
-            if sgn > 0 and quilted: a, b = (x * 2.5 + y * 2.0) % 1, (x * 2.5 - y * 2.0) % 1; gv = lambda t: np.exp(-(np.minimum(t, 1 - t) / .06) ** 2); Z = Z - .035 * np.maximum(gv(a), gv(b)) * k + .03 * np.sin(a * PI) * np.sin(b * PI) * k
+            x, y = (U - .5) * 2, (W - .5) * 2; X = x * w / 2 * (1 - .10 * (1 - y * y) * 1.0 + .03 * np.abs(y)); Y = y * d / 2 * (1 - .10 * (1 - x * x) + .03 * np.abs(x)); k = np.clip((1 - np.abs(x) ** p) * (1 - np.abs(y) ** p), 0, 1) ** e; Z = h * mid + sgn * k * h * (.94 - mid)
+            if sgn > 0 and quilted: a, b = (x * 2.5 + y * 2.0) % 1, (x * 2.5 - y * 2.0) % 1; gv = lambda t: np.exp(-(np.minimum(t, 1 - t) / .06) ** 2); Z = Z - Q * np.maximum(gv(a), gv(b)) * k + .03 * np.sin(a * PI) * np.sin(b * PI) * k
             if sgn < 0: Z = np.maximum(Z, .0)
             return X, Y, Z
         return q
@@ -142,14 +152,14 @@ def lion(p, s):
 
 @cake('047', el=46, az=5)
 def giftbox():
-    g = lambda c: mat('gloss', c); W, D, H = 2.5, 2.2, 1.05; board_sq(3.1, 2.9); cs = ['#f43f93', '#f8f3ea', '#8cc63a', '#f7b91c', '#f8f3ea', '#25a3c6', '#25a3c6', '#f8f3ea', '#f43f93', '#f8f3ea', '#8cc63a', '#f7b91c', '#25a3c6', '#25a3c6', '#f7b91c', '#8cc63a', '#f8f3ea', '#f43f93', '#f43f93', '#f8f3ea', '#25a3c6', '#25a3c6', '#f8f3ea', '#f7b91c', '#8cc63a', '#f43f93']
+    g = lambda c: mat('gloss', c); W, D, H = 2.5, 2.2, 1.05; board_sq(3.1, 2.9); P_, W_, Y_, G_, B_ = '#f43f93', '#f8f3ea', '#f7b91c', '#8cc63a', '#1f9cc2'; cs = [P_, W_, Y_, B_, B_, B_, B_, W_, P_, P_, W_, Y_, G_, B_, B_, B_, B_, W_, P_, P_, W_, Y_, G_, B_, B_, B_, B_, Y_]
     def f(d, i):
         n = len(cs)
         for k, c in enumerate(cs): d.rectangle([k / n * 1024, 0, (k + 1) / n * 1024, 8], fill=c)
     slab(W, D, H, 0, mat('gloss', img=paint(1024, 8, '#fff', f)), .16, disp=lambda V: V + np.c_[np.zeros(len(V)), np.zeros(len(V)), .012 * np.sin(V[:, 0] * len(cs) / W * PI) ** 2])
     t = g('#25a3c6'); rb = lambda x: (H + .015) if abs(x) < W / 2 - .16 else H + .015 - .16 + math.sqrt(max(0, .16 ** 2 - (abs(x) - W / 2 + .16) ** 2))
     P = [(-W / 2 - .02, 0, z) for z in np.linspace(.02, H - .16, 8)] + [(x, 0, rb(x)) for x in np.linspace(-W / 2 - .0, W / 2 + .0, 60)] + [(W / 2 + .02, 0, z) for z in np.linspace(H - .16, .02, 8)]; ribbon(P, .34, t, .03, (0, 1, 0))
-    b = bow(1.0, t, False, fat=.72); put(b, (0, -.05, H + .2), (-1.0, 0, 0)); tag = lay(cutout([petals5(.36, 6, .82), circle(.035, 16, 0, -.27)], .04, fon('#f5e3a8')), (.45, .95, H + .32), .1); tag.rotation_euler = (.75, 0, -.1)
+    b = bow(.88, t, False, fat=.85); put(b, (0, -.05, H + .2), (-1.0, 0, 0)); tag = lay(cutout([petals5(.36, 6, .82), circle(.035, 16, 0, -.27)], .04, fon('#f5e3a8')), (.45, .95, H + .32), .1); tag.rotation_euler = (.75, 0, -.1)
 
 @cake('037', el=14)
 def paris():
