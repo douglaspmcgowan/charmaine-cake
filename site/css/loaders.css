@@ -1,0 +1,24 @@
+/* Loaders: the knife over the page, pictures spread into their frames, piped shells for progress, the cake being cut. */
+#loader { --c: #f8f0de; position: fixed; inset: 0; z-index: 100; overflow: hidden; touch-action: none; }
+#loader canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cream { position: absolute; inset: 0; opacity: 0; background: linear-gradient(color-mix(in srgb, var(--c) 34%, transparent) 0 0), url(../kit/assets/wall.webp) center / 900px, var(--c); background-blend-mode: normal, hard-light, normal; }
+.cream.is-full { opacity: 1; }
+.cream.is-on, .cream.is-off { opacity: 1; -webkit-mask: url(../assets/smear.webp) 0 0 / 1200% 100% no-repeat; mask: url(../assets/smear.webp) 0 0 / 1200% 100% no-repeat; animation: smear var(--ms, .6s) steps(11) forwards; }
+.cream.is-off { animation-direction: reverse; animation-fill-mode: both; }
+@keyframes smear { to { -webkit-mask-position: 100% 0; mask-position: 100% 0; } }
+.knife { position: absolute; left: 0; top: 0; opacity: 0; transition: opacity .12s; will-change: transform; filter: drop-shadow(14px 24px 10px rgb(60 24 10 / .42)); } .knife svg, .knife img { display: block; max-width: none; }
+.loader__name { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; max-width: none; transition: opacity .2s; padding: 0 6vw; text-align: center; }
+.loader__name .ck-heading { color: var(--ck-cherry); font-size: clamp(3.2rem, 11vw, 9rem); margin: 0; -webkit-mask: url(../assets/wipe.webp) 100% 0 / 320% 100% no-repeat; mask: url(../assets/wipe.webp) 100% 0 / 320% 100% no-repeat; animation: spread-on 1.05s .1s cubic-bezier(.35, .1, .25, 1) forwards; }
+.is-in .loader__name { opacity: 0; }
+
+.smear { position: relative; overflow: hidden; width: 100%; background: url(../kit/assets/wall.webp) center / 700px, #f3e6cc; background-blend-mode: hard-light; }
+.smear--fill { position: absolute; inset: 0; aspect-ratio: auto !important; }
+.smear img { width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+.smear.is-on img { opacity: 1; -webkit-mask: url(../assets/smear.webp) 0 0 / 1200% 100% no-repeat; mask: url(../assets/smear.webp) 0 0 / 1200% 100% no-repeat; animation: smear .75s steps(11) both, unmask 0s .76s forwards; }
+@keyframes unmask { to { -webkit-mask-image: none; mask-image: none; } }
+
+.shells { --v: .1; position: relative; height: 62px; margin: 0 0 .2rem; }
+.shells i { position: absolute; inset: 0; background: url(../assets/loaders/shells.webp) 0 50% / auto 62px repeat-x; clip-path: inset(-10px calc((1 - var(--v)) * 100%) -10px 0); transition: clip-path .7s cubic-bezier(.4, .1, .3, 1); filter: drop-shadow(1px 3px 2px rgb(90 30 20 / .35)); }
+.shells b { position: absolute; left: calc(var(--v) * 100%); bottom: 50%; width: 84px; aspect-ratio: 1; margin-left: -42px; background: url(../assets/loaders/nozzle.webp) 50% 100% / contain no-repeat; transition: left .7s cubic-bezier(.4, .1, .3, 1); filter: drop-shadow(6px 9px 5px rgb(60 24 10 / .3)); }
+.cutter canvas { width: 100%; display: block; }
+@media (prefers-reduced-motion: reduce) { .loader__name .ck-heading { -webkit-mask: none; mask: none; } .smear.is-on img { -webkit-mask: none; mask: none; } }

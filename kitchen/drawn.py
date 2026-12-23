@@ -10,14 +10,14 @@ def load(p, k=2):
 def save(a, p): Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).save(p)
 def nz(shape, s, seed=0): n = ndi.gaussian_filter(np.random.default_rng(seed).standard_normal(shape), s, mode="wrap"); return n / n.std()
 
-def oil(src, out):
-    im = load(src); h, w, _ = im.shape
+def oil(src, out, im=None, sizes=((44, 20, 0, 4.2), (24, 12, .035, 4.0), (12, 7, .05, 3.6), (6, 4, .065, 3.2), (3.2, 2.6, .09, 3.2)), sat=1.35, relief=.30):
+    im = load(src) if im is None else im; h, w, _ = im.shape
     lum = im @ [.3, .59, .11]
-    mean = lum[..., None]; ref = mean + (im - mean) * 1.35                     # painter's saturation
+    mean = lum[..., None]; ref = mean + (im - mean) * sat                     # painter's saturation
     cool = np.clip(.52 - lum, 0, .5)[..., None]; ref = ref + cool * np.array([-.05, .02, .20]) # blue in the shadows
     ref = np.clip(ref, 0, 1)
     can = np.ones_like(im) * [.86, .62, .50]; hgt = np.zeros((h, w))
-    for size, step, thr, ln in ((44, 20, 0, 4.2), (24, 12, .035, 4.0), (12, 7, .05, 3.6), (6, 4, .065, 3.2), (3.2, 2.6, .09, 3.2)):
+    for size, step, thr, ln in sizes:
         r = G(ref, size * .32); gl = G(lum, size * .35 + 1); gy, gx = np.gradient(gl)
         s = size * .7 + 2; a, b, c = (ndi.gaussian_filter(q, s) for q in (gx*gx, gx*gy, gy*gy)); th = .5 * np.arctan2(2*b, a - c) + np.pi/2
         err = G(np.abs(can - r).sum(-1), size * .3)
@@ -34,7 +34,7 @@ def oil(src, out):
             can[y0:y1, x0:x1] = can[y0:y1, x0:x1] * (1 - A) + (col + (br[..., None] - .5) * .03) * A
             load_ = size ** .55 * (.35 + .9 * lum[iy, ix]); rim = np.exp(-((d + 1.6) / 1.8) ** 2)
             hgt[y0:y1, x0:x1] = hgt[y0:y1, x0:x1] * (1 - al * .8) + al * load_ * (.55 + .30 * br + .35 * rim)
-    H = ndi.gaussian_filter(hgt, 1.5); gy, gx = np.gradient(H * .30); n = 1 / np.sqrt(gx*gx + gy*gy + 1); L = np.array([-.52, -.55, .65]); L /= np.linalg.norm(L)
+    H = ndi.gaussian_filter(hgt, 1.5); gy, gx = np.gradient(H * relief); n = 1 / np.sqrt(gx*gx + gy*gy + 1); L = np.array([-.52, -.55, .65]); L /= np.linalg.norm(L)
     df = np.clip((-gx*L[0] - gy*L[1] + L[2]) * n, 0, 1) / L[2]; hv = L + [0, 0, 1]; hv = hv / np.linalg.norm(hv); sp = np.clip((-gx*hv[0] - gy*hv[1] + hv[2]) * n, 0, 1) ** 70
     save(can * (.55 + .45 * df)[..., None] + sp[..., None] * .10 * np.clip(df - .95, 0, 1)[..., None] * 4, out)
 
@@ -55,4 +55,9 @@ def ink(base, normal, albedo, out):
     r = np.hypot((yy/h - .55) / .5, (xx/w - .5) / .52); halo = np.clip(1.02 - r + .10 * nz((h, w), 34, 9), 0, 1); halo = np.clip(halo * 2.2, 0, 1) * (1 - cov); c = c * (1 - halo[..., None] * np.array([.05, .19, .155]) * (1 + .22 * gran[..., None]))
     c = c * (1 - line[..., None] * (1 - np.array([.30, .09, .13])) * .92); save(c, out)
 
-{"oil": oil, "ink": ink}[sys.argv[1]](*sys.argv[2:])
+def portrait(src, out, n=760):
+    """a small photograph as thick buttercream: few, long strokes in the ground, fine ones where the cake has detail"""
+    i = Image.open(src).convert("RGB").resize((n, n), Image.BICUBIC); im = np.asarray(i, np.float32) / 255; im = im + (im - G(im, 3)) * .8; im = np.clip(im, 0, 1)
+    oil(None, out, im, ((30, 14, 0, 4.0), (16, 8, .03, 3.8), (8, 5, .035, 3.2), (4.2, 3, .045, 3.0), (2.4, 2, .06, 2.8)), 1.18, .34)
+
+if __name__ == "__main__": {"oil": oil, "ink": ink, "portrait": portrait}[sys.argv[1]](*sys.argv[2:])
