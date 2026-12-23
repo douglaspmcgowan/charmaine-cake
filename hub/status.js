@@ -1,12 +1,12 @@
 // The lead updates this file as work lands. ready:true makes an entry open.
 window.WORK = {
   concepts: [
-    { id: 'giant', name: 'The Giant Cake', text: 'The website is one towering cake. You scroll down through its tiers and through the cut middle.' },
-    { id: 'room', name: 'Everything Is Cake', text: 'A lamp-lit room of beautiful objects. Cut any of them and it is cake inside.' },
-    { id: 'dollhouse', name: 'The Dollhouse Cake', text: 'A house-shaped cake swings open. Each room inside is a collection.' },
-    { id: 'table', name: 'The Endless Table', text: 'A banquet table that never ends, covered in her cakes.' },
-    { id: 'museum', name: 'The Cake Museum', text: 'Grand rooms built from cake, with one spotlit piece at a time.' },
-    { id: 'theater', name: 'The Cake Theater', text: 'Frosting curtains open and every cake gets its own set.' },
+    { id: 'giant', name: 'The Giant Cake', text: 'You scroll down one towering cake, tier by tier, and through the sponge in the middle.' },
+    { id: 'room', name: 'Everything Is Cake', text: 'Every object in a lamp-lit room is cake, and you can cut any of them open.' },
+    { id: 'dollhouse', name: 'The Dollhouse Cake', text: 'A house-shaped cake swings open, and each room holds a collection.' },
+    { id: 'table', name: 'The Endless Table', text: 'You move along a banquet table that never ends, covered in her cakes.' },
+    { id: 'museum', name: 'The Cake Museum', text: 'You walk through grand rooms built from cake, with a spotlight on one piece at a time.' },
+    { id: 'theater', name: 'The Cake Theater', text: 'Frosting curtains open, and every cake gets its own stage set.' },
   ],
   sets: [
     { id: 'piped', name: 'Piped', text: 'Vintage piped borders, ruffles, bows and cherries.' },

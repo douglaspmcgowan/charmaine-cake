@@ -63,3 +63,17 @@ Known flaws to fix: whites clip and look plasticky (lower the light, warm the sh
 surface irregularity), cast shadows are too dark, shell ridges are too shallow, the rosette has a hole in its centre.
 Strips tile because the light is directional: repeat objects past the frame and crop to whole periods.
 For more colours, render in white and multiply: `out = img * colour ** (1 + (1 - luminance) * 0.6)` in linear light.
+
+
+## Site text (applies to every word a visitor reads)
+
+Written with the harness `ghostwriter` skill, refined register, rules only. These rules override the copy guidance above.
+
+- Say the thing plainly, in whole sentences with verbs, using contractions. Name the flavour, the size, the number of tiers, the occasion.
+- Headings and labels are topic nouns ("Wedding cakes", "Flavours", "Order a cake"). No questions, slogans, counts, claims, "How it works" or "Why ...".
+- Buttons are verbs that say what happens ("Cut the cake", "Send the order").
+- No em dashes, no "here's", no "quietly", no "not X, but Y", no "No X. No Y. Just Z.", no selling words ("crafted", "elevate", "indulge", "seamless", "whimsical", "bespoke"), no closing line that repeats the section.
+- Vary sentence length. Commas, semicolons and an occasional aside in parentheses are fine.
+- Never invent facts about the business: no made-up prices, reviews, history or promises. Placeholder quotes and prices are labelled as samples.
+- Before handing over, put the visible text (one heading or paragraph per line, headings marked `#`) in a file and run
+  `python3 /home/user/doug-harness/.agents/skills/ghostwriter/scripts/check_rules.py --register refined <file>`; fix every FAIL.

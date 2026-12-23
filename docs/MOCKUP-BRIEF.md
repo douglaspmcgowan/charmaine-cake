@@ -81,3 +81,17 @@ Real speed on a phone cannot be measured here, so report triangle and draw-call 
 `/tmp/claude-0/s/586347289971/scratchpad/mock-<your-concept>/`.
 
 Final report, brief: what the visitor does, what is strongest, what is weak or faked, counts, and what you did not verify.
+
+
+## Site text (applies to every word a visitor reads)
+
+Written with the harness `ghostwriter` skill, refined register, rules only. These rules override the copy guidance above.
+
+- Say the thing plainly, in whole sentences with verbs, using contractions. Name the flavour, the size, the number of tiers, the occasion.
+- Headings and labels are topic nouns ("Wedding cakes", "Flavours", "Order a cake"). No questions, slogans, counts, claims, "How it works" or "Why ...".
+- Buttons are verbs that say what happens ("Cut the cake", "Send the order").
+- No em dashes, no "here's", no "quietly", no "not X, but Y", no "No X. No Y. Just Z.", no selling words ("crafted", "elevate", "indulge", "seamless", "whimsical", "bespoke"), no closing line that repeats the section.
+- Vary sentence length. Commas, semicolons and an occasional aside in parentheses are fine.
+- Never invent facts about the business: no made-up prices, reviews, history or promises. Placeholder quotes and prices are labelled as samples.
+- Before handing over, put the visible text (one heading or paragraph per line, headings marked `#`) in a file and run
+  `python3 /home/user/doug-harness/.agents/skills/ghostwriter/scripts/check_rules.py --register refined <file>`; fix every FAIL.
