@@ -28,7 +28,9 @@
   const load = () => asked ??= Promise.all(Array.from({ length: N }, (_, i) => { const im = new Image(); im.src = src(i); frames[i] = im; return im.decode(); }));
   CC.cut = async (el, order) => {
     el.innerHTML = '<canvas width="720" height="720" role="img" aria-label="A cake being cut with a knife"></canvas>'; const x = el.firstChild.getContext('2d'); try { await Promise.race([load(), wait(5000).then(() => { throw Error('slow'); })]); } catch { el.innerHTML = CC.slice(order); return; }
-    const put = i => { x.clearRect(0, 0, 720, 720); x.drawImage(frames[i], 0, 0); }; if (calm.matches) return put(N - 1);
-    const t0 = performance.now(), ms = 1900; await new Promise(r => { const s = t => { const k = Math.min(1, (t - t0) / ms); put(Math.round(k * (N - 1))); k < 1 ? requestAnimationFrame(s) : r(); }; requestAnimationFrame(s); });
+    // each picture melts into the next, which softens the jumps a knife makes in 18 steps
+    const put = k => { const i = Math.floor(k), f = k - i; x.clearRect(0, 0, 720, 720); x.globalCompositeOperation = 'lighter'; x.globalAlpha = 1 - f; x.drawImage(frames[i], 0, 0); if (f > .001) { x.globalAlpha = f; x.drawImage(frames[i + 1], 0, 0); } }; if (calm.matches) return put(N - 1);
+    const step = 125, hold = .45, t0 = performance.now(), end = (N - 1) * step;
+    await new Promise(r => { const s = t => { const k = Math.min(N - 1, Math.max(0, t - t0) / step), i = Math.floor(k), f = k - i; put(Math.min(N - 1, i + (f < hold ? 0 : (f - hold) / (1 - hold)))); t - t0 < end + 250 ? requestAnimationFrame(s) : r(); }; requestAnimationFrame(s); });
   };
 })();
