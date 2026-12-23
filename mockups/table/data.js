@@ -6,7 +6,7 @@ const OCC = {
   shower: { name: "Baby shower", many: "Baby shower cakes", x: 64, w: 24 }
 };
 const CAKES = [
-  ["005", "birthday", "Ruby’s gramophone", "80th birthday", "A record player made of cake, with painted wood grain, a record and tone arm, mesh speaker grilles and a panel that lights up."],
+  ["005", "birthday", "Gramophone", "80th birthday", "A record player made of cake, with painted wood grain, a record and tone arm, mesh speaker grilles and a panel that lights up."],
   ["036", "birthday", "Crown on a pillow", "First birthday", "A carved, quilted pillow with gold cord and tassels, and a freestanding crown on top."],
   ["023", "birthday", "Carnival big top", "First birthday", "Two tiers under a striped tent roof, with a modelled elephant and lion and bunting on striped poles."],
   ["031", "birthday", "Flower Power daisies", "Birthday", "Two tiers with airbrushed tie-dye colour, cut daisies and a pearl border on a painted board."],

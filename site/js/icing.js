@@ -1,11 +1,16 @@
-/* icing.js: the whole page is one sheet of icing, drawn live.
+/* icing.js: the whole page is one tiered cake, drawn live.
    The HTML underneath stays real (links, headings, fields). This file reads where everything sits and builds one height map from it.
-   There is one material from top to bottom. Sections only change its colour, and the colours are worked into each other where they meet.
-   Buttons, fields and panels are drawn up out of that same surface or pressed into it, so nothing has an outline of its own.
-   One lamp lights the lot, so letters throw shadows on the icing beside them.
+   Every section is a tier, and so is every row marked data-row inside one. Tiers get wider on the way down and the footer is the cake board.
+   The icing is painted flat, in tiles, then bent round the front of its tier and over the ledge while it is lit (trace() in F_LIT).
+   Buttons are one swipe of a palette knife and fields are pressed in, so nothing has an outline of its own.
+   One lamp lights the lot: letters throw shadows on the icing beside them, and each tier throws one on the ledge below.
    Mark-up it understands:
-     <section data-ice data-c="#light,#deep" data-via="#colour">   the colour here; via is a colour to pass through on the way in
-     data-slab="button|panel|field" data-c="#colour"              raised or pressed icing
+     <section data-ice data-c="#light,#deep">   a tier and its colours. data-ombre="#a,#b" shades its rows; data-back is the colour behind the cake
+     data-row="top"                                               a new tier starts at the top of this element
+     data-row="feet"                                              a new tier starts under the cake in this element, so the cake stands on its ledge
+     data-row="phone"                                             the same as top, on narrow screens only
+     data-slab="button|field" data-c="#colour"                    a swipe of icing, or a pressed hollow
+     data-slab="sponge" data-c="#sponge" data-c2="#filling"       the tier cut open
      data-slab="cake"                                             an <img> of a rendered cake, standing on the page with its own light and shadow
      class="piped" data-c="#colour"                               piped lettering; any other text is fine line icing */
 window.CC = window.CC || {};
@@ -96,11 +101,11 @@ window.CC = window.CC || {};
         return true; }
     } return false; }
   void main(){ float f=front(sp),rl=roll(f); vec2 pg=vec2(sp.x,sp.y+off);
-    if(wipe.w>.5&&f<-46.){ float s=.42*smoothstep(-86.,-46.,f); o=vec4(vec3(.10,.03,.04)*s,s); return; }
     vec2 cs=sp/scr; vec3 bk=back*(1.06-.16*length((cs-vec2(.32,.2))*vec2(.9,.7))); vec3 bc=bk;
     { float lo=0.; for(int i=0;i<tn;i++){ if(tr[i].w>.5){ vec2 z=vec2(sp.x-scr.x*.5-16.,pg.y-tr[i].z+tw[i].y*.72)/vec2(tw[i].x+14.,tw[i].y); float q=pow(pow(abs(z.x),PN)+pow(abs(z.y),PN),1./PN); lo=max(lo,1.-smoothstep(.93,1.32,q)); } } bk*=1.-.38*lo*vec3(.8,.95,1.); }
-    if(!trace(pg)){ o=vec4(bk,1.); return; }
-    uv=vec2(sv.x/scr.x,(sv.y-tile.x)/tile.y); if(uv.x>1.)uv.x=2.-uv.x; uv.x=abs(uv.x);
+    bool on=trace(pg); if(!on){ float A=wipe.w>.5?smoothstep(-150.,190.,(wipe.x+clamp(wipe.y,0.,1.))/lanes*(scr.y+340.)-190.-sp.y):1.; o=vec4(bk*A,A); return; }
+    if(wipe.w>.5&&f<-46.){ float s=.42*smoothstep(-86.,-46.,f); o=vec4(vec3(.10,.03,.04)*s,s); return; }
+    uv=vec2(sv.x/scr.x,(sv.y-tile.x)/tile.y); uv.x=clamp(uv.x,1.5/scr.x,1.-1.5/scr.x);
     vec4 a=texture(H,uv); bool flat_=tn==0; vec3 L=flat_?normalize(vec3(lamp.xy-sp,lamp.z)):normalize(vec3(-.50+(lamp.x/scr.x-.24)*.7,-.60-(lamp.y/scr.y+.12)*.4,.70)); vec2 tl=normalize(L.xy);
     if(a.a<.5&&rl<=0.){ float s=0.; for(int i=0;i<5;i++) s+=textureLod(H,uv+tl*(2.+float(i)*2.6)*one,3.2).a*.2; s*=s*.42; o=vec4(vec3(.09,.03,.05)*s,s); return; }
     float h=ht(vec2(0)); vec2 g=vec2(ht(vec2(.8,0))-ht(vec2(-.8,0)),ht(vec2(0,.8))-ht(vec2(0,-.8)))/1.6; vec3 G=vec3(-g*.95,0.); G-=N0*dot(G,N0); vec3 N=normalize(N0+G);
@@ -143,9 +148,11 @@ window.CC = window.CC || {};
       const oy = fixed ? 0 : scrollY, L = { fixed, ground: [], slabs: [], words: [], ropes: [], tiles: new Map() }, box = e => { const r = e.getBoundingClientRect(); return { x: r.left, y: r.top + oy, w: r.width, h: r.height }; }, vis = e => e.checkVisibility ? e.checkVisibility({ visibilityProperty: true }) : e.offsetParent;
       if (!fixed) { const T = [], sec = all('[data-ice]').filter(e => e.offsetHeight), g = this.geo; for (const e of sec) {                 // every section is a tier, and so is every row of cakes in it
         const b = box(e), [a, c = a] = e.dataset.c.split(','), shades = (e.dataset.ombre || '').split(',').filter(Boolean).map(hex), rows = new Map(); T.push({ y: b.y, c1: hex(a), c2: hex(c), board: e.matches('.foot') });
-        for (const x of e.querySelectorAll('[data-row]')) { if (!vis(x)) continue; const pic = x.dataset.row === 'feet' && x.querySelector('.cake'), q = box(pic || x), y = pic ? q.y + q.h - g.ledge * .62 : q.y, k = Math.round(y / 24); if (!rows.has(k) && !rows.has(k - 1) && !rows.has(k + 1)) rows.set(k, y); }
+        for (const x of e.querySelectorAll('[data-row]')) { if (!vis(x) || x.dataset.row === 'phone' && this.w > 900) continue; const pic = x.dataset.row === 'feet' && x.querySelector('.cake'), q = box(pic || x), y = pic ? q.y + q.h - g.ledge * .62 : q.y, k = Math.round(y / 24); if (!rows.has(k) && !rows.has(k - 1) && !rows.has(k + 1)) rows.set(k, y); }
         const ys = [...rows.values()].sort((p, q) => p - q); ys.forEach((y, i) => { const f = (i + 1) / ys.length; let c1, c2; if (shades.length) { const p = f * (shades.length - 1), n = Math.min(shades.length - 2, Math.floor(p)); c1 = shades[n].map((v, j) => v + (shades[n + 1][j] - v) * (p - n)); c2 = c1.map((v, j) => v * [.97, .92, .86][j]); } else { const m = (i % 2 ? 0 : .42); c1 = hex(a).map((v, j) => v + (hex(c)[j] - v) * m); c2 = c1.map((v, j) => v + (hex(c)[j] - v) * .8 - .02); } T.push({ y, c1, c2 }); }); }
         T.sort((p, q) => p.y - q.y); const end = document.documentElement.scrollHeight, n = T.length, step = Math.min(30, g.slack / Math.max(1, n - 1)); T.forEach((t, i) => { t.w = i ? 7 : 1; t.foot = i < n - 1 ? T[i + 1].y : end - (t.board ? g.bow * 1.1 : 0); t.edge = i ? t.y + g.ledge : g.bow * 2 + 14; t.half = g.max - step * (n - 1 - i); if (t.board) { t.edge = t.foot - 24; t.half = Math.min(g.max + 18, this.w / 2 - 2); } t.above = i ? T[i - 1].half : 0; }); L.ground = T; const B = roots[0].querySelector('[data-back]')?.dataset.back; L.back = hex(B || '#f3e3d3'); }
+      else if (root.querySelector('.is-open')) { const g = this.geo, foot = this.h - g.bow - 46, c = v => [v, v.map((x, j) => x * [.98, .94, .88][j])], tier = (o, v) => ({ w: 7, c1: c(hex(v))[0], c2: c(hex(v))[1], ...o }), half = Math.min(g.max - 8, 330);      // the open menu is a small cake of its own
+        L.ground = [tier({ y: 0, edge: g.bow * 2 + 14, foot, half, above: 0 }, '#f9b9c3'), tier({ y: foot, edge: this.h - g.bow * 1.1 - 18, foot: this.h - g.bow * 1.1, half: Math.min(half + 26, this.w / 2 - 2), above: half, board: true }, '#fdf8ee')]; L.back = hex('#e9d9d0'); }
       const lifts = []; for (const e of all('[data-slab]')) { if (!vis(e)) continue; const b = box(e); if (!b.w) continue; const kind = SLAB[e.dataset.slab], on = e.dataset.on && e.closest('.choice')?.querySelector('input').checked && e.dataset.on; const c = on || e.dataset.c || '#fff8ea'; let img = null; if (kind === 5) { img = e.tagName === 'IMG' ? e : e.querySelector('img'); if (!img?.complete || !img.naturalWidth) img = null; }
         const lift = +(e.dataset.lift || [9, 7, 4.2, 5, 0, 0][kind]), under = lifts.findLast(q => q[0].contains(e.parentElement))?.[1] || 5, o = { ...b, base: under, kind, c: hex(c), css: c, img, lift, r: kind === 0 ? Math.min(b.h / 2, 29) : kind === 1 ? 34 : 18 }; if (e.dataset.c2) o.c2 = hex(e.dataset.c2); L.slabs.push(o); if (kind < 3) lifts.push([e, kind === 2 ? under - lift : under + lift]); }
       const base = e => { for (let k = lifts.length - 1; k >= 0; k--) if (lifts[k][0].contains(e)) return lifts[k][1]; return 5; };
@@ -165,10 +172,10 @@ window.CC = window.CC || {};
       for (const e of all('input:not([type=radio]):not([type=range]),textarea,select')) { if (!vis(e) || e.classList.contains('is-live')) continue; const s = getComputedStyle(e), b = box(e), ph = !e.value && e.placeholder, v = e.tagName === 'SELECT' ? e.selectedOptions[0]?.text : e.type === 'date' ? (e.value ? new Date(e.value + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : 'Choose a day') : e.value || ph; if (!v) continue;
         const font = `${s.fontWeight} ${s.fontSize} ${s.fontFamily}`; M.font = font; const lh = parseFloat(s.lineHeight) || 26, pl = parseFloat(s.paddingLeft), pt = parseFloat(s.paddingTop), W = b.w - pl * 2, col = ph || (e.type === 'date' && !e.value) ? '#7b5a47' : '#3d1a0c', rows = []; for (const para of String(v).split('\n')) { let line = ''; for (const wd of e.tagName === 'TEXTAREA' ? para.split(' ') : [para]) { const q = line ? line + ' ' + wd : wd; if (line && M.measureText(q).width > W) { rows.push(line); line = wd; } else line = q; } rows.push(line); }
         rows.forEach((r, i) => { const y = e.tagName === 'TEXTAREA' ? b.y + pt + lh * (i + .72) - e.scrollTop : b.y + b.h / 2 + parseFloat(s.fontSize) * .35; if (y < b.y + b.h && y > b.y) L.words.push({ x: b.x + pl, y, h: lh, t: r, font, col, w: Math.min(W, M.measureText(r).width), clip: [b.x, b.y, b.w, b.h] }); }); }
-      L.h = fixed ? Math.max(...L.slabs.map(s => s.y + s.h), 0) + 40 : Math.max(document.documentElement.scrollHeight, this.h); this.strokes(L); return L;
+      L.h = fixed && L.ground.length ? this.h - 1 : fixed ? Math.max(...L.slabs.map(s => s.y + s.h), 0) + 40 : Math.max(document.documentElement.scrollHeight, this.h); this.strokes(L); return L;
     }
     strokes(L) {                                                                 // long pulls of the scraper, the same ones every time
-      L.strokes = []; if (L.fixed) return; const w0 = Math.max(44, Math.min(84, this.w * .062)), len = w0 * 5.4, gx = len * .40, gy = w0 * .80;
+      L.strokes = []; if (!L.ground.length) return; const w0 = Math.max(44, Math.min(84, this.w * .062)), len = w0 * 5.4, gx = len * .40, gy = w0 * .80;
       for (let j = -1, n = Math.ceil(L.h / gy) + 1; j < n; j++) { const R = rnd(977 * (j + 3)); for (let x = -len * R(); x < this.w + len * .3; x += gx) { const X = x + (R() - .5) * gx, y = j * gy + (R() - .5) * gy * 1.3, a = .13 * Math.sin(X * .0034 + y * .0023) + .09 * Math.sin(X * .0061 - y * .0047 + 2) + (R() - .5) * .22, back = R() < .3, l = len * (.7 + .6 * R()); L.strokes.push([X + (back ? l * .8 : 0), y, a + (back ? Math.PI : 0), l, w0 * (.75 + .6 * R()), R() * 60, (R() - .5) * w0 * 1.7, 0, 0, (R() - .5) * .8, 1, 0]); } }
       for (let i = L.strokes.length - 1, R = rnd(5); i > 0; i--) { const k = Math.max(0, i - Math.floor(R() * 14)); [L.strokes[i], L.strokes[k]] = [L.strokes[k], L.strokes[i]]; }      // no row lies wholly on top of another
     }
@@ -178,7 +185,7 @@ window.CC = window.CC || {};
       if (!old) return L; L.ropes.forEach(r => { const o = old.ropes.find(x => x.e === r.e); if (o && !r.fixed && o.on) r.on = Math.min(r.segs.length, o.on >= o.segs.length ? r.segs.length : o.on); });
       old.tiles.forEach((t, k) => { if (this.key(L, k) === t.key) L.tiles.set(k, t), old.tiles.delete(k); }); this.drop(old); return L;
     }
-    span(L, k) { const y0 = k * TH - G; return [y0, y0 + TH + 2 * G + (L.fixed ? 0 : this.geo.bow * 2 + 20)]; }
+    span(L, k) { const y0 = k * TH - G; return [y0, y0 + TH + 2 * G + (L.ground.length ? this.geo.bow * 2 + 20 : 0)]; }
     key(L, k) { const [a, b] = this.span(L, k), hit = o => o.y < b + 130 && o.y + o.h > a - 130; return JSON.stringify([L.ground.map(g => [g.y, g.c1]), L.slabs.filter(hit).map(s => [s.x, s.y, s.w, s.h, s.css, s.c2, s.kind, s.img?.src]), L.words.filter(o => o.y > a - 40 && o.y < b + 40).map(o => [o.x, o.y, o.t, o.col, o.font, o.u]), L.ropes.map(r => r.segs.length && r.segs[0][1] < b + 300 && r.segs.at(-1)[1] > a - 300 ? [r.segs.length, r.segs[0][0], r.segs[0][1], r.col] : 0)]); }
     use(p) { this.gl.useProgram(p.p); return p.u; }
     quadOnly() { const gl = this.gl; gl.bindBuffer(gl.ARRAY_BUFFER, this.quad); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); for (let i = 1; i < 5; i++) gl.disableVertexAttribArray(i); }
@@ -209,7 +216,7 @@ window.CC = window.CC || {};
     layer(L, sy, wipe) {
       const gl = this.gl, k0 = L.fixed ? 0 : Math.max(0, Math.floor(sy / TH)), k1 = L.fixed ? Math.floor(L.h / TH) : Math.floor((sy + this.h - 1) / TH); const T = []; for (let k = k0; k <= k1; k++) T.push(L.tiles.get(k) || this.build(L, k));
       gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, this.cv.width, this.cv.height); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); this.quadOnly(); const u = this.use(this.P.lit); gl.uniform1i(u.H, 0); gl.uniform1i(u.C, 1); gl.uniform1i(u.D, 2); gl.uniform2f(u.scr, this.w, this.h); gl.uniform3f(u.lamp, this.lamp[0], this.lamp[1], Math.max(420, this.w * .5)); gl.uniform1f(u.off, sy); gl.uniform3f(u.back, ...(L.back || [1, 1, 1]));
-      const near = L.fixed ? [] : L.ground.filter(t => t.edge !== undefined && t.y < sy + this.h + 60 && t.foot > sy - 120).slice(0, 10), tr = new Float32Array(40), tw = new Float32Array(40); near.forEach((t, i) => { tr.set([t.y, t.edge, t.foot, t.board ? 1 : 0], i * 4); tw.set([t.half, this.geo.bow, t.board ? 7 : this.geo.corner, t.above], i * 4); }); gl.uniform4fv(u.tr, tr); gl.uniform4fv(u.tw, tw); gl.uniform1i(u.tn, near.length);
+      const near = L.ground.filter(t => t.edge !== undefined && t.y < sy + this.h + 60 && t.foot > sy - 120).slice(0, 10), tr = new Float32Array(40), tw = new Float32Array(40); near.forEach((t, i) => { tr.set([t.y, t.edge, t.foot, t.board ? 1 : 0], i * 4); tw.set([t.half, this.geo.bow, t.board ? 7 : this.geo.corner, t.above], i * 4); }); gl.uniform4fv(u.tr, tr); gl.uniform4fv(u.tw, tw); gl.uniform1i(u.tn, near.length);
       const hot = this.hot && this.hot.fixed === !!L.fixed ? this.hot : null; gl.uniform1f(u.hotk, hot ? this.hotk : 0); if (hot) gl.uniform4f(u.hot, hot.x, hot.y - (L.fixed ? 0 : sy), hot.w, hot.h);
       gl.uniform4f(u.wipe, ...(wipe ? [wipe.lane, wipe.t, wipe.dir, 1] : [0, 0, 1, 0])); gl.uniform1f(u.lanes, wipe?.lanes || 1); gl.uniform3f(u.wipeC, ...(wipe?.c || [1, 1, 1])); gl.uniform1f(u.dent, this.dents && !L.fixed && !wipe ? 1 : 0); if (this.dents) { gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, this.dents.now); }
       for (const t of T) { const a = Math.max(0, t.k * TH - sy), b = Math.min(this.h, (t.k + 1) * TH - sy), H = t.y1 - t.y0; gl.uniform4f(u.at, 0, a, this.w, b); gl.uniform2f(u.tile, t.y0, H); gl.uniform2f(u.one, 1 / this.w, 1 / H); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t.A); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, t.B); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }

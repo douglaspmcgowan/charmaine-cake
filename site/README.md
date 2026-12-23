@@ -9,7 +9,7 @@ The test runs in parts (`pages`, `phone`, `plain`, `order`, `orderphone`, `motio
 
 ## Structure
 
-The page is ordinary HTML, laid out by `css/site.css`. `js/icing.js` reads where everything landed and draws the same page as one sheet of buttercream with WebGL. Every section is the same frosting in another colour, and the knife strokes drag each colour into the next. Buttons, fields and panels are pulled up out of that surface or pressed into it, and the lettering is piped on. One lamp lights the whole sheet, so a letter casts its shadow on the strokes under it. The real text stays in the page, unseen, for screen readers, search and copying.
+The page is ordinary HTML, laid out by `css/site.css`. `js/icing.js` reads where everything landed and draws the same page as one tiered buttercream cake with WebGL. Every section is a tier, and so is every row of cakes. The tiers get wider on the way down, the cakes stand on the ledges between them, and the footer is the cake board. The tiers follow the content, so a longer page or a narrower screen gives a taller cake. Buttons are swipes of a palette knife, fields are pressed in, and the lettering is piped on. One lamp lights the whole cake. The real text stays in the page, unseen, for screen readers, search and copying.
 
 The cakes she made are pictures rendered with Blender by `kitchen/renders/`. `js/turn.js` plays two runs of them: the front page cake from every side (`assets/turn/`) and the same cake being made (`assets/make/`). `js/cake3d.js` builds the cake on the order form with three.js, which is kept in `vendor/`.
 
@@ -25,7 +25,7 @@ Without WebGL, or with the visitor's own high-contrast colours, the page falls b
 | Order steps, checks and summary | `js/order.js` |
 | Buttons, cakes, tags, cards and fields, and the colours | `js/parts.js` |
 | Moving between pages, the knife, piping, the cut, the floating menu button | `js/app.js` |
-| How icing looks | `js/icing.js` |
+| How the icing looks, and the shape of the tiers | `js/icing.js` |
 | 3D cakes, knife and tools | `js/cake3d.js` |
 | Letter shapes for piping | `js/glyphs.js`, made by `kitchen/trace.py` |
 
@@ -33,16 +33,16 @@ Pages live after the `#` in the address, such as `#/cakes/gramophone`, so any st
 
 ## Marking up a part
 
-- `data-ice` on a section, with `data-c="#light,#deep"`: the colour of the frosting from there down
-- `data-via="#colour"` on the same section: a colour to pass through on the way in, for two colours that would mix to grey
-- `data-slab="button"`: a raised or pressed shape (`button`, `panel`, `field`, `cake`)
+- `data-ice` on a section, with `data-c="#light,#deep"`: a tier and its colours. `data-ombre="#a,#b"` shades the rows inside it, and `data-back="#colour"` sets the colour behind the cake
+- `data-row="feet"` on an item with a cake picture: a new tier starts under the picture, so the cake stands on the ledge. Any other value starts the tier at the top of the item
+- `data-slab="button"`: a swipe of icing (`button`), a pressed hollow (`field`), a cut face (`sponge`) or a picture of a cake (`cake`)
 - `class="piped"`: lettering piped with a nozzle, with `data-c` for its colour
 
 After changing the page from a script, call `CC.reice()`.
 
 ## A new cake
 
-Model it in `kitchen/renders/` and run `python render.py NNN` (it needs `pip install bpy pillow numpy`), or cut the cake out of a photograph. Save it as `assets/cakes/NNN.webp`, square, at least 800 pixels wide, with a clear background. Add its line to `js/cakes.js`; the gallery, filters, page and order link follow from that line.
+Model it in `kitchen/renders/` and run `python render.py NNN` (it needs `pip install bpy pillow numpy`), or cut the cake out of a photograph. Run `python stand.py OUT IN` on the result, which trims it so the cake stands on the bottom edge, and save it as `assets/cakes/NNN.webp`. Add its line to `js/cakes.js`; the gallery, filters, page and order link follow from that line.
 
 ## Before it opens for business
 

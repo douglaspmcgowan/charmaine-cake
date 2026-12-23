@@ -74,7 +74,7 @@
   addEventListener('hashchange', () => go());
 
   /* ------------ hands ------------ */
-  const openMenu = on => { menu.setAttribute('aria-expanded', on); menu.textContent = on ? 'Close' : 'Menu'; nav.classList.toggle('is-open', on); if (on) nav.dataset.slab = 'panel'; else delete nav.dataset.slab; float(); CC.reice(); };
+  const openMenu = on => { menu.setAttribute('aria-expanded', on); menu.textContent = on ? 'Close' : 'Menu'; nav.classList.toggle('is-open', on); document.documentElement.classList.toggle('has-menu', on); float(); CC.reice(); };
   menu.addEventListener('click', () => openMenu(menu.getAttribute('aria-expanded') !== 'true')); document.addEventListener('keydown', e => { if (e.key === 'Escape') openMenu(false); });
   document.addEventListener('click', e => { const a = e.target.closest('a[href^="#/"]'); if (a && a.getAttribute('href') === (location.hash || '#/')) { e.preventDefault(); openMenu(false); scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' }); } }); $('.skip').addEventListener('click', e => { e.preventDefault(); main.focus(); });
   if (I) {
