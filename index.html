@@ -1,0 +1,49 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Crafty Cakes design tasting</title>
+<meta name="claude:search" content="A tasting page for a cake website in progress. Look through website concepts, cake-themed component sets, seven rendering styles of the same cut cake, and a grid of 55 real cakes with occasion filters. Finished pieces open full screen; the rest are marked as still in the oven. Deep raspberry with pink frosting.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--wine:#2b070f;--pink:#f3a9b8;--cream:#fff0dc;--red:#b30f28;--choc:#3a1410}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:76px}
+body{margin:0;background:var(--wine);color:var(--cream);font:17px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Caprasimo,Georgia,serif;font-weight:400;line-height:1.05;margin:0}h1{font-size:clamp(38px,6vw,64px)}h2{font-size:clamp(30px,4vw,44px)}h3{font-size:24px}
+p{margin:.6em 0;max-width:62ch}img{display:block;max-width:100%}
+header{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center;background:#170306;min-height:min(86vh,760px)}
+header div{padding:32px max(5vw,20px)}header img{width:100%;height:100%;max-height:86vh;object-fit:cover;-webkit-mask:linear-gradient(90deg,#0000,#000 22%);mask:linear-gradient(90deg,#0000,#000 22%)}
+nav{position:sticky;top:0;z-index:5;background:var(--pink);display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px)}
+nav a{flex:none;color:var(--choc);font-weight:700;text-decoration:none;padding:10px 16px;border-radius:99px}nav a:hover{background:#ffd3dc}
+section{padding:clamp(40px,6vw,80px) max(5vw,20px)}.pink{background:var(--pink);color:var(--choc)}.cream{background:var(--cream);color:var(--choc)}
+.grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));margin-top:28px}
+.item{border:0;text-align:left;font:inherit;color:var(--choc);background:var(--cream);border-radius:22px;padding:0;overflow:hidden;display:flex;flex-direction:column}
+.pink .item{background:#fff6ea}.item[disabled]{opacity:1;background:#e58fa2}.dark .item[disabled]{background:#4b1622;color:var(--cream)}button.item:not([disabled]){cursor:pointer;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}button.item:not([disabled]):hover{transform:translateY(-4px)}
+.item img{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top}.item span{display:block;padding:20px 22px 22px}.item p{margin:.4em 0 .8em}.item b{font-weight:700}
+.styles img{aspect-ratio:10/11;object-position:center}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}.chips button{font:600 16px Figtree,sans-serif;min-height:44px;padding:0 18px;border:0;border-radius:99px;background:#f7cbd3;color:var(--choc);cursor:pointer}.chips [aria-pressed=true]{background:var(--red);color:#fff}
+.cakes{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));margin:24px 0 0;padding:0;list-style:none}.cakes img{width:100%;border-radius:14px;aspect-ratio:1;object-fit:cover}.cakes li{font-size:15px;line-height:1.3}.cakes b{display:block;margin:8px 0 2px}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}.dark :focus-visible{outline-color:var(--pink)}
+dialog{border:0;padding:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:var(--wine);color:var(--choc)}dialog[open]{display:flex;flex-direction:column}
+.bar{background:var(--pink);display:flex;gap:12px;align-items:center;padding:8px 16px}.bar b{font:400 20px Caprasimo,serif;flex:1}.bar button{font:700 16px Figtree,sans-serif;min-height:44px;border:0;border-radius:99px;padding:0 20px;background:var(--red);color:#fff;cursor:pointer}
+iframe{flex:1;border:0;width:100%}dialog>img{flex:1;min-height:0;object-fit:contain;margin:auto}
+@media(max-width:720px){header{grid-template-columns:1fr}header img{order:-1;max-height:52vh;-webkit-mask:linear-gradient(#000 75%,#0000);mask:linear-gradient(#000 75%,#0000)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header><div><h1>Crafty Cakes design tasting</h1><p>Every idea for the website in one place. Open the finished ones, then pick a favourite concept, a set of parts and a look. They can be mixed.</p></div><img src="hub/styles/photo.jpg" alt="Computer render of a pink piped cake with cherries, cut open to show sponge, cream and jam"></header>
+<nav aria-label="Sections"><a href="#concepts">Concepts</a><a href="#parts">Cake-made parts</a><a href="#looks">Looks</a><a href="#cakes">Her cakes</a></nav>
+<main>
+<section id="concepts" class="dark"><h2>Six ways the site could work</h2><p>Each is a small working website. In all of them, the site itself should look made of cake.</p><div class="grid" data-list="concepts"></div></section>
+<section id="parts" class="pink"><h2>Four sets of cake-made parts</h2><p>The same buttons, cards, menus and forms, made from four different kinds of cake.</p><div class="grid" data-list="sets"></div></section>
+<section id="looks" class="dark"><h2>One cake, seven looks</h2><p>The same cake, camera and cut each time, so only the look changes. All are computer renders and none is a cake she baked.</p><div class="grid styles" data-list="styles"></div></section>
+<section id="cakes" class="cream"><h2>Her cakes</h2><p>From a recording of her Instagram, 2013 to 2015. They are small here because the recording is. The real site needs the original photos.</p><div class="chips" role="group" aria-label="Filter by occasion"></div><ul class="cakes"></ul></section>
+</main>
+<dialog id="view" aria-labelledby="vt"><div class="bar"><b id="vt"></b><button id="close">Back to the tasting</button></div></dialog>
+<script src="hub/cakes.js"></script><script src="hub/status.js"></script>
+<script>{
+const $=s=>document.querySelector(s),el=(t,o={},...k)=>{const e=Object.assign(document.createElement(t),o);e.append(...k);return e},dlg=$('#view');
+const src={concepts:i=>`mockups/${i}/index.html`,sets:i=>`sets/${i}/index.html`,styles:i=>`hub/styles/${i}.jpg`},pic={concepts:i=>`hub/concept-${i}.jpg`,sets:i=>`hub/set-${i}.jpg`,styles:src.styles};
+const open=(k,w)=>{dlg.querySelectorAll('iframe,img').forEach(x=>x.remove());$('#vt').textContent=w.name;dlg.append(k==='styles'?el('img',{src:src[k](w.id),alt:w.name+' render of the cake'}):el('iframe',{src:src[k](w.id),title:w.name}));dlg.showModal()};
+$('#close').onclick=()=>dlg.close();dlg.addEventListener('close',()=>dlg.querySelectorAll('iframe,img').forEach(x=>x.remove()));
+for(const box of document.querySelectorAll('[data-list]')){const k=box.dataset.list;for(const w of WORK[k]){const s=el('span',{},el('h3',{textContent:w.name}));if(w.text)s.append(el('p',{textContent:w.text}));if(w.ready){if(k!=='styles')s.append(el('b',{textContent:'Open it'}))}else s.append(el('b',{textContent:'Still in the oven'}));const b=el('button',{className:'item',type:'button',disabled:!w.ready});if(w.ready)b.append(el('img',{src:pic[k](w.id),alt:'',loading:'lazy'}));b.append(s);b.onclick=()=>open(k,w);box.append(b)}}
+const group=o=>/wedding/i.test(o)?'Wedding':/birthday/i.test(o)?'Birthday':/shower/i.test(o)?'Baby shower':/christen|communion|bapt/i.test(o)?'Christening and communion':'Other',ul=$('.cakes'),chips=$('.chips');
+const show=g=>{ul.replaceChildren(...CAKES.filter(c=>g==='All'||group(c.occ)===g).map(c=>el('li',{},el('img',{src:`hub/cakes/${c.n}.jpg`,alt:c.name+' cake',loading:'lazy'}),el('b',{textContent:c.name}),group(c.occ))));chips.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.textContent===g))};
+for(const g of ['All','Birthday','Baby shower','Christening and communion','Wedding','Other'])chips.append(el('button',{type:'button',textContent:g,onclick:()=>show(g)}));show('All');
+}</script></body></html>
