@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Crafty Cakes</title>
+<meta name="description" content="Cakes by Charmaine, shown inside a house made of cake.">
+<meta name="theme-color" content="#6d2136">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sansita:wght@400;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="closed">
+<h1 class="sr">Crafty Cakes, cakes by Charmaine</h1>
+<canvas id="gl" aria-hidden="true"></canvas>
+<main id="stage" aria-label="The cake house"></main>
+
+<div id="hello"><button class="bis rasp" id="open">Open the house</button></div>
+
+<header id="top">
+  <button class="ck" id="back"><img src="img/ck-back.webp" alt="Go back"></button>
+  <button class="ck" id="tolist"><img src="img/ck-list.webp" alt="Open the plain list"></button>
+</header>
+
+<div id="tray" role="group" aria-label="Occasion">
+  <button class="bis" data-f="all" aria-pressed="true">All</button>
+  <button class="bis" data-f="birthday" aria-pressed="false">Birthday</button>
+  <button class="bis" data-f="wedding" aria-pressed="false">Wedding</button>
+  <button class="bis" data-f="celebration" aria-pressed="false">Celebration</button>
+</div>
+
+<section id="card" class="plaque" tabindex="-1"></section>
+<nav id="doors" aria-label="Rooms">
+  <button class="ck" id="prev"><img src="img/ck-back.webp" alt="Go to the previous room"></button>
+  <button class="ck" id="next"><img src="img/ck-next.webp" alt="Go to the next room"></button>
+</nav>
+<img id="knife" src="img/knife.webp" alt="" draggable="false">
+<button class="tag" id="skip">Skip</button>
+<p id="say" class="sr" role="status"></p>
+
+<section id="list" aria-label="All cakes" hidden>
+  <div class="edge"></div>
+  <div class="listhead"><h2>All cakes</h2><button class="ck" id="unlist"><img src="img/ck-close.webp" alt="Close the list"></button></div>
+  <label class="tag find">Search <input id="q" type="search" autocomplete="off"></label>
+  <ul id="rows"></ul>
+  <p class="small">The pictures come from Charmaine's Instagram, so they're small for now. The house, its rooms and the slices are computer drawings, and she didn't bake them.</p>
+</section>
+<script type="module" src="app.js"></script>
+</body>
+</html>

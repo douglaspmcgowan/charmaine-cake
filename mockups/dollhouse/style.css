@@ -1,0 +1,82 @@
+:root{--choc:#3b150c;--sp:cubic-bezier(.3,1.5,.5,1);--out:cubic-bezier(.2,.8,.2,1);color-scheme:only light}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#6d2136;overscroll-behavior:none}
+body{font:400 17px/1.45 Sansita,Georgia,serif;color:var(--choc)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+[hidden]{display:none!important}
+#gl{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+#stage{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+/* a ring of piped beads marks keyboard focus */
+:focus{outline:none}
+:focus-visible{outline:7px dotted #fff3dd;outline-offset:3px;filter:drop-shadow(0 2px 2px #3b150c)}
+.bis{border:solid transparent;border-width:20px 34px;border-image:url(img/btn-ivory.webp) 63 100 fill/32px 50px/0 stretch;min-height:56px;line-height:16px;font-weight:700;font-size:18px;white-space:nowrap;text-shadow:0 1px 0 #fff8;transition:transform .28s var(--sp),filter .2s}
+.bis.rasp,.bis[aria-pressed=true]{border-image-source:url(img/btn-rasp.webp);color:#fff4e4;text-shadow:0 1px 2px #4a0014}
+.ck{width:64px;height:64px;transition:transform .28s var(--sp)}
+.ck img{width:100%;height:100%;display:block;filter:drop-shadow(0 4px 5px #2a060f88)}
+.bis:hover,.ck:hover{transform:translateY(-2px)}
+.bis:active,.ck:active{transform:scale(.94,.88)}
+.tag{border:solid transparent;border-width:9px 14px;border-image:url(img/tag.webp) 30 40 fill/15px 20px/0 stretch;font-weight:700;font-size:16px;line-height:18px;white-space:nowrap}
+.plaque{border:solid transparent;border-width:34px 36px;border-image:url(img/plaque.webp) 72 fill/46px/0 round;filter:drop-shadow(0 10px 14px #2a060f99)}
+.plaque h2,#list h2{font-weight:700;font-size:26px;line-height:1.1}
+.plaque p{margin-top:6px}
+.small{font-size:16px;line-height:1.35}
+
+/* things pinned to the house */
+.room,.pic{position:absolute;left:0;top:0;pointer-events:auto;transform-origin:0 0}
+.room .tag{position:absolute;left:50%;bottom:0;transform:translate(-50%,58%);transition:transform .28s var(--sp)}
+.room:hover .tag,.room:focus-visible .tag{transform:translate(-50%,40%) scale(1.08)}
+.room:focus-visible,.pic:focus-visible{outline-offset:-3px}
+
+#hello{position:fixed;left:0;right:0;bottom:max(24px,env(safe-area-inset-bottom));text-align:center;transition:opacity .3s,transform .4s var(--out)}
+body:not(.closed) #hello{opacity:0;transform:translateY(60px);visibility:hidden;transition:opacity .25s,transform .3s,visibility 0s .3s}
+#top{position:fixed;z-index:2;top:max(12px,env(safe-area-inset-top));left:12px;right:12px;display:flex;justify-content:space-between;pointer-events:none}
+#top button{pointer-events:auto}
+body.closed #back{visibility:hidden}
+#tray{position:fixed;left:50%;bottom:max(8px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;padding:10px 20px 12px;border:0 solid transparent;border-image:url(img/wafer.webp) 14 0 fill/14px 0/0 round;transition:transform .38s var(--out),opacity .3s;filter:drop-shadow(0 8px 10px #2a060f99);max-width:100vw}
+body:not(.open) #tray{transform:translate(-50%,150%);opacity:0;visibility:hidden}
+#card{position:fixed;left:24px;bottom:20px;width:min(430px,calc(100vw - 48px));transition:transform .38s var(--out),opacity .25s}
+body:not(.inroom):not(.cake) #card,#card.swap{transform:translateY(40px);opacity:0;visibility:hidden}
+#card .acts{display:flex;flex-wrap:wrap;gap:4px;margin:10px -8px -6px}
+#doors{position:fixed;right:24px;bottom:28px;display:flex;gap:10px;transition:opacity .25s}
+body:not(.inroom) #doors{opacity:0;visibility:hidden}
+#knife{position:fixed;left:0;top:0;width:54px;height:312px;pointer-events:none;opacity:0;transition:opacity .2s;filter:drop-shadow(-12px 16px 9px #2a060f99);will-change:transform}
+#skip{position:fixed;z-index:3;left:50%;transform:translateX(-50%);top:24px;opacity:0;visibility:hidden}
+#skip.on{opacity:1;visibility:visible}
+body.listing #stage,body.listing #tray,body.listing #card,body.listing #doors,body.listing #top,body.listing #hello{visibility:hidden}
+
+/* the plain list, on a slab of buttercream */
+#list{position:fixed;inset:0;z-index:5;overflow-y:auto;background:#e39aab url(img/ground.webp) 0 0/520px;padding:0 max(18px,calc(50vw - 520px)) 60px;animation:up .38s var(--out)}
+@keyframes up{from{transform:translateY(100%)}}
+#list .edge{height:84px;margin:0 -50vw;background:url(img/rope.webp) 0 100%/60px 31px repeat-x,url(img/edge.webp) 0 0/300px 68px repeat-x}
+#list{overflow-x:hidden}
+.listhead{display:flex;align-items:center;justify-content:space-between;margin:14px 0 10px}
+#list h2{border:solid transparent;border-width:14px 24px;border-image:url(img/tag.webp) 30 40 fill/22px 30px/0 stretch}
+.find{display:inline-flex;gap:10px;align-items:center;margin-bottom:16px;max-width:100%}
+.find input{font:inherit;color:inherit;border:0;background:#e9cfa866;border-radius:9px;box-shadow:inset 0 2px 4px #7a4a2a77,inset 0 -1px 0 #fff;padding:9px 12px;width:230px;min-width:0}
+#rows{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:6px 14px}
+#rows button{display:flex;gap:14px;align-items:center;text-align:left;width:100%;height:100%;border:solid transparent;border-width:14px 18px;border-image:url(img/tag.webp) 30 40 fill/20px 27px/0 stretch;transition:transform .28s var(--sp)}
+#rows button:hover{transform:translateY(-2px)}
+#rows button:active{transform:scale(.98,.95)}
+#rows img{width:84px;height:84px;border-radius:7px;box-shadow:0 1px 3px #5a2a1880;flex:none}
+#rows b{display:block;font-size:18px;line-height:1.2}
+#rows span{font-size:16px;line-height:1.3;display:block}
+#list>.small{border:solid transparent;border-width:16px 24px;border-image:url(img/tag.webp) 30 40 fill/22px 30px/0 stretch;margin-top:18px;max-width:640px}
+#list::-webkit-scrollbar{width:26px;background:url(img/wafer.webp) 50% 0/26px 34px repeat-y}
+#list::-webkit-scrollbar-thumb{border:5px solid transparent;border-radius:13px;background:linear-gradient(90deg,#c22a4c,#8b0d2b 60%,#5f0619) padding-box}
+
+/* without WebGL the house is a picture and the list does the work */
+body.flat{background:#6d2136 url(poster.jpg) 50% 50%/cover}
+@media (max-width:760px){
+  .bis{border-width:20px 24px;border-image-width:32px 40px;font-size:17px}
+  #tray{padding:9px 6px 11px;width:100vw;justify-content:center}
+  #tray .bis{border-width:20px 15px;border-image-width:28px 25px;font-size:16px;min-width:64px}
+  .ck{width:58px;height:58px}
+  #card{left:10px;bottom:max(8px,env(safe-area-inset-bottom));width:calc(100vw - 20px);border-width:28px 30px;border-image-width:38px}
+  .plaque h2{font-size:23px}
+  #doors{bottom:auto;top:max(12px,env(safe-area-inset-top));left:0;right:0;justify-content:center;pointer-events:none}
+  #doors button{pointer-events:auto}
+  #skip{top:84px}
+  #rows{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{transition-property:opacity!important;animation:none!important}}
