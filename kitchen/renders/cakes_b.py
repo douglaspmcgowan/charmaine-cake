@@ -48,12 +48,12 @@ def mask():
     group(parts, (0, -1.0, 1.22), (-.14, 0, 0), 1.08)
     for sx in (-1, 1):
         for i in range(3): r = ribbon([(sx * .4, -1.32, .55), (sx * (.7 + i * .06), -1.36 - i * .04, .46 - i * .06), (sx * (1.02 + i * .05), -1.15, .42 - i * .16), (sx * (1.28 - i * .1), -.98, .28 - i * .17)], .3 - i * .04, w, .015, (0, .2, 1), [.4, .8, 1, .9]); sub(r)
-        for i in range(5): a = .45 + i * .26; feather((sx * .72, .32 + .07 * i, 1.55), sx * a, .96 + .1 * math.sin(i * 2), w)
+        for i in range(4): a = .40 + i * .30; feather((sx * .72, .32 + .05 * i, 1.55), sx * a, 1.12 + .1 * math.sin(i * 2), w)
 def feather(p, lean, L, m):                                          # an ostrich plume: long soft barbs that droop at the ends
-    q = [(math.sin(lean) * L * t + math.copysign(.22, lean) * t * t, .05 * t, math.cos(lean) * L * t - .34 * t ** 3) for t in np.linspace(0, 1, 34)]; o = [tube(q, .014, m)]
-    for i in range(3, 34):
+    q = [(math.sin(lean) * L * t + math.copysign(.22, lean) * t * t, .05 * t, math.cos(lean) * L * t - .34 * t ** 3) for t in np.linspace(0, 1, 34)]; o = [tube(q, .12, m, radii=[.12 + math.sin(min(1, k / 33 * 1.08) * PI) ** .7 for k in range(34)])]
+    for i in range(3, 34, 2):
         d = np.array(q[i]) - np.array(q[i - 1]); d /= np.linalg.norm(d); b = np.array(q[i])
-        for s in (-1, 1): n = np.array([d[2], 0, -d[0]]) * s; ln = .30 * math.sin((i + 2) / 36 * PI) ** .5; o.append(tube([b, b + (n * .55 + d * .45) * ln, b + (n * .95 + d * .62) * ln + (0, 0, -.05), b + (n * 1.12 + d * .5) * ln + (0, 0, -.13)], .017, m, radii=[1, 1.1, .8, .25], res=2, kind='NURBS'))
+        for s in (-1, 1): n = np.array([d[2], 0, -d[0]]) * s; ln = .21 * math.sin((i + 2) / 36 * PI) ** .5; o.append(tube([b, b + (n * .55 + d * .45) * ln, b + (n * .95 + d * .62) * ln + (0, 0, -.05), b + (n * 1.12 + d * .5) * ln + (0, 0, -.13)], .034, m, radii=[1, 1.1, .8, .25], res=2, kind='NURBS'))
     return group(o, p)
 
 @cake('021', el=15)
