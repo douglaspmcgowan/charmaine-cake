@@ -24,7 +24,7 @@ window.CC = window.CC || {};
     float dry=clamp(u/run,0.,1.)*.42;
     float st=.62*n2(vec2(v*4.+.5*n1(uu*.011),uu*.011))+.36*n2(vec2(v*13.,uu*.016+7.))+.22*n2(vec2(v*36.,uu*.022+3.)); st+=.34*n2(vec2(v*1.6,uu*.017+11.));
     float T=(1.-.55*dry)*(.5+.16*v)+.21*st*(.7+dry)+.5*exp(-pow((av-.88)/.09,2.))*(1.+.5*n1(uu*.03+sign(side)*20.))*(1.-.4*dry);
-    T+=.45*exp(-pow((t-l-w*.03)/(w*.06),2.))+.05*sin(uu*.22+st*3.)*max(0.,n2(vec2(v*2.,uu*.02)))*1.1;
+    T+=.45*exp(-pow((t-l-w*.03)/(w*.06),2.))+.05*sin(uu*.22+st*3.)*max(0.,n2(vec2(v*2.,uu*.02)))*.35;
     float e=min(min((1.-av)*ww,u+1.),l+w*.10-t); T=mix(.42,1.,sqrt(1.-pow(1.-clamp(e/(w*.13),0.,1.),2.)))*max(T,.3);
     o=vec4(max(T,.04)*w*.25,1,0,1); c=vec4(col,1); }`;
   // light everything: cream over the live page, with the roll of cream in front of a scraping blade
@@ -75,7 +75,10 @@ window.CC = window.CC || {};
       const gl = this.gl, u = this.lit.u, k = this.k; gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, this.W, this.H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.useProgram(this.lit.p); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.st); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.sc); gl.uniform1i(u.st, 0); gl.uniform1i(u.sc, 1);
       gl.uniform2f(u.size, this.W, this.H); gl.uniform1f(u.seed, 3); gl.uniform1f(u.k, k); gl.uniform1f(u.fade, fade); gl.uniform3fv(u.c1, (this.c || [[1, 1, 1]])[0]); gl.uniform1f(u.bs, blade ? blade.s : 0); if (blade) { gl.uniform2f(u.bp, blade.p[0] * k, this.H - blade.p[1] * k); gl.uniform2f(u.bd, blade.d[0], -blade.d[1]); gl.uniform1f(u.bw, blade.w * k); } gl.drawArrays(gl.TRIANGLES, 0, 3); gl.activeTexture(gl.TEXTURE0);
     }
-    hold(p, deg, size) { if (Math.abs(deg) > 90) deg -= 180 * Math.sign(deg); const K = CC.KNIFE, s = size / K.blade; this.knife.style.opacity = 1; this.knife.style.transform = `translate(${p[0] - K.x}px,${p[1] - K.y}px) rotate(${deg + K.turn}deg) scale(${s})`; }
+    hold(p, deg, size) {                                                                    // the cream rides on the leading side, so the knife turns over when it travels left
+      const back = Math.abs(deg) > 90; if (back) deg -= 180 * Math.sign(deg); const K = CC.KNIFE, s = size / K.blade;
+      this.knife.style.opacity = 1; this.knife.style.transform = `translate(${p[0] - K.x}px,${p[1] - K.y}px) rotate(${deg}deg) scale(${back ? -s : s},${s}) rotate(${K.turn}deg)`;
+    }
     // legs: straight pulls with a small bow. each leg = [from, to, half width, bow]
     run(legs, ms, scrape, tail) {
       const total = legs.reduce((s, l) => s + Math.hypot(l[1][0] - l[0][0], l[1][1] - l[0][1]) + 260, 0); let i = 0, last = null, u = 0, t0;
@@ -122,6 +125,7 @@ window.CC = window.CC || {};
     still(on) { this.el.querySelector('.cream').className = on ? 'cream is-full' : 'cream'; this.el.hidden = !on; return Promise.resolve(); }
   }
   /* where the knife sits in its picture: size, the middle of the blade edge that touches the cream, blade length, and the turn that makes it lie across a pull to the right */
-  CC.KNIFE = { x: 55, y: 45, blade: 120, turn: 45, html: () => document.getElementById('blade').innerHTML };
+  // the rendered knife: x, y is the middle of its working edge and blade is that edge's length, in pixels of the picture; turn stands it upright
+  CC.KNIFE = { x: 185, y: 560, blade: 415, turn: -35, html: () => '<img src="assets/loaders/knife.webp" alt="" width="576" height="720">' };
   CC.Spread = Spread;
 })();

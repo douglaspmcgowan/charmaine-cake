@@ -11,7 +11,7 @@ window.WORK = {
   sets: [
     { id: 'piped', name: 'Piped', text: 'Vintage piped borders, ruffles, bows and cherries.' },
     { id: 'baked', name: 'Baked', text: 'Sponge, dough, jam, iced cookies and macarons.' },
-    { id: 'glaze', name: 'Glaze', text: 'Glossy poured glaze, live in the browser.' },
+    { id: 'glaze', name: 'Glaze', text: 'Glossy poured glaze over smooth mousse, dripping between sections. You can smear the wet glaze yourself.', ready: true },
     { id: 'knife', name: 'Palette knife', text: 'Thick, painterly buttercream with torn wafer paper and sugar flowers. Drag across the first cake to spread more.', ready: true },
   ],
   styles: [

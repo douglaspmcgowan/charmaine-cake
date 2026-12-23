@@ -65,7 +65,7 @@ main label.chip > .t { filter: url(#cc-pipe); } main label.chip { filter: var(--
 @media (max-width: 559px) {
   .cards--lead, .cards--three, .years { grid-template-columns: 1fr 1fr; gap: 1.6rem 1.1rem; } .cards .ck-title, .years .ck-title { font-size: 1.25rem; } .years li:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .chips { flex-wrap: nowrap; overflow-x: auto; margin-inline: -1rem; padding: .35rem 1rem .6rem; scrollbar-width: none; min-width: 0; } .filters { min-width: 0; } .filters > * { min-width: 0; } .chips > * { flex: none; }
-  .swatch { width: calc((100% - 1rem) / 3); font-size: .95rem; } .ck-slab p { padding-right: .7rem; }
+  .swatch { width: calc((100% - 1rem) / 3); font-size: .92rem; letter-spacing: -.02em; } .ck-slab p { padding-right: .7rem; }
 }
 @media (max-width: 1023px) { .top .ck-nav { padding-right: 3.4rem; } .top .ck-nav__name { flex: 1 1 auto; padding: .7rem 0; margin: 0; } .menu.ck-btn { flex: none; } }
 @media (min-width: 900px) { .mini--cake { display: none; } }
