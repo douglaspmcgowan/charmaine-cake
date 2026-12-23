@@ -9,7 +9,7 @@ The test runs in parts (`pages`, `phone`, `plain`, `order`, `orderphone`, `motio
 
 ## Structure
 
-The page is ordinary HTML, laid out by `css/site.css`. `js/icing.js` reads where everything landed and draws the same page as one cake with WebGL: knifed buttercream, rolled and quilted fondant, sponge, ganache, buttons, plaques, piped borders and all the lettering. One lamp lights the whole sheet, so a letter casts its shadow on the strokes under it. The real text stays in the page, unseen, for screen readers, search and copying.
+The page is ordinary HTML, laid out by `css/site.css`. `js/icing.js` reads where everything landed and draws the same page as one sheet of buttercream with WebGL. Every section is the same frosting in another colour, and the knife strokes drag each colour into the next. Buttons, fields and panels are pulled up out of that surface or pressed into it, and the lettering is piped on. One lamp lights the whole sheet, so a letter casts its shadow on the strokes under it. The real text stays in the page, unseen, for screen readers, search and copying.
 
 The cakes she made are pictures rendered with Blender by `kitchen/renders/`. `js/turn.js` plays two runs of them: the front page cake from every side (`assets/turn/`) and the same cake being made (`assets/make/`). `js/cake3d.js` builds the cake on the order form with three.js, which is kept in `vendor/`.
 
@@ -23,8 +23,8 @@ Without WebGL, or with the visitor's own high-contrast colours, the page falls b
 | Flavours, colours, finishes, flowers, care answers | `js/data.js` |
 | Pages and their text | `js/pages.js` |
 | Order steps, checks and summary | `js/order.js` |
-| Buttons, cakes, tags, cards and fields, and the material of each colour | `js/parts.js` |
-| Moving between pages, the knife and rolling pin, piping, the cut | `js/app.js` |
+| Buttons, cakes, tags, cards and fields, and the colours | `js/parts.js` |
+| Moving between pages, the knife, piping, the cut, the floating menu button | `js/app.js` |
 | How icing looks | `js/icing.js` |
 | 3D cakes, knife and tools | `js/cake3d.js` |
 | Letter shapes for piping | `js/glyphs.js`, made by `kitchen/trace.py` |
@@ -33,12 +33,10 @@ Pages live after the `#` in the address, such as `#/cakes/gramophone`, so any st
 
 ## Marking up a part
 
-- `data-ice="cream"` on a section: what it is covered in (`cream`, `fondant`, `quilt`, `sponge` or `ganache`), with `data-c` for its colours
-- `data-cut="scallop"` on a fondant section: its top edge is cut in scallops with eyelets
-- `data-trim="pearls:#fff8ea"` on a section: what covers the join above it (`pearls`, `shells`, `rope` or `ruffle`)
-- `data-slab="button"`: a raised or pressed shape (`button`, `panel`, `field`, `plaque`, `bar`, `cake`)
-- `class="piped"`: lettering piped with a nozzle
-- `data-rope="#fff6e2"`: a piped shell border in that colour
+- `data-ice` on a section, with `data-c="#light,#deep"`: the colour of the frosting from there down
+- `data-via="#colour"` on the same section: a colour to pass through on the way in, for two colours that would mix to grey
+- `data-slab="button"`: a raised or pressed shape (`button`, `panel`, `field`, `cake`)
+- `class="piped"`: lettering piped with a nozzle, with `data-c` for its colour
 
 After changing the page from a script, call `CC.reice()`.
 

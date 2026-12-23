@@ -5,7 +5,7 @@ import sys, os, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *
 import kit
-from cakes_a import WHITE, BLACK, monogram, leaf
+from cakes_a import WHITE, BLACK, monogram, leaf, blooms
 sat = lambda x: min(1, max(0, x)); ease = lambda x: sat(x) ** 2 * (3 - 2 * sat(x))
 TIERS = ((1.02, 1.08, 6), (.83, 1.0, 6), (.63, .95, 6)); START = -1.9          # the palette knife starts here and goes round
 
@@ -66,11 +66,8 @@ def cake(t):
         C = list(g.children) or [g]
         for i, c in enumerate(C): e = ease(q * 2 - i / len(C)); c.scale = tuple(v * max(.001, e) for v in c.scale)
         place(g, r, th, zz, tilt, spin, lift)
-    or_, ye, bl, gn = fon('#e2622a'), fon('#f6b91e'), fon('#23379a'), fon('#6f8f3a'); fl = lambda c, rr: flower(c, rr, ((7, 1, .3), (6, .8, .65), (5, .55, 1.05)), stamens(rr * 1.1, fon('#f7e08a') if c is not ye else fon('#e08a1c'), 18, .07), .2, .4, .5)
     if t > 4:
-        grow(fl(bl, .36), 1.02, .78, .82, 1.15, .4, .06); grow(fl(ye, .31), .84, .62, 1.42, 1.15, 1, .06); grow(fl(bl, .36), .85, -.95, 2.22, 1.15, 0, .06); grow(fl(ye, .36), .66, -.42, 2.62, 1.15, .3, .06)
-        for i in range(9): grow(leaf(or_, .56, .17, i), .60, -.92, 2.93, .5 + .1 * (i % 3), i / 9 * TAU)
-        for th, z_, r in ((-.55, 2.0, .85), (.95, 1.18, .9), (.45, .62, 1.03), (-1.2, 2.55, .68)): [grow(leaf(gn, .3, .1, i), r, th, z_, 1.1, i * 2.1, .03) for i in range(3)]
+        for f, *a in blooms(): grow(f(), *a)
         q = ease((t - 4.65) * 3.2)
         if q > .01: g = monogram('S', .95, z); g.location.z += (1 - q) * .7
 

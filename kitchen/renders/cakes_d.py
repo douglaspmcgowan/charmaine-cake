@@ -67,11 +67,11 @@ def train():
     for x in (-1.15, -.85, .85, 1.15):
         for q, z, dx in ((.10, .14, 0), (.07, .27, 0), (.04, .33, -.05), (.04, .33, .05), (.045, .1, -.1), (.045, .1, .1)): ball(q, (x + dx, -1.06, z), b, (1, .5, 1))
 
-@cake('030', el=28, az=142)
+@cake('030', el=48, az=-30)
 def lipstick():
-    k, s, y = fon('#1a1819'), mat('lustre', '#c9ccd2', rough=.3), fon('#f7c21c'); board_sq(2.3, 3.1, '#1a1819', m=fon('#201e1f')); r = .62
+    k, s, y = fon('#1a1819'), mat('lustre', '#c9ccd2', rough=.3), fon('#f7c21c'); b_ = board_sq(2.9, 3.3, '#1a1819', m=fon('#201e1f')); b_.location.x += .42; r = .62
     P = lambda a, b, n=14: [(0, a + (b - a) * t, r + .0) for t in np.linspace(0, 1, n)]
-    tube(P(-1.25, .12, 20), r, k, radii=[.86, .97] + [1] * 17 + [.98], res=14); tube(P(.10, .78), r * .97, s, res=14); tube(P(.2, .26, 3), r * .985, s, res=14); tube(P(.77, 1.34, 24), r * .72, y, radii=[1] * 14 + list(np.linspace(1, .42, 10) ** .6), res=14); o = group(apply_all([]), (0, 0, 0)); g, _ = wire('This is 30', .4, .013, gold(), 0); [setattr(q, 'parent', None) for q in g]; group(g, (.90, .1, .02), (0, 0, PI / 2))
+    tube(P(-1.25, .12, 20), r, k, radii=[.86, .97] + [1] * 17 + [.98], res=14); tube(P(.10, .78), r * .97, s, res=14); tube(P(.2, .26, 3), r * .985, s, res=14); tube(P(.77, 1.34, 24), r * .72, y, radii=[1] * 14 + list(np.linspace(1, .42, 10) ** .6), res=14); o = group(apply_all([]), (0, 0, 0)); [group(wire(s_, .40, .015, gold(), 0)[0], (1.24, .95 - .42 * i_, .02)) for i_, s_ in enumerate(('This', 'is', '30'))]
     t = apply(text('LIPSTICK', .17, k, 'bold', .02)); V = verts(t); a = V[:, 0] / r; set_verts(t, np.stack([(r + V[:, 2]) * np.sin(a) * .985, .47 + V[:, 1], r + (r + V[:, 2]) * np.cos(a) * .985], -1))
 def apply_all(o): return o
 
@@ -85,15 +85,15 @@ def pearlsdrape():
     for x, a, q in ((-.12, .35, .2), (.13, -.4, .2)): o = tube([(q * math.cos(t), 0, q * math.sin(t)) for t in np.linspace(0, TAU, 60, endpoint=False)], .026, s, True); put(o, (x, 0, z + .2), (0, 0, a))
     o = ball(1, (.13, 0, z + .46), mat('china', '#e6f0f6'), (.065, .065, .06), 8); [ball(.018, (.13 + .05 * math.cos(a), .05 * math.sin(a), z + .43), s) for a in np.linspace(0, TAU, 6, endpoint=False)]
 
-@cake('033', el=40, az=-30)
+@cake('033', el=52, az=-30)
 def book():
     p, g, w = fon('#3a1f52'), gold(), fon('#f3ead6'); board_sq(3.9, 3.7, m=mat('lustre', '#c9a23a', bump=5)); W, L, H = 2.0, 2.7, .5
     def pg(d, i):
         for y in range(128): c = R.randint(-20, 10); d.line([0, y, 8, y], fill=(238 + c // 2, 228 + c, 205 + c))
     q = [slab(W - .12, L - .14, H, .05, w, .05), slab(W, L, .07, 0, p, .025), slab(W, L, .08, H + .02, p, .03)]; ribbon([(-W / 2 - .02 - .06 * math.sin(t * PI), 0, .03 + (H + .03) * t) for t in np.linspace(0, 1, 16)], L, p, .06, (0, 1, 0)); T = H + .1
     for z in np.linspace(.1, H, 9): [tube([(-W / 2 + .1, s * (L / 2 - .066), z), (W / 2 - .07, s * (L / 2 - .066), z)], .006, fon('#cfc0a2'), res=1) for s in (-1,)]; tube([(W / 2 - .058, -L / 2 + .1, z), (W / 2 - .058, L / 2 - .1, z)], .006, fon('#cfc0a2'), res=1)
-    for i, s in enumerate(('Book of', 'Birthdays')): o, _ = wire(s, .42, .016, g, 0); group(o, (0, .95 - i * .42, T + .01))
-    sh = smoothpts([(-.72, .42), (-.55, .5), (-.35, .33), (.0, .04), (.38, -.02), (.68, -.14), (.74, -.28), (.6, -.34), (.2, -.32), (-.1, -.2), (-.38, .06), (-.46, -.08), (-.50, -.42), (-.62, -.42), (-.62, .0), (-.74, .22)], 6); lay(cutout([sh], .06, fon('#22a04a'), .02), (.05, -.62, T), -.1)
+    for i, s in enumerate(('Fifty', 'Shades')): o, _ = wire(s, .42, .016, g, 0); group(o, (0, .95 - i * .42, T + .01))
+    sh = smoothpts([(1.14 * x, 1.14 * y) for x, y in [(-.80, .62), (-.58, .70), (-.40, .42), (-.12, .20), (.22, .26), (.52, .14), (.80, -.10), (.84, -.30), (.66, -.38), (.28, -.34), (-.02, -.18), (-.30, .0), (-.42, -.12), (-.48, -.76), (-.62, -.76), (-.64, -.2), (-.76, .2)]], 6); lay(cutout([sh], .06, fon('#22a04a'), .02), (.0, -.45, T), -.1)
     k = mat('gloss', '#241019'); b = [tube([(0, 0, z) for z in np.linspace(0, 1.95, 40)], .34, k, radii=[1 if t < .55 else max(.36, 1 - .64 * min(1, (t - .55) / .17) ** 1.4) for t in np.linspace(0, 1, 40)], res=12), tube([(0, 0, 1.6), (0, 0, 1.98)], .135, g, res=8), ring(.345, [(0, .3), (.004, .31), (.004, .92), (0, .93)], fon('#eef1f4'), a0=-1.2, a1=1.2), ring(.35, [(0, .8), (.004, .81), (.004, .9), (0, .91)], fon('#2b62b0'), a0=-1.2, a1=1.2)]; group(b, (-1.55, -.55, 0), (0, 0, -.5))
 
 @cake('035', el=20)

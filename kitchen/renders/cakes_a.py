@@ -7,10 +7,19 @@ def cake(id, **view):
     return d
 WHITE, BLACK = '#f6f1e6', '#17151a'
 
+BENT = {'S': [[(-.36, .42), (-.12, .47), (.16, .66), (.27, .88), (.14, 1.02), (-.04, .94), (-.05, .72), (.12, .5), (.27, .27), (.17, .05), (-.08, .0), (-.29, .1), (-.27, .27), (-.12, .27)]],
+        'B': [[(-.02, .93), (-.08, .6), (-.13, .25), (-.2, .04), (-.34, .0), (-.4, .1), (-.31, .17)], [(-.42, .66), (-.36, .87), (-.14, 1.0), (.12, 1.0), (.28, .86), (.22, .66), (.0, .54), (-.06, .54), (.22, .49), (.36, .3), (.28, .08), (.06, .0), (-.1, .08)]]}
 def monogram(ch, size, z, th=0, r=0):                                 # wire letters pushed into the top
-    o, h = wire(ch, size * 1.35, .03, silver()); g = group(o, (r * math.sin(th), 0, z + h - .02), (PI / 2, 0, 0)); [tube([(x, 0, z - .1), (x, 0, z + .3 * h)], .012, silver()) for x in (-.05, .05)]; return g
+    o, h = ([tube([(x * size, (y - .5) * size, 0) for x, y in smoothpts(P, 9, False)], .03, silver(), res=4) for P in BENT[ch]], size / 2) if ch in BENT else wire(ch, size * 1.35, .03, silver()); g = group(o, (r * math.sin(th), 0, z + h - .02), (PI / 2, 0, 0)); [tube([(x, 0, z - .1), (x, 0, z + .3 * h)], .012, silver()) for x in (-.05, .05)]; return g
 def leaf(m, L=.4, w=.16, seed=0): return petal(L, w, m, .25, .15, .05, 1, .01, seed)
 
+def blooms():                                                         # the run of flowers on 025, in the order they go on
+    or_, ye, bl, gn = fon('#e2622a'), fon('#f6b91e'), fon('#23379a'), fon('#6f8f3a')
+    big = lambda c, rr, k: flower(c, rr, ((8, 1, .16), (7, .84, .46), (6, .6, .82), (4, .38, 1.1)) if k else ((7, 1, .1), (6, .8, .42), (5, .52, .8)), stamens(rr * 1.05, fon('#f7e08a') if c is not ye else fon('#e08a1c'), 20, .07), .22, .34, .6)
+    L = [(lambda: big(bl, .47, 1), 1.0, .72, .84, 1.2, .4, .05), (lambda: big(ye, .38, 0), .84, .50, 1.45, 1.2, 1, .05), (lambda: big(ye, .24, 0), .84, .12, 1.22, 1.3, 0, .04), (lambda: big(bl, .50, 1), .80, -.86, 2.12, 1.15, 0, .05), (lambda: big(ye, .44, 0), .64, -.18, 2.60, 1.15, .3, .05), (lambda: big(ye, .26, 0), .64, .34, 2.36, 1.3, 0, .04)]
+    L += [(lambda i=i: petal(.66 if i % 2 else .58, .23, or_, .3, .22, .04, 1, .014, i), .58, -.86, 2.84, .62 + .12 * (i % 2), i / 7 * TAU, .06) for i in range(7)] + [(lambda: group(stamens(.3, fon('#f3b02a'), 9, .09)), .60, -.86, 2.90, .7, 0, .06)]
+    for th, z_, r in ((-.42, 1.92, .85), (1.12, 1.24, .86), (.34, .62, 1.03), (.98, .44, 1.03)): L += [(lambda i=i: leaf(gn, .34, .12, i), r, th, z_, 1.2, i * 2.1, .03) for i in range(3)]
+    return L
 @cake('025', el=13, pad=1.1)
 def striped(flowers=True):
     b, w, z = fon(BLACK), fon(WHITE), 0; stand_china(1.35, .62, ribbonc=BLACK)
@@ -19,11 +28,7 @@ def striped(flowers=True):
         for i in range(0, n, 2): s = h / n; band(r - .004, z + i * s + (.012 if i == 0 else 0), z + (i + 1) * s, b, .02)
         z += h
     monogram('S', .95, z)
-    or_, ye, bl, gn = fon('#e2622a'), fon('#f6b91e'), fon('#23379a'), fon('#6f8f3a')
-    def big(c, r, th, z, rr, s=0): return place(flower(c, rr, ((7, 1, .3), (6, .8, .65), (5, .55, 1.05)), stamens(rr * 1.1, fon('#f7e08a') if c is not ye else fon('#e08a1c'), 18, .07), .2, .4, .5), r, th, z, 1.15, s, .06)
-    big(ye, .66, -.42, 2.62, .36, .3); big(bl, .85, -.95, 2.22, .36); big(ye, .84, .62, 1.42, .31, 1); big(bl, 1.02, .78, .82, .36, .4)
-    for i in range(9): p = leaf(or_, .56, .17, i); place(p, .60, -.92, 2.93, .5 + .1 * (i % 3), i / 9 * TAU, .05)
-    for th, z_, r in ((-.55, 2.0, .85), (.95, 1.18, .9), (.45, .62, 1.03), (-1.2, 2.55, .68)): [place(leaf(gn, .3, .1, i), r, th, z_, 1.1, i * 2.1, .03) for i in range(3)]
+    for f, *a in blooms(): place(f(), *a)
 
 @cake('036', el=26, az=-28)
 def pillow_crown():
@@ -86,13 +91,14 @@ def chevrons():
 @cake('034', el=24)
 def giant_cupcake():
     li, pk, hot = mat('cream', '#b9a2e2'), fon('#e8559a'), fon('#e8337f'); board(2.55, edge=True); tier(.85, 1.0, 0, pk, .03, 1.12, lambda th, v: .055 * np.sin(th * 26), 312, 24)
-    z = 1.0; tier(1.05, .9, z - .05, li, .5, .75)
-    for rr, zz, n, s, t in ((1.0, 1.18, 9, .5, 1.15), (.78, 1.62, 7, .47, .75), (.42, 1.93, 4, .42, .35)):
-        for i in range(n): a = (i + (n % 2) * .5) / n * TAU; o = rosette(s, li, (0, 0, 0)); place(o, rr, a, zz, t, R.uniform(0, 6), -.08)
-    put(rosette(.42, li, (0, 0, 0)), (0, 0, 2.05)); b = lambda p: butterfly(.16, hot, p)
-    for a, zz, r in ((-.9, 1.95, .8), (.1, 1.75, 1.0), (.75, 2.05, .75), (-.2, 2.35, .3)): b(on(r, a, zz))
-    for ringr, n, off in ((2.12, 17, 0), (1.55, 12, .1)):
-        for i in range(n): cupcake(on(ringr, i / n * TAU + off, 0), .29, pk, li, lambda p: butterfly(.17, hot, p))
+    z = 1.0; tier(1.0, 1.0, z - .06, li, .5, .6)
+    for rr, zz, n, s, t in ((.98, 1.18, 8, .60, 1.25), (.74, 1.66, 6, .60, .85), (.30, 2.02, 3, .56, .35)):
+        for i in range(n): a = (i + (n % 2) * .5) / n * TAU + rr; o = rosette(s, li, (0, 0, 0), turns=2.6); place(o, rr, a, zz, t, R.uniform(0, 6), -.10)
+    b = lambda p: butterfly(.17, hot, p)
+    for a, zz, r in ((-.55, 2.25, .62), (.25, 1.9, .96), (.95, 1.75, 1.0), (-1.1, 1.65, 1.08)): b(on(r, a, zz))
+    for ringr, n, off in ((2.10, 15, 0),):
+        for i in range(n): cupcake(on(ringr, i / n * TAU + off, 0), .40, pk, li, lambda p: butterfly(.17, hot, p))
+
 def butterfly(s, m, p):
     o = [put(petal(s, s * .55, m, .1, .1, .03, 0, .01), (0, 0, 0), (.5, 0, a)) for a in (.75, 2.2, -.75, -2.2)] + [ball(s * .12, (0, 0, .02), m, (.6, 2.4, .6))]; return group(o, p, (.4, 0, R.uniform(-.5, .5)))
 
@@ -134,7 +140,7 @@ def lion(p, s):
         ball(.32, (-.1, -.2, .5), a, (1, .85, .95)); eyes(.0, 0, 0, .001); [ball(.045, (-.1 + sx * .12, -.47, .57), mat('gloss', '#141218')) for sx in (-1, 1)]; [ball(.1, (-.1 + sx * .08, -.46, .4), fon('#f0c878'), (1, .7, .8)) for sx in (-1, 1)]; ball(.05, (-.1, -.53, .46), b); [ball(.12, (-.15 + sx * .28, -.42, .1), a, (1, 1.5, .8)) for sx in (-1, 1)]
     group(new(f), p, (0, 0, .15), s)
 
-@cake('047', el=36, az=14)
+@cake('047', el=46, az=5)
 def giftbox():
     g = lambda c: mat('gloss', c); W, D, H = 2.5, 2.2, 1.05; board_sq(3.1, 2.9); cs = ['#f43f93', '#f8f3ea', '#8cc63a', '#f7b91c', '#f8f3ea', '#25a3c6', '#25a3c6', '#f8f3ea', '#f43f93', '#f8f3ea', '#8cc63a', '#f7b91c', '#25a3c6', '#25a3c6', '#f7b91c', '#8cc63a', '#f8f3ea', '#f43f93', '#f43f93', '#f8f3ea', '#25a3c6', '#25a3c6', '#f8f3ea', '#f7b91c', '#8cc63a', '#f43f93']
     def f(d, i):
@@ -143,7 +149,7 @@ def giftbox():
     slab(W, D, H, 0, mat('gloss', img=paint(1024, 8, '#fff', f)), .16, disp=lambda V: V + np.c_[np.zeros(len(V)), np.zeros(len(V)), .012 * np.sin(V[:, 0] * len(cs) / W * PI) ** 2])
     t = g('#25a3c6'); rb = lambda x: (H + .015) if abs(x) < W / 2 - .16 else H + .015 - .16 + math.sqrt(max(0, .16 ** 2 - (abs(x) - W / 2 + .16) ** 2))
     P = [(-W / 2 - .02, 0, z) for z in np.linspace(.02, H - .16, 8)] + [(x, 0, rb(x)) for x in np.linspace(-W / 2 - .0, W / 2 + .0, 60)] + [(W / 2 + .02, 0, z) for z in np.linspace(H - .16, .02, 8)]; ribbon(P, .34, t, .03, (0, 1, 0))
-    b = bow(.72, t, False, fat=.78); put(b, (0, -.05, H + .2), (-1.0, 0, 0)); tag = lay(cutout([petals5(.36, 6, .82), circle(.035, 16, 0, -.27)], .04, fon('#f5e3a8')), (.45, .95, H + .32), .1); tag.rotation_euler = (.75, 0, -.1)
+    b = bow(1.0, t, False, fat=.72); put(b, (0, -.05, H + .2), (-1.0, 0, 0)); tag = lay(cutout([petals5(.36, 6, .82), circle(.035, 16, 0, -.27)], .04, fon('#f5e3a8')), (.45, .95, H + .32), .1); tag.rotation_euler = (.75, 0, -.1)
 
 @cake('037', el=14)
 def paris():

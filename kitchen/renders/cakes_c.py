@@ -15,17 +15,19 @@ def star6(r):                                                         # a cut sn
 @cake('003', el=22, az=0)
 def hat():
     w, g = fon(WHITE), gold(); wv = lambda th: .05 * np.sin(th * 5 + 1) + .03 * np.sin(th * 9)
-    def brim(U, W): th = U * TAU; q = .8 + 1.0 * W + .045 * np.abs(np.sin(th * 13)) * (W > .97); return q * np.sin(th), -q * np.cos(th), .12 + wv(th) * W ** 1.5 + .012 * np.sin(th * 40 + W * 6) * W
-    grid(brim, 420, 40, g, thick=.06); dome(1.08, 1.25, .12, w, 2.6); rope([on(1.12, a, .2) for a in np.linspace(0, TAU, 90, endpoint=False)], .05, g, 3, True)
-    for j, (z, r, n) in enumerate(((.42, 1.08, 15), (.72, 1.03, 14), (.99, .87, 12), (1.2, .62, 8), (1.34, .3, 4))):
-        for i in range(n): a = (i + (j % 2) * .5) / n * TAU; place(cutout([circle(.075)], .03, gold('#8a5a1c')), r - .01, a, z, PI / 2 - [.0, .3, .62, .95, 1.25][j], 0, .015)
-    for x, c in ((-.27, w), (0, g), (.27, w)): put(rose(.2, c), on(1.2, x / 1.2, .24), (.75, 0, x))
-    for a in (-1.5, -1.3): put(rose(.17, w), on(1.2, a, .26), (.6, 0, a))
+    def brim(U, W): th = U * TAU; q = .9 + 1.05 * W + .045 * np.abs(np.sin(th * 13)) * (W > .97); return q * np.sin(th), -q * np.cos(th), .12 + wv(th) * W ** 1.5 + .012 * np.sin(th * 40 + W * 6) * W
+    grid(brim, 420, 40, g, thick=.06); dome(1.27, 1.36, .12, w, 2.35); rope([on(1.31, a, .2) for a in np.linspace(0, TAU, 90, endpoint=False)], .05, g, 3, True)
+    prof = lambda t: (1.27 * math.cos(t) ** (2 / 2.35), .12 + 1.36 * math.sin(t) ** (2 / 2.35))
+    for j, (t, n) in enumerate(((.18, 17), (.40, 16), (.64, 14), (.90, 11), (1.16, 7), (1.42, 3))):
+        (r, z), (r1, z1) = prof(t), prof(t + .01); tilt = PI / 2 - math.atan2(r - r1, z1 - z)
+        for i in range(n): a = (i + (j % 2) * .5) / n * TAU; place(cutout([circle(.085)], .035, gold('#8a5a1c')), r, a, z, tilt, 0, .012)
+    for x, c in ((-.27, w), (0, g), (.27, w)): put(rose(.22, c), on(1.40, x / 1.2, .24), (.75, 0, x))
+    for a in (-1.5, -1.3): put(rose(.2, w), on(1.40, a, .26), (.6, 0, a))
 
-@cake('004', el=52, az=0)
+@cake('004', el=80, az=0)
 def skull():
-    w, k = fon('#faf6ec'), fon(BLACK); board(1.85, '#fbf8f0', True); S = 1.0
-    def edge(th): c, s = np.cos(th), np.sin(th); up = np.clip(s, 0, 1); return 1.05 * (1 + .06 * np.cos(2 * th)) * np.where(s < 0, 1 - .17 * np.exp(-((np.abs(c) - .72) / .22) ** 2), 1) * (1 + .26 * np.abs(s) ** 3) * (1 - .12 * np.clip(-s, 0, 1) * np.abs(c))
+    w, k = fon('#faf6ec'), fon(BLACK); board(1.55, '#e9dfcf', True); S = 1.0
+    def edge(th): c, s = np.cos(th), np.sin(th); up = np.clip(s, 0, 1); return 1.05 * (1 + .06 * np.cos(2 * th)) * np.where(s < 0, 1 - .075 * np.exp(-((np.abs(c) - .86) / .16) ** 2), 1) * (1 + .26 * np.abs(s) ** 3) * (1 - .05 * np.clip(-s, 0, 1) * np.abs(c))
     def H(x, y): th = np.arctan2(y, x); q = np.hypot(x, y) / edge(th); h = .62 * np.clip(1 - q ** 5, 0, 1) ** .5; g = lambda a, b, r: np.exp(-(((x - a) ** 2 + (y - b) ** 2) / r ** 2) ** 1.5); return h - .06 * (g(-.40, .12, .26) + g(.40, .12, .26)) - .05 * g(0, -.27, .15) + .05 * g(0, -.72, .4)
     def f(U, W): th = U * TAU; q = (1 - W) * edge(th); x, y = q * np.cos(th), q * np.sin(th); return x, y, H(x * .9999, y * .9999)
     grid(f, 180, 70, w)
@@ -34,10 +36,10 @@ def skull():
     rd, bl, or_, ye, pu = [fon(c) for c in ('#d92b3a', '#2a9fc4', '#e8842a', '#f2c230', '#7a57b8')]
     for sx, c in ((-1, bl), (1, bl)):
         press(cutout([scallop(.30, 14, .12)], .035, or_), sx * .42, .12); press(cutout([circle(.21)], .03, k), sx * .42, .12, 0, .035); press(cutout([petals5(.18, 6)], .03, c), sx * .42, .12, .2, .06); press(cutout([circle(.06)], .03, or_), sx * .42, .12, 0, .09)
-    press(cutout([[(x, -y * 1.0) for x, y in heart(.17)][::-1]], .04, k), 0, -.29); press(cutout([petals5(.27, 6, .55)], .04, rd), 0, .82); press(cutout([circle(.075)], .03, ye), 0, .82, 0, .045)
-    press(cutout([rrect(.82, .32, .14, 0, 0)], .03, fon('#a9682c')), 0, -.74); press(cutout([rrect(.74, .25, .11)], .03, k), 0, -.74, 0, .025)
+    press(cutout([[(x, -y * 1.0) for x, y in heart(.17)][::-1]], .04, k), 0, -.29); press(cutout([petals5(.33, 6, .55)], .04, rd), 0, .82); press(cutout([circle(.085)], .03, ye), 0, .82, 0, .045)
+    press(cutout([rrect(1.02, .38, .16, 0, 0)], .03, fon('#a9682c')), 0, -.74); press(cutout([rrect(.93, .30, .12)], .03, k), 0, -.74, 0, .025)
     for i in range(6):
-        for j in range(2): press(cutout([rrect(.105, .10, .03)], .05, w), -.29 + i * .116, -.69 - j * .11, 0, .05)
+        for j in range(2): press(cutout([rrect(.132, .125, .035)], .05, w), -.362 + i * .145, -.675 - j * .135, 0, .05)
     for sx in (-1, 1):
         for i in range(8): ball(.022, (sx * (.62 - .012 * i * i * .5), -.22 - i * .085, H(np.array(sx * .6), np.array(-.22 - i * .085)) + .01), k, (1, 1, .6))
         for i in range(9): a = PI * .22 + i / 8 * PI * 1.0 + (PI if sx < 0 else 0) * 0; ball(.018, (.22 * math.cos(a * 1.0) if sx > 0 else -.22 * math.cos(a), -.25 + .24 * math.sin(a) , H(np.array(.1), np.array(-.1)) + .0), k, (1, 1, .6))
@@ -46,7 +48,7 @@ def skull():
         for a in (-.5, 0, .5): press(cutout([[(-.03, 0), (0, .1), (.03, 0), (0, -.06)]], .025, pu), sx * (.40 + a * .16), .60, -a)
     press(cutout([[(-.055, 0), (0, .11), (.055, 0), (0, -.11)]], .03, bl), 0, .33)
     cs = [rd, bl, ye, or_, pu]
-    for i in range(34): a = i * 2.4; q = 1.42 + .3 * ((i * .618) % 1); x, y = q * math.cos(a), q * math.sin(a); abs(math.hypot(x, y) / float(edge(np.array(math.atan2(y, x))))) > 1.12 and lay(cutout([petals5(.075)], .025, cs[i % 5]), (x, y, 0), a)
+    for i in range(34): a = i * 2.4; q = 1.24 + .24 * ((i * .618) % 1); x, y = q * math.cos(a), q * math.sin(a); abs(math.hypot(x, y) / float(edge(np.array(math.atan2(y, x))))) > 1.12 and lay(cutout([petals5(.085)], .025, cs[i % 5]), (x, y, 0), a)
 
 @cake('005', el=19, az=-14)
 def gramophone():
@@ -82,7 +84,7 @@ def baseball():
 
 @cake('007', el=30, az=-24)
 def bible():
-    w, l, g = fon('#fbf6ea'), fon('#8f7fc4'), gold(); board_sq(3.9, 3.2); W, D, H = 2.6, 1.9, .55
+    w, l, g = fon('#fbf6ea'), fon('#8f7fc4'), gold(); board_sq(3.5, 3.0); W, D, H = 2.6, 1.9, .62
     def edges(d, i):
         for y in range(256): c = R.randint(-26, 18); d.line([0, y, 512, y], fill=(214 + c, 196 + c, 168 + c))
     p = mat('fondant', img=paint(8, 256, '#ddd', edges)); o = slab(W - .16, D - .14, H, .06, p, .05, n=40); V = verts(o); a = o.data.uv_layers['UV']; idx = np.empty(len(o.data.loops), np.int32); o.data.loops.foreach_get('vertex_index', idx); a.data.foreach_set('uv', np.stack([V[:, 0] * 0 + .5, V[:, 2] / .66], -1)[idx].astype(np.float32).ravel())
@@ -90,7 +92,7 @@ def bible():
     s = slab(.34, D + .02, .03, T, w, .012, n=20); s.location = (-W / 2 + .42, 0, 0); [ball(.035, (-W / 2 + .42, y, T + .05), fon('#fdf8ee', rough=.2)) for y in (-.6, 0, .6)]
     rail = [ball(.024, (-.55 + 1.3 * t, .55 + .0 * t - .25 * math.sin(t * PI), T + .02), fon('#5c4a99', rough=.2)) for t in np.linspace(0, 1, 34)]; cx = [tube([(.45, .0, T + .03), (.75, -.28, T + .03)], .035, g), tube([(.5, -.2, T + .035), (.7, -.02, T + .035)], .03, g)]
     from cakes_b import bootie
-    for i, x in enumerate((-.42, -.02)): bootie((x, .5, T + .01), .42, w, None, .35);
+    for i, x in enumerate((-.50, .06)): bootie((x, .5, T + .01), .60, w, None, .35);
     def cloth(U, W_): x = .72 + .62 * U + .06 * np.sin(W_ * 5) ; s = W_ * 2.5; y = .75 - np.minimum(s, 1.72); over = np.clip(s - 1.72, 0, 9); y = y - .10 * np.sin(np.clip(over / .3, 0, 1) * PI / 2) - .22 * np.clip(over - .55, 0, 1); z = T + .03 + .02 * np.sin(U * 9 + s * 2) - np.clip(over, 0, T - .02) + .03 * np.sin(U * 14 + 1) * np.clip(over * 3, 0, 1) * 0; y = y - .045 * (1 + np.sin(U * 13)) * np.clip(over * 2.5, 0, 1); return x, y, z
     grid(cloth, 60, 90, w, thick=.03, uv=False); [ball(.035, (.74 + .62 * t, -1.36 - .045 * (1 + math.sin(t * 13)), .05), g) for t in np.linspace(0, 1, 16)]
     for i in range(6): o = slab(.26, .26, .24, 0, l, .04, n=5); o.location = (-1.15 + i * .30, -1.2 - .02 * i, 0); o.rotation_euler = (0, 0, .1 * math.sin(i * 3)); tube([(-1.15 + i * .30, -1.345 - .02 * i, .07), (-1.15 + i * .3, -1.345 - .02 * i, .18)], .015, g); tube([(-1.19 + i * .30, -1.345 - .02 * i, .14), (-1.11 + i * .3, -1.345 - .02 * i, .14)], .015, g)
@@ -108,10 +110,10 @@ def pizza():
     wrap(cutout([circle(.17)], .04, w), 1.06, 0, .84); wrap(cutout([circle(.17), circle(.145)], .03, k), 1.085, 0, .84); [tube([on(1.12, 0, .84), on(1.12, x, z)], .012, k) for x, z in ((.0, .94), (.07, .82))]; wrap(text('4', .34, ye, 'bold', .03), 1.085, 0, .38); wrap(cutout([[(.16 * math.cos(a), .16 * math.sin(a)) for a in np.linspace(.9, TAU - .9, 24)] + [(.05 + .13 * math.cos(a), .13 * math.sin(a)) for a in np.linspace(TAU - 1.1, 1.1, 24)]], .03, ye), 1.055, -.62, .78); [ball(.022, on(1.06, R.uniform(-1.5, 1.5), R.uniform(.72, 1.02)), w if i % 2 else ye) for i in range(26)]
     ring(.84, [(-.1, 1.86), (.06, 1.87), (.07, 1.94), (-.1, 1.96)], sv); lay(cutout([circle(.78)], .04, k), (0, 0, 1.88))
     for i, c in enumerate(('#d22b34', '#6b3fa0', '#e8762a', '#2546a6')):
-        a = (i - 1.5) * .52; p = on(.60, a * 1.15, 2.08); g = fon('#4f9e3c'); b = fon(c); ball(.22, p, g, (1, .9, .95)); rm = [(p[0] + .225 * math.cos(t), p[1] + .205 * math.sin(t), p[2] + .05) for t in np.linspace(0, TAU, 30, endpoint=False)]; tube(rm, .05, b, True); d = np.array([math.sin(a), -math.cos(a), 0]); sd = np.array([math.cos(a), math.sin(a), 0])
-        for s in (-1, 1): e = np.array(p) + d * .235 + sd * s * .075 + np.array([0, 0, .055]); ball(.038, e, fon('#ffffff')); ball(.018, e + d * .03, k); h = np.array(p) + d * .33 + sd * s * .17; tube([h + np.array([0, 0, -.06]), h + d * .09 + np.array([0, 0, -.12]), h + d * .06 + np.array([0, 0, -.27])], .035, g)
-        tube([np.array(p) + d * .20 + sd * x + np.array([0, 0, -.09 + 3 * x * x]) for x in np.linspace(-.08, .08, 10)], .009, k)
-    group([cutout([circle(.88)], .14, sv, .03)] + [put(cutout([rrect(.12, .5, .05)], .05, sv, .01), (x, 0, -.08)) for x in (-.45, -.15, .15, .45)], (0, .16, 2.60), (.42, 0, 0)); [tube([(x, .5, 1.9), (x, .5, 2.6)], .035, sv) for x in (-.4, .4)]
+        a = (i - 1.5) * .60; p = on(.62, a * 1.1, 2.13); g = fon('#4f9e3c'); b = fon(c); ball(.27, p, g, (1, .9, 1.0)); rm = [(p[0] + .274 * math.cos(t), p[1] + .25 * math.sin(t), p[2] + .06) for t in np.linspace(0, TAU, 30, endpoint=False)]; tube(rm, .065, b, True); d = np.array([math.sin(a), -math.cos(a), 0]); sd = np.array([math.cos(a), math.sin(a), 0])
+        for s in (-1, 1): e = np.array(p) + d * .29 + sd * s * .09 + np.array([0, 0, .065]); ball(.052, e, fon('#ffffff')); ball(.024, e + d * .042, k); h = np.array(p) + d * .33 + sd * s * .17; tube([h + np.array([0, 0, -.06]), h + d * .09 + np.array([0, 0, -.12]), h + d * .06 + np.array([0, 0, -.27])], .035, g)
+        tube([np.array(p) + d * .248 + sd * x + np.array([0, 0, -.11 + 3 * x * x]) for x in np.linspace(-.08, .08, 10)], .009, k)
+    group([cutout([circle(.88)], .14, sv, .03)] + [put(cutout([rrect(.12, .5, .05)], .05, sv, .01), (x, 0, -.08)) for x in (-.45, -.15, .15, .45)], (0, .16, 2.74), (.42, 0, 0)); [tube([(x, .5, 1.9), (x, .5, 2.75)], .035, sv) for x in (-.4, .4)]
     for i, (a, q) in enumerate(((-.75, 2.35), (-.27, 2.4), (.27, 2.4), (.75, 2.35))): cupcake(on(q, a, 0), .34, mat('cake', '#e2b06a'), mat('cream', '#2fa6d6' if i % 2 else '#d9e24a'))
 
 @cake('013', el=17, az=-28)
@@ -150,7 +152,7 @@ def ornament():
         for k in range(120): x, y = R.random() * 2048, R.random() * 512; s = R.uniform(22, 44); [d.line([x, y, x + s * math.cos(t) * 1.0, y + s * math.sin(t)], fill='#d22a35', width=7) for t in np.linspace(0, TAU, 6, endpoint=False)]
     grid(cloth, 300, 50, mat('fondant', img=paint(2048, 512, '#e4f0ef', flakes)), thick=.015)
 
-@cake('017', el=17)
+@cake('017', el=25)
 def stiletto():
     k, g, t, sk = mat('gloss', '#131116', rough=.35), gold(), fon('#1fb3c4'), fon('#d9a27c'); board(1.75, edge=True); tier(1.32, .95, 0, fon(BLACK), .07); rope([on(1.27, a, .97) for a in np.linspace(0, TAU, 100, endpoint=False)], .07, g, 2.6, True)
     band(1.325, 0, .2, t, .03); key(1.355, .1, .13, 46, t, 0)
@@ -167,7 +169,7 @@ def stiletto():
         parts.append(grid(lambda U, W: tuple(np.nan_to_num(v) for v in q(U, W)), 40, 14, t, thick=.045, uv=False))
         for i in range(9):
             for j in range(2): a = (i - 4) * .34; pts = [(-.4, -.38), (-.4, .38), (.4, .38), (.4, -.12), (-.08, -.12), (-.08, .12), (.15, .12)]; L = [tuple(float(v) for v in q(np.array(.5 + (a + px * .27) / (PI * 1.02)), np.array(.28 + j * .44 + py * .36))) for px, py in pts]; parts.append(tube([(X, Y * 1.03, Z + .03) for X, Y, Z in L], .011, t, res=2))
-    strap(.16, .32, .2); strap(.42, .58, .27); group(parts, (-.15, -.1, .0), (0, 0, .30), 1.0)
+    strap(.13, .33, .22); strap(.42, .64, .29); group(parts, (-.12, -.05, -.19), (0, 0, -.42), 1.2)
 def key(r, z, h, n, m, lift):
     for i in range(n): c = i / n * TAU; tube([on(r, c + x * h / r, z + y * h) for x, y in ((-.55, -.4), (-.55, .4), (.45, .4), (.45, -.2), (-.1, -.2), (-.1, .1), (.15, .1))], h * .07, m, res=2)
 
