@@ -16,7 +16,8 @@ RUNTIME = """(() => {
   const all = h => typeof h === 'string' && h.length < 4e6 ? h.replace(own, (m, k) => T[k]) : h;
   const wrap = (o, k, f) => { const d = Object.getOwnPropertyDescriptor(o, k); if (d?.set) Object.defineProperty(o, k, { ...d, set(v) { d.set.call(this, f(v)); } }); };
   wrap(HTMLImageElement.prototype, 'src', one); wrap(HTMLImageElement.prototype, 'srcset', all); wrap(Element.prototype, 'innerHTML', all); wrap(ShadowRoot.prototype, 'innerHTML', all); wrap(CSSStyleDeclaration.prototype, 'cssText', all);
-  for (const k of ['background', 'backgroundImage', 'maskImage', 'webkitMaskImage', 'borderImage', 'borderImageSource']) wrap(CSSStyleDeclaration.prototype, k, all);
+  const seen = new WeakMap(), traps = { get: (t, k) => typeof t[k] === 'function' ? t[k].bind(t) : t[k], set: (t, k, v) => (t[k] = all(v), true) };     // el.style.backgroundImage = 'url(...)' has no setter to wrap
+  for (const o of [HTMLElement, SVGElement]) { const d = Object.getOwnPropertyDescriptor(o.prototype, 'style'); Object.defineProperty(o.prototype, 'style', { ...d, get() { const t = d.get.call(this); let p = seen.get(t); if (!p) seen.set(t, p = new Proxy(t, traps)); return p; } }); }
   const set = Element.prototype.setAttribute; Element.prototype.setAttribute = function (n, v) { return set.call(this, n, /^(src|href|xlink:href)$/.test(n) ? one(v) : /^(style|srcset)$/.test(n) ? all(v) : v); };
   const ns = Element.prototype.setAttributeNS; Element.prototype.setAttributeNS = function (s, n, v) { return ns.call(this, s, n, /href$/.test(n) ? one(v) : v); };
   const ins = Element.prototype.insertAdjacentHTML; Element.prototype.insertAdjacentHTML = function (w, h) { return ins.call(this, w, all(h)); };

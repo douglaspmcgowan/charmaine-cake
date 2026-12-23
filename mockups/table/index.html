@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Crafty Cakes: The Endless Table</title>
+<meta name="description" content="Custom cakes by Crafty Cakes, set out along one long iced table.">
+<link rel="stylesheet" href="table.css">
+</head>
+<body class="loading" data-occ="birthday">
+<div id="walls" aria-hidden="true"></div>
+<header id="top">
+  <button class="logo" data-go="table" aria-label="Crafty Cakes, start of the table"><img src="assets/ui/logo.webp" alt="" width="290" height="86"></button>
+  <nav aria-label="Main">
+    <button data-go="table" aria-current="page"><img src="assets/ui/nav-table.webp" alt="The table"></button>
+    <button data-go="gallery"><img src="assets/ui/nav-gallery.webp" alt="Gallery"></button>
+    <button data-go="order"><img src="assets/ui/nav-order.webp" alt="Order a cake"></button>
+  </nav>
+</header>
+<main>
+  <section id="stage" aria-label="Cake table" tabindex="0">
+    <h1 class="sr">Crafty Cakes</h1>
+    <div id="cam"><div id="rear" aria-hidden="true"></div><div id="cloths" aria-hidden="true"></div><div id="items"></div></div>
+  </section>
+  <div id="rail">
+    <button class="disc" id="prev" aria-label="Move left"><img src="assets/ui/left.webp" alt=""></button>
+    <div class="pills" role="group" aria-label="Occasions"></div>
+    <button class="disc" id="next" aria-label="Move right"><img src="assets/ui/right.webp" alt=""></button>
+  </div>
+  <section id="cutter" class="slab" hidden aria-label="Cut the cake">
+    <h2>Birthday cake</h2>
+    <p>Two tiers of yellow sponge with raspberry jam and vanilla buttercream. Drag across the cake, or use the slider.</p>
+    <input id="cut" type="range" min="0" max="100" value="0" aria-label="Slice position">
+    <div class="acts"><button class="btn rasp" id="docut">Cut the cake</button><button class="btn" data-close>Go back</button></div>
+    <p class="fine">A computer-made cake, standing in for one of Charmaine’s until we have film of hers being cut.</p>
+  </section>
+</main>
+<section id="gallery" class="sheet" hidden aria-labelledby="gh">
+  <div class="tray">
+    <div class="bar"><h2 id="gh" tabindex="-1">Gallery</h2><div class="pills" role="group" aria-label="Filter by occasion"></div></div>
+    <p id="count" class="sr" role="status"></p>
+    <ul id="grid"></ul>
+    <p class="fine">These are photographs of Charmaine’s own cakes, taken from her Instagram feed. Larger copies will replace them. The cakes standing on the table without a cookie frame are computer-made stand-ins.</p>
+  </div>
+  <div class="edge" aria-hidden="true"></div>
+</section>
+<section id="order" class="sheet" hidden aria-labelledby="oh">
+  <form class="slab invite" novalidate>
+    <img class="bowtop" src="assets/ui/rosette.webp" alt="">
+    <h2 id="oh" tabindex="-1">Order a cake</h2>
+    <p id="line" aria-live="polite"></p>
+    <p class="fine" id="sent" role="status">Ordering opens later. This page is a preview, so nothing you write is sent or saved.</p>
+    <fieldset><legend>Occasion</legend><div class="pills radios"></div></fieldset>
+    <div class="two">
+      <label>Date<input class="well" type="date" name="date"></label>
+      <label>Guests<input class="well" type="number" name="guests" min="1" max="500" inputmode="numeric" placeholder="40"></label>
+    </div>
+    <label>Cake to work from<select class="well" name="like"></select></label>
+    <label>Notes<textarea class="well tall" name="note" rows="3" placeholder="Colours, flavours, a hobby, a favourite object"></textarea></label>
+    <div class="acts"><button class="btn rasp" type="submit">Ice the invitation</button><button class="btn" type="button" data-close>Go back</button></div>
+  </form>
+</section>
+<section id="detail" hidden role="dialog" aria-modal="true" aria-labelledby="dh">
+  <div class="card big"><img class="plate" alt=""><img class="pic" alt=""></div>
+  <div class="slab">
+    <h2 id="dh" tabindex="-1"></h2><p class="occ"></p><p class="txt"></p>
+    <div class="acts"><button class="btn rasp" id="like">Order one like this</button><button class="btn" data-close>Go back</button></div>
+  </div>
+</section>
+<noscript><p style="padding:2em;background:#fdf1de;position:relative;z-index:99">This page needs JavaScript to lay the table.</p></noscript>
+<script src="data.js"></script>
+<script src="table.js"></script>
+</body>
+</html>
