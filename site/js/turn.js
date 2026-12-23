@@ -1,6 +1,6 @@
 /* turn.js: cakes that were rendered as a run of pictures.
    new CC.Turn(canvas)                                     her striped cake from all sides; dragging turns it
-   new CC.Turn(canvas, { dir: 'make', n: 96, loop: false })   the same cake being made; set .pos from 0 to n - 1 */
+   new CC.Turn(canvas, { dir: 'make', n: 49, loop: false })   the same cake being made; set .pos from 0 to n - 1 */
 window.CC = window.CC || {};
 (() => {
   const TAU = Math.PI * 2, base = () => window.CC_ASSETS || 'assets/';

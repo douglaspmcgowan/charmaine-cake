@@ -4,6 +4,7 @@
 @font-face { font-family: Playpen; src: url(../assets/fonts/playpen.woff2) format('woff2'); font-weight: 100 800; font-display: block; }
 *, *::before, *::after { box-sizing: border-box; }
 html { background: #fbf4e4; -webkit-text-size-adjust: 100%; scroll-padding-top: 110px; }
+main { overflow-x: clip; }      /* pictures may hang over the edge of a tier; the page must not scroll sideways */
 body { margin: 0; font: 600 clamp(17px, 1.05vw + 6px, 20px)/1.6 Playpen, 'Comic Sans MS', sans-serif; color: #3d1a0c; overflow-x: clip; }
 #icing { position: fixed; inset: 0 auto auto 0; z-index: 0; pointer-events: none; }
 main { position: relative; z-index: 2; outline: 0; display: block; }
@@ -72,8 +73,8 @@ section, .foot { padding: calc(var(--ledge) + clamp(26px, 3vw, 44px)) var(--side
 @media (max-width: 900px) {
   .hero, .split, .detail, .order, .pair, .qa, .make section { grid-template-columns: minmax(0, 1fr); } .hero__text { padding: 0; } .hero__cake .slot { height: 400px; min-height: 0; margin-top: 0; } main > section:first-child, main > .make:first-child > section:first-of-type { padding-top: calc(var(--bow) * 2 + 146px); } main > .hero:first-child { padding-top: calc(var(--bow) * 2 + 104px) !important; }
   .cards { grid-template-columns: 1fr 1fr; gap: 4px 6px; } .split .slot { height: 380px; } .cutface { height: 280px; }
-  .make__words, .make__step { grid-column: 1; grid-row: auto; } .make__words { padding: 0; } .make__step { height: 380px; }
-  .order > h1, .order > form, .order__cake { grid-column: 1; grid-row: auto; } .order > form, .detail > [data-row] { padding-top: calc(var(--ledge) + 26px) !important; } .order .stand, .detail .stand { margin-bottom: calc(var(--ledge) * -.62) !important; } .order__cake .slot { height: 300px; } .tall form { min-height: 0; } .detail .big { margin-left: 0; } .detail > div:last-child { padding-bottom: 0; } .years li { grid-template-columns: 1fr; padding-top: var(--ledge) !important; } .years .stand { order: 2; } .years .tag { padding: 20px 0 0 !important; } .facts > div, .summary > div { grid-template-columns: 7em 1fr; } .pager .btn { width: 100%; }
+  .make__words, .make__step { grid-column: 1; grid-row: auto; } .make__words { padding: 0; } .make__step { height: 340px; order: 2; margin-top: 10px !important; }
+  .order > h1, .order > form, .order__cake { grid-column: 1; grid-row: auto; } .order > form, .detail > [data-row] { padding-top: calc(var(--ledge) + 26px) !important; } .order .stand, .detail .stand { margin-bottom: calc(var(--ledge) * -.62) !important; } .order__cake .slot { height: 300px; } .tall form { min-height: 0; } .detail .big { margin-left: 0; } .detail .big .cake { width: 100%; max-width: 520px; margin: 0 auto; } .detail > div:last-child { padding-bottom: 0; } .years li { grid-template-columns: 1fr; padding-top: var(--ledge) !important; } .years .stand { order: 2; } .years .tag { padding: 20px 0 0 !important; } .facts > div, .summary > div { grid-template-columns: 7em 1fr; } .pager .btn { width: 100%; }
 }
 /* no WebGL, or the visitor's own colours: plain blocks of colour and ordinary letters */
 html:not(.is-iced) :is(section, .foot) { background: var(--c1); color: var(--ink); } html:not(.is-iced) .piped { color: var(--p); } html:not(.is-iced) .top { color: var(--ink); } html:not(.is-iced) .is-afloat #nav { background: #fbf4e4; } html:not(.is-iced) .btn { color: #3d1a0c; background: #f7cf63; } html:not(.is-iced) .panel, html:not(.is-iced) .field :is(input, textarea) { background: #fff8ea; color: #3d1a0c; }
