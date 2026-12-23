@@ -15,7 +15,7 @@ window.CC = window.CC || {};
     tick() {
       if (Math.abs(this.v) > .0004) { this.spin += this.v; this.v *= .94; this.dirty = true; } const w = this.want(); if (w !== this.was) this.dirty = true; if (!this.dirty || !this.w) return false;
       const { n, loop, im } = this; let m; for (let d = 0; d < n && !m; d++) m = im[loop ? (w + d) % n : w - d] || im[loop ? (w - d + n) % n : w + d]; if (!m) return false; this.dirty = false; this.was = w;
-      const { width: W, height: H } = this.cv, k = Math.min(W * 1.12, H); this.c.clearRect(0, 0, W, H); this.c.imageSmoothingQuality = 'high'; this.c.drawImage(m, (W - k) / 2, (H - k) * .6, k, k); return true;
+      const { width: W, height: H } = this.cv, k = Math.min(W * 1.06, H); this.c.clearRect(0, 0, W, H); this.c.imageSmoothingQuality = 'high'; this.c.drawImage(m, (W - k) / 2, H - k, k, k); return true;
     }
     drag(el) { let x = null; const up = () => { x = null; el.classList.remove('is-held'); }; el.addEventListener('pointerdown', e => { x = e.clientX; el.setPointerCapture(e.pointerId); el.classList.add('is-held'); }); el.addEventListener('pointermove', e => { if (x === null) return; this.v = (e.clientX - x) * .0062; x = e.clientX; }); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); this.v = d * .035; } }); }
     end() { this.gone = true; this.im = []; }
