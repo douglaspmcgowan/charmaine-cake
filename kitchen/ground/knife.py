@@ -103,7 +103,16 @@ def film(name, n, fps, D=.0065, thin=2):
     d = f'{WORK}/knife-{name}'; os.makedirs(d, exist_ok=True)
     def keep(i, s, h, c, pose):
         bare = step(.010, .002, gaussian_filter(h, .008 / D))[..., None]; c = c * (1 - bare) + BOARD * bare; k = slice(None, None, thin); np.savez(f'{d}/{i:03d}.npz', h=slump(h, D, 2)[k, k], c=(np.clip(gaussian_filter(c, (1, 1, 0))[k, k], 0, 1) ** .5 * 255).astype(np.uint8))
-    s, h, c = work(name, D, [.10 + i / fps for i in range(n)], keep); return s
+    s, h, c = work(name, D, [.10 + i / fps for i in range(n)], keep); fill(name, fps); return s
+def fill(name, fps):
+    """The middle of the piped swirl is closed by its last turn, as it is when the bag is pulled away; without this a hole down to the board shows until the knife comes."""
+    s = Shape(name, .0065); job = s.plan[0]; assert job[0] == 'pipe'; t0, t1, x0, y0, rx, ry = job[1:7]; first = next(j[1] for j in s.plan if j[0] == 'knife'); d = f'{WORK}/knife-{name}'
+    for i, f in enumerate(sorted(os.listdir(d))):
+        t = .10 + i / fps
+        if t > first + .12: break
+        z = np.load(f'{d}/{f}'); h, c = z['h'].copy(), z['c'].copy(); X, Y = s.GX[::2, ::2], s.GY[::2, ::2]; r = np.hypot((X - x0) / rx, (Y - y0) / ry); ring = (r > .22) & (r < .34)
+        on = step(t1 - .30, t1 - .02, np.float64(t)) * float((h[ring] > .1).mean() > .9); top = float(np.median(h[ring])) * 1.04; plug = top * np.clip(1 - (r / .36) ** 2, 0, 1) ** .5 * on; m = gaussian_filter(step(-.04, .04, plug - h), 2); low = gaussian_filter(np.maximum(h, plug), 5); h2 = h + (low - h) * m
+        pink = np.median(c[ring], axis=0); c2 = c + (pink - c) * (m * (r < .4))[..., None]; print(name, f, 'filled', round(float((h2 - h).max()), 2)); np.savez(f'{d}/{f}', h=h2.astype(h.dtype), c=c2.astype(np.uint8))
 def finished(name, D=.0065):
     """The finished surface, whole: without the yellow, with it, and with it pushed in."""
     f = f'{WORK}/knife-{name}-end.npz'
@@ -117,6 +126,7 @@ def pushed(s, h, c, bh):
 def scenery(s, h, c, thin, w, samples, kind='frosting'):
     """The surface under the site's lamps. The tall one keeps the lamps of the home page; the wide one has them far off, so that the light is the same from side to side."""
     import bpy, scene, kit; from common import mesh
+    if s.name == 'wide': c = c * (1 - step(.20, .42, c[..., 1] - c[..., 2])[..., None] * (1 - np.array([.86, .84, .35])))      # far lamps wash the yellow out; this brings it to the tall one's
     kit.reset(37); k = slice(None, None, thin); gx, gy = s.GX[k, k], s.GY[k, k]; mesh(np.dstack([gx, gy, h]), c, scene.icing(kind))
     if s.name == 'tall': sc = scene.lights(w, samples)
     else: import page; sc = page.far_lamps(); cam = sc.camera.data; cam.lens = 24 * 24 / s.H

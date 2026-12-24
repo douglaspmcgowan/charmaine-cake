@@ -121,7 +121,7 @@ void main(){vec4 A=cub(a0,tor(p)),B=texture(a1,tor(p));vec2 l=p-B.xy-box.xy;floa
  float ld=max(0.,log2(float(textureSize(but,0).x)/(cut.x*hs)*V.x));vec4 c=mix(textureLod(but,u,ld),textureLod(butp,u,ld),pressin);
  float near=min(e*.8,.22),mix_=smoothstep(-near,near,x-box.z*.5);if(box.z<e*2.6&&mix_>0.&&mix_<1.){vec2 ul=vec2(src.x+x/(cut.x*hs),u.y),ur=vec2(src.x+(W-far)/(cut.x*hs),u.y);c=mix(mix(textureLod(but,ul,ld),textureLod(butp,ul,ld),pressin),mix(textureLod(but,ur,ld),textureLod(butp,ur,ld),pressin),mix_);}   // a small one: its two ends run into each other
  float a=c.a;
- if(show<1.){float on=fr<.5?smoothstep(0.,.06,show):smoothstep(-.02,.02,show*1.1-(l.x/box.z)-.05*n1(l.y*9.));c*=on;a=c.a;}
+ if(show<1.){float on=fr<.5?smoothstep(0.,.06,show):0.;if(fr>.5){float y=(l.y-box.w*.5)/(box.w*.5),d=show*(box.z+.5)-.12-l.x-.10*y*y+.035*n1(l.y*3.7+box.x)+.012*n1(l.y*11.);on=smoothstep(-.012,.012,d);c.rgb*=1.+(.13*exp(-pow((d-.09)/.05,2.))-.26*exp(-max(d,0.)*26.))*step(show,.999);}c*=on;a=c.a;}      // laid by the knife: a round lip runs ahead of the stroke
  vec3 col=touched(c.rgb,vec2(0.),vec4(A.xy*.5,mix(1.,A.z,.5),A.w),.6);o=vec4(col*(1.-.06*pressin),a);}`
 
 // A cake standing clear of the icing. h: how far off it (0 resting height, more as it is lifted towards us). First its shadow, then the cake.

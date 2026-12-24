@@ -70,4 +70,4 @@ What does not change between two pages (the menu, a heading that is the same) is
 
 ### Speed and failure
 
-The icing files start downloading from the page itself (`window.PRELOAD` in `index.html`) before the code is read. Films stop when the page is hidden. If a film will not play, or there is no WebGL2, or the file is missing, the page still arrives by the drawn opening and a short placing, with real pictures.
+The icing files start downloading from the page itself (`window.PRELOAD` in `index.html`) before the code is read. Films stop when the page is hidden. If a film will not play, or there is no WebGL2, or the file is missing, the page still arrives, with the icing already there and a short placing.
