@@ -45,7 +45,7 @@ def relaxed(V, E, n=60):
     """The same surface with its pattern smoothed away. Points lying on one another move together; open edges stay put."""
     from scipy.sparse import coo_matrix, diags
     from scipy.spatial import cKDTree; from scipy.sparse.csgraph import connected_components
-    p = cKDTree(V).query_pairs(2e-4, output_type='ndarray'); m, i = connected_components(coo_matrix((np.ones(len(p)), (p[:, 0], p[:, 1])), (len(V), len(V)))); e = i[E]; e = e[e[:, 0] != e[:, 1]]; e = np.unique(np.sort(e, 1), axis=0); A = coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), (m, m)); A = (A + A.T).tocsr(); d = np.asarray(A.sum(1)).ravel(); W = diags(1 / np.maximum(d, 1)) @ A; Q = np.zeros((m, 3)); Q[i] = V; Q0 = Q.copy(); low = Q[:, 2] < Q[:, 2].min() + .02 * np.ptp(Q[:, 2])
+    p = cKDTree(V).query_pairs(1.5e-3, output_type='ndarray'); m, i = connected_components(coo_matrix((np.ones(len(p)), (p[:, 0], p[:, 1])), (len(V), len(V)))); e = i[E]; e = e[e[:, 0] != e[:, 1]]; e = np.unique(np.sort(e, 1), axis=0); A = coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), (m, m)); A = (A + A.T).tocsr(); d = np.asarray(A.sum(1)).ravel(); W = diags(1 / np.maximum(d, 1)) @ A; Q = np.zeros((m, 3)); Q[i] = V; Q0 = Q.copy(); low = Q[:, 2] < Q[:, 2].min() + .02 * np.ptp(Q[:, 2])
     for _ in range(n): Q = .5 * Q + .5 * (W @ Q); Q[low] = Q0[low]
     return Q[i]
 
@@ -108,6 +108,7 @@ class Cake:
         main = [a for a in s.A if a.kind in ('body', 'lump') and vol(a) >= .07 * top] or sorted(s.A, key=vol)[-1:]
         for a in main:
             if way == 'moulded' and a.kind == 'body': a.kind = 'lump'                       # shaped from a ball whatever it is
+            if way == 'covered' and a.kind == 'lump' and not a.shared and a.name != 'ball' and not a.group: a.kind = 'body'      # a sheet over it, whatever it is
         main.sort(key=lambda a: (a.kind == 'lump' and bool(a.group), round(a.lo[2] / .12), a.n)); s.main = main; sky = max(a.hi[2] for a in main)
         # ---- when. Boards; then the bodies one after another; then the rest in the order the model lays them, so whatever a piece rests on is always there first
         B = [a for a in s.A if a.kind == 'board']; [setattr(a, 't', -1 if a.size > .5 * s.big else .6) for a in B]; nb = len(main); each = float(np.clip(12.5 / nb, .55, 4.4 if nb == 1 else 3.4)); t = 1.
@@ -121,17 +122,21 @@ class Cake:
             rank = 3 if lo_ > sky - .12 else 2 if u[0].kind == 'text' else 1.5 if petals > 3 else 1
             U += [(rank, u[0].n, u)] if whole or k in big_main else [(rank, a.n, [a]) for a in u] if isinstance(k, tuple) else [(rank, u[0].n, u)]
         U.sort(key=lambda q: q[:2]); runs = []
+        pe = [k for k, q in enumerate(U) if len(q[2]) == 1 and q[2][0].kind == 'petal']
+        if len(pe) > 30:                                                              # a ruffle goes on from the bottom row up, each row round the cake
+            o = sorted((U[k] for k in pe), key=lambda q: (q[0], round(q[2][0].c[2] / (.07 * s.big)), math.atan2(q[2][0].c[1], q[2][0].c[0]) % TAU))
+            for k, q in zip(pe, o): U[k] = q
         for rank, n, u in U:
-            a = u[0]; key = (rank, a.kind, a.mat.name if a.mat else '', round(math.log(a.size + .01) * 1.5)) if len(u) == 1 else (n,)
+            a = u[0]; span = float(np.linalg.norm(np.max([b.hi for b in u], 0) - np.min([b.lo for b in u], 0))); key = (rank, a.kind, a.mat.name if a.mat else '', round(math.log(a.size + .01) * 1.5)) if len(u) == 1 else (rank, 'small', a.mat.name if a.mat else '') if span < .22 * s.big else (n,)       # a row of little flowers is one run, not a run each
             if runs and runs[-1][0] == key: runs[-1][1].append(u)
             else: runs.append((key, [u]))
-        w = [min(len(q) * (.12 + .5 * max(np.linalg.norm(np.max([a.hi for a in u], 0) - np.min([a.lo for a in u], 0)) for u in q) / s.big), 2.6) if len(q) > 1 else .22 + .9 * min(1, np.linalg.norm(np.max([a.hi for a in q[0]], 0) - np.min([a.lo for a in q[0]], 0)) / s.big) for _, q in runs]
+        w = [min(len(q) * (.12 + .5 * max(np.linalg.norm(np.max([a.hi for a in u], 0) - np.min([a.lo for a in u], 0)) for u in q) / s.big), 2.6) if len(q) > 1 else max(.22 + .9 * min(1, np.linalg.norm(np.max([a.hi for a in q[0]], 0) - np.min([a.lo for a in q[0]], 0)) / s.big), min(.7 + .012 * len(q[0]), 3.6) if len(q[0]) > 12 and np.linalg.norm(np.max([a.hi for a in q[0]], 0) - np.min([a.lo for a in q[0]], 0)) > .45 * s.big else 0) for _, q in runs]      # a whole cake of ruffles is made over many pictures, not in two
         gold = [a for a in s.A if a.kind not in ('board',) and a.size < .95 * s.big and (isgold(a.mat) or (a.type != 'CURVE' and pictured(a.mat)))]; s.painting = 3.4 if gold else 0; end = N - 3.2 - s.painting * .55; k = (end - s.start) / max(sum(w), .01); t = s.start
         for (key, q), wi in zip(runs, w):
             for j, u in enumerate(q):
-                if len(u) > 4 and any(a.kind == 'petal' for a in u): u.sort(key=lambda a: (a.kind != 'petal', a.n))
+                if len(u) > 4 and any(a.kind == 'petal' for a in u): u.sort(key=lambda a: (a.kind != 'petal', a.n) if len(u) < 24 else (a.kind != 'petal', round(a.c[2] / (.07 * s.big)), math.atan2(a.c[1], a.c[0]) % TAU))       # rows from the bottom up, each row round the cake
                 jit = r.normal(0, .25)
-                for i, a in enumerate(u): a.t = t + wi * k * (j + (i / len(u)) * min(1, 2.4 / (wi * k + .01)) * (len(u) > 4)) / len(q); a.jit = jit; a.each = 1 if wi * k / len(q) < 1.1 else 2 if wi * k / len(q) < 2.4 else 3
+                for i, a in enumerate(u): a.t = t + wi * k * (j + (i / len(u)) * min(1, (2.4 if len(u) < 24 else 99) / (wi * k + .01)) * (len(u) > 4)) / len(q); a.jit = jit; a.each = 1 if wi * k / len(q) < 1.1 else 2 if wi * k / len(q) < 2.4 else 3
             t += wi * k
         for a in rest: a.t = max(1, math.ceil(a.t + a.jit))
         for a in gold: painted(a.mat); a.paint = a.t + 1.6 if a not in main and pictured(a.mat) else max(a.t + (a.each if a in main else 0) + 1.2, N - 2.6 - s.painting + 2.2 * (1 - (a.c[2] / max(zall, .1))) * .8 + r.uniform(-.2, .2)) if a not in main else a.t + a.each - .2; a.paint = min(a.paint, N - 3.4)
@@ -205,7 +210,7 @@ class Cake:
         u = age / max(n, 1)
         if a.kind == 'lump':
             if age >= n: a.dress(own); a.setw(V); return Matrix()
-            e = (V - c) / (a.ext / 2 + 1e-6); L = np.linalg.norm(e, axis=1, keepdims=True) + 1e-6; m = [0, .45, .8, .95][min(3, int(u * 3 + .01))]; ball = c + e / L * np.minimum(L, 1) ** .6 * a.ext / 2 * (.92, .92, .95); W = f * (1 - .2) + V * .2 if m > .7 else f; W = ball * (1 - m) + W * m; dirn = e / L
+            e = (V - c) / (a.ext / 2 + 1e-6); L = np.linalg.norm(e, axis=1, keepdims=True) + 1e-6; m = [0, .45, .8, .95][min(3, int(u * 3 + .01))]; ball = c + e / L * np.minimum(L, 1) ** .6 * a.ext / 2 * (.92, .92, .95); W = f * (1 - .2) + V * .2 if m > .9 else f; W = ball * (1 - m) + W * m; dirn = e / L
             W = W + dirn * (noise3(e, 1.6, a.n * 50 + i)[:, None] * .035 * min(a.ext) * (1 - m * .8))
             for _ in range(3): p = hand.normal(0, 1, 3) * (1, .6, .8) + (0, -.9, .5); p /= np.linalg.norm(p); W = W - dirn * (.07 * min(a.ext) * (1 - m * .85) * np.exp(-((dirn - p) ** 2).sum(1) / .035))[:, None]
             W[:, 2] = np.maximum(W[:, 2], z0); a.dress(own); a.setw(W); return Matrix.Translation((0, -.015 * s.big * (age == 0), .14 * a.ext[2] * (age == 0))) @ lean(1.2 * (1 - m))      # lowered a hand's height, not dropped
@@ -213,7 +218,7 @@ class Cake:
             k = .955; W = f.copy(); W[:, :2] = c[:2] + d * k; W[:, 2] = z0 + (f[:, 2] - z0) * (1 - .03) + .012 * h * noise3(f, 2.5, a.n) * (v > .9); band = np.sin(v * 19 + 1.3 * np.sin(th * 2 + ph)) * .006 * s.big / 3; W[:, :2] += d / r[:, None] * (band * (v < .97) + .010 * noise3(f, 3, a.n + 5))[:, None]; a.dress(s.cream); a.setw(W); return lean(1.)
         a.dress(own); prog = 0. if n == 1 else (age - 1) / max(1, n - 1); k = {0: 1.} .get(age, 0) if n == 1 else [1., .62, .25, .08][min(3, int((age - 1) / max(1, n - 1) * 3 + .01))]                                                                                                    # the sheet: full skirt, half smoothed, nearly
         if age >= n: k = 0
-        done_side = np.clip(np.cos(th + ph - age * 1.2) * 2.2 + .5, 0, 1) if k < 1 else np.zeros(len(f)); nf = 3 + int(abs(off[5]) * 2) % 2; fold = .55 * np.cos(th * nf + .8 * np.sin(th * 2 + ph) + ph); top_down = np.clip(1 - smooth((prog * 1.35 - (1 - v)) / .35), 0, 1) if n > 1 else 1.; skirt = (1 - v) ** 2.2 * k * top_down * (1 - .92 * done_side); amp = min(.17 * h, .06 * s.big)       # thick fondant: a few broad folds, smoothed from the top down
+        done_side = np.clip(np.cos(th + ph - age * 1.2) * 2.2 + .5, 0, 1) if k < 1 else np.zeros(len(f)); nf = 3 + int(abs(off[5]) * 2) % 2; fold = .55 * np.cos(th * nf + .8 * np.sin(th * 2 + ph) + ph); top_down = np.clip(1 - smooth((prog * 1.35 - (1 - v)) / .35), 0, 1) if n > 1 else 1.; skirt = (1 - v) ** 3.2 * k * top_down * (1 - .92 * done_side); amp = min(.17 * h, .06 * s.big)       # thick fondant: a few broad folds, smoothed from the top down
         W = f.copy(); W[:, :2] += d / r[:, None] * (skirt * amp * (.85 + .6 * fold + .2 * np.sin(th + ph)))[:, None]; W[:, 2] += skirt * .10 * amp * (1 + fold)
         for _ in range(2 if k else 0): p = np.array([hand.uniform(-1.1, 1.1), hand.uniform(.35, .85)]); g = np.exp(-((th - p[0]) / .16) ** 2 - ((v - p[1]) * h / (.09 * s.big / 3 * 2)) ** 2) * (v < .97); W[:, :2] -= d / r[:, None] * (g * .012 * s.big / 3)[:, None]
         if a.pattern and age >= n: g = np.clip((np.sin(th * .5 + .35) + .15) * 3, 0, 1)[:, None] if age == n else 1.; W = f * (1 - g) + V * g

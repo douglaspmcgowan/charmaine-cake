@@ -1,5 +1,57 @@
 [
  {
+  "file": "001-covered.mp4",
+  "w": 480,
+  "h": 480,
+  "fps": 8,
+  "seconds": 3.875,
+  "layout": "colour left, cover right",
+  "shadow": "in the cover",
+  "premultiplied": false,
+  "id": "001",
+  "way": "covered",
+  "box": "the box of site/assets/cakes/001.webp"
+ },
+ {
+  "file": "002-timelapse.mp4",
+  "w": 480,
+  "h": 480,
+  "fps": 8,
+  "seconds": 3.875,
+  "layout": "colour left, cover right",
+  "shadow": "in the cover",
+  "premultiplied": false,
+  "id": "002",
+  "way": "timelapse",
+  "box": "the box of site/assets/cakes/002.webp"
+ },
+ {
+  "file": "003-covered.mp4",
+  "w": 480,
+  "h": 480,
+  "fps": 8,
+  "seconds": 3.875,
+  "layout": "colour left, cover right",
+  "shadow": "in the cover",
+  "premultiplied": false,
+  "id": "003",
+  "way": "covered",
+  "box": "the box of site/assets/cakes/003.webp"
+ },
+ {
+  "file": "004-timelapse.mp4",
+  "w": 480,
+  "h": 480,
+  "fps": 8,
+  "seconds": 3.875,
+  "layout": "colour left, cover right",
+  "shadow": "in the cover",
+  "premultiplied": false,
+  "id": "004",
+  "way": "timelapse",
+  "box": "the box of site/assets/cakes/004.webp"
+ },
+ {
   "file": "005-timelapse.mp4",
   "w": 480,
   "h": 480,
@@ -11,6 +63,32 @@
   "id": "005",
   "way": "timelapse",
   "box": "the box of site/assets/cakes/005.webp"
+ },
+ {
+  "file": "006-covered.mp4",
+  "w": 480,
+  "h": 480,
+  "fps": 8,
+  "seconds": 3.875,
+  "layout": "colour left, cover right",
+  "shadow": "in the cover",
+  "premultiplied": false,
+  "id": "006",
+  "way": "covered",
+  "box": "the box of site/assets/cakes/006.webp"
+ },
+ {
+  "file": "007-covered.mp4",
+  "w": 480,
+  "h": 480,
+  "fps": 8,
+  "seconds": 3.875,
+  "layout": "colour left, cover right",
+  "shadow": "in the cover",
+  "premultiplied": false,
+  "id": "007",
+  "way": "covered",
+  "box": "the box of site/assets/cakes/007.webp"
  },
  {
   "file": "009-timelapse.mp4",
@@ -50,6 +128,19 @@
   "id": "025",
   "way": "timelapse",
   "box": "the box of site/assets/cakes/025.webp"
+ },
+ {
+  "file": "036-moulded.mp4",
+  "w": 480,
+  "h": 480,
+  "fps": 12,
+  "seconds": 5.167,
+  "layout": "colour left, cover right",
+  "shadow": "in the cover",
+  "premultiplied": false,
+  "id": "036",
+  "way": "moulded",
+  "box": "the box of site/assets/cakes/036.webp"
  },
  {
   "file": "048-timelapse.mp4",

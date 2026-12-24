@@ -171,7 +171,7 @@ class Sheet:
     def shape(s, x, y):
         """The sheet when it has been smoothed down: over the pillow, down its side, and the hem left lying out on the board to be cut off."""
         cx, cy = np.clip(x, -1, 1), np.clip(y, -1, 1); X, Y, Z, k = pillow(cx, cy, 1); XB, YB, ZB, _ = pillow(cx, cy, -1); over = np.maximum(np.maximum(np.abs(x), np.abs(y)) - 1, 0) / (OVER - 1); b = d1.s01(over / .06)[..., None]
-        hem = np.stack([XB + (x - cx) * 1.4, YB + (y - cy) * 1.2, .03 + .012 * np.sin(np.arctan2(y, x) * 5 + over * 9) + 0 * XB], -1); return np.stack([X, Y, Z], -1) * (1 - b) + hem * b
+        ang = np.arctan2(y, x); wid = .36 + .12 * np.sin(ang * 3 + 1) + .05 * np.sin(ang * 7 + 2); hem = np.stack([XB + (x - cx) * 1.4 * wid, YB + (y - cy) * 1.2 * wid, .03 + .014 * np.sin(ang * 5 + over * 9) * np.minimum(over * 12, 1) + 0 * XB], -1); return np.stack([X, Y, Z], -1) * (1 - b) + hem * b
     def at(s, fall_, press, seam, i, cutp=0., peel=0.):
         """fall_: which step of the fall; press: 0..1 how much has been smoothed; seam: 0..1 quilting."""
         f0 = int(fall_); a = s.F[min(f0, len(s.F) - 1)] * (1 - fall_ + f0) + s.F[min(f0 + 1, len(s.F) - 1)] * (fall_ - f0); A = s.map(a)
@@ -182,7 +182,7 @@ class Sheet:
         if cutp > 0:                                                              # the knife goes round at the foot; what is cut off lies where it was
             cut = ((s.hemf - .30) % 1 < cutp) & (s.q > s.cutq); A = np.where(cut[..., None], s.clamped, A); B = np.where(cut[..., None], s.pre, s.loop)
             f = (s.hemf - .30) % 1; up = d1.s01((peel * 1.7 - f) / .35) * .16; out = s.pre[..., :2] - np.array([0, 0.]); out = out / (np.linalg.norm(out, axis=-1, keepdims=True) + 1e-6); B = B.copy(); B[..., 2] += up + .01 * (peel == 0); B[..., :2] += out * (up * 1.3)[..., None]; B[..., 0] -= 3.2 * d1.s01(peel - 1.)
-            kit.set_verts(s.strip, B.reshape(-1, 3)); s.strip.hide_render = False
+            kit.set_verts(s.strip, B.reshape(-1, 3)); s.strip.hide_render = peel >= 2.5
         else: s.strip.hide_render = True
         kit.set_verts(s.o, A.reshape(-1, 3))
 def covered(S, i0):
@@ -193,7 +193,7 @@ def covered(S, i0):
     hide = lambda ps: [p.show(False) for p in ps]; real = i >= 27; S.block.hide_render = i >= 14; S.cover.o.hide_render = real or i < 4; S.top.show(real); S.bot.show(real)
     if end: return
     if i < 14: V = S.bv.copy(); k = [1, 1, .55, .55, .2][min(i, 4)]; e = V / (HALF[0], HALF[1], TALL); V = V * (1 + .020 * k * noise3(V, 2.4, 5)[:, None]) + (e * np.sin(V[:, 2:3] * 13 + 2 * np.sin(V[:, :1] * 2)) * .012 * k); kit.set_verts(S.block, V); S.block.matrix_basis = Matrix.Rotation(.05 * (i < 2), 4, 'Z')
-    if 4 <= i < 27: S.cover.at([15, 18, 21, 24, 28, 33, 39, 46, 53, 59][min(i - 4, 9)], d1.s01((i - 12) / 9.), d1.s01((i - 22) / 4.5), i, *(((.45, 0.), (1., 0.), (1., .6), (1., 1.5))[tt] if 0 <= tt < 4 else (0., 0.)))
+    if 4 <= i < 27: S.cover.at([15, 18, 21, 24, 28, 33, 39, 46, 53, 59][min(i - 4, 9)], d1.s01((i - 12) / 9.), d1.s01((i - 22) / 4.5), i, *(((.45, 0.), (1., 0.), (1., .6), (1., 1.5))[tt] if 0 <= tt < 4 else (1., 3.) if tt >= 4 else (0., 0.)))
     u = [(26, .13), (27, .27), (28, .30), (29, .46), (30, .62), (31, .66), (32, .84)]; c = 0
     for a, b in u: c = b if i >= a else c
     S.cord(1 if i >= 33 else c, seed=3, tail=.8)

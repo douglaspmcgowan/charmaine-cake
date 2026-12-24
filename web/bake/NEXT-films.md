@@ -1,4 +1,6 @@
-# Films of cakes being made: where it stands (24 December 2026)
+# Films of cakes being made: where it stands (24 December 2026, after round two began)
+
+Round two (see `docs/round-2/NOTES-C.md`): `web/makes.js` gives a way for every cake. `python make.py ID auto` draws it; `ID covered|moulded|piped|timelapse` forces one. The crown has three ways (`make_crown.py`), every other cake goes through `make_recipe.py`. The table below is from before round two and is kept for the numbers.
 
 ## Done, in `web/assets/make/` (listed in `index.json`)
 
@@ -25,6 +27,7 @@ All are 170 to 290 KB. Stills from every one were looked at on flat pink; none h
     web/bake/make.sh 036 timelapse
     web/bake/make.sh 036 covered
     web/bake/make.sh 036 covered --home     # home page pose; 036 only
+    web/bake/make.sh 003 auto               # the way web/makes.js gives it
     web/bake/make.sh 012 timelapse --size 200 --samples 3 --only 1,4,8,16,24     # quick look; use another EXP_WORK
 
 `make.sh` goes through `experiments/slot` (one core, two minutes at a time) and repeats until the film is finished.
