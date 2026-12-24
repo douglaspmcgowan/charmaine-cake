@@ -12,6 +12,8 @@ import bins; from bins import webp
 w, h = 780, 1688; U = 200.; OV = 16; CUTS = [0, 430, 830, 1240, 1688]; PRESS = (1333, 1621)      # the strip the pushed-in button is drawn in, as in the first trial
 def ice(kind, name):
     """bare, plain or press: height and colour."""
+    if kind == 'frosting':                                                       # what the knife leaves at the end of its film
+        import knife; s, bh, bc, h, c = knife.finished('tall'); return (bh, bc) if name == 'bare' else (h, c) if name == 'plain' else (knife.pushed(s, h, c, bh), c)
     def make():
         keep = scene.BUTTON; scene.BUTTON = (0, -60, keep[2], keep[3]) if name == 'bare' else keep
         try: return scene.bare(kind, 1 if name == 'press' else 0, 'home')[:2]
