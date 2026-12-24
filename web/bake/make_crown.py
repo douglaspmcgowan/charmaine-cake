@@ -5,6 +5,7 @@ timelapse  stop motion: a different handled shape in every picture, seams scored
 covered    a buttercream block, a sheet of blue fallen over it by its own weight, smoothed down and tucked, then dressed
 """
 from make_film import *
+import inspect
 import stage, d1, scene
 from stage import pillow, seams, volume, disc, HT, MID, Q
 from make_recipe import painted, noise3
@@ -133,23 +134,23 @@ def timelapse(S, i):
 
 
 # ---------------------------------------------------------------- under a sheet
-CV, CFPS = 44, 11; SX, SY, OVER = 2.08, 1.86, 1.34; HALF = np.array([1.20, 1.03]); TALL = 1.30
+CV, CFPS, TR = 48, 11, 22; SX, SY, OVER = 2.08, 1.86, 1.34; HALF = np.array([1.20, 1.03]); TALL = 1.30
 def block(sgn=1, nu=96, nv=40, grow=0.):
     """The cake itself, carved to a loaf with soft edges."""
     a, t = np.meshgrid(np.linspace(0, TAU, nu + 1), np.linspace(0, 1, nv + 1)); p = lambda v, e: np.sign(v) * np.abs(v) ** e; el = t * PI / 2; cz = p(np.sin(el), .62); r = p(np.cos(el), .42); return np.stack([(HALF[0] + grow) * r * p(np.cos(a), .55), (HALF[1] + grow) * r * p(np.sin(a), .55), (TALL + grow) * cz], -1)
 def ironed(A):
     """Fondant is thick: no pinches or beads along a fold. Smooths each step without letting it shrink."""
     A = A.astype(np.float64)
-    for k in range(16):
+    for k in range(24):
         P = np.pad(A, ((0, 0), (1, 1), (1, 1), (0, 0)), mode='reflect', reflect_type='odd'); m = (P[:, :-2, 1:-1] + P[:, 2:, 1:-1] + P[:, 1:-1, :-2] + P[:, 1:-1, 2:]) / 4; A = A + (m - A) * (.6 if k % 2 == 0 else -.61)
     return A.astype(np.float32)
 def fall():
     """Blender's own cloth, heavy and stiff like rolled fondant, let go over the block. Kept as a grid for every step."""
-    f = f'{WORK}/fall-5.npz'
+    f = f'{WORK}/fall-6.npz'
     if os.path.exists(f): return ironed(np.load(f)['a'])
     kit.reset(1); P = block(); nv, nu = P.shape[:2]; F = [(j * nu + i, j * nu + i + 1, (j + 1) * nu + i + 1, (j + 1) * nu + i) for j in range(nv - 1) for i in range(nu - 1)]; b = kit.mesh(P.reshape(-1, 3), F); kit.weld(b); fl = kit.mesh([(-6, -6, 0), (6, -6, 0), (6, 6, 0), (-6, 6, 0)], [(0, 1, 2, 3)])
     for o in (b, fl): o.modifiers.new('c', 'COLLISION'); o.collision.thickness_outer = .02; o.collision.cloth_friction = 12
-    n, m = 60, 54; x, y = np.meshgrid(np.linspace(-SX, SX, n), np.linspace(-SY, SY, m)); V = np.stack([x + .10, y - .06, TALL + .045 + .02 * np.sin(x * 2 + y)], -1).reshape(-1, 3); F = [(j * n + i, j * n + i + 1, (j + 1) * n + i + 1, (j + 1) * n + i) for j in range(m - 1) for i in range(n - 1)]; o = kit.mesh(V, F); c = o.modifiers.new('cloth', 'CLOTH'); s = c.settings; s.quality = 8; s.mass = .9; s.tension_stiffness = s.compression_stiffness = 40; s.shear_stiffness = 20; s.bending_stiffness = 7; s.tension_damping = s.compression_damping = 12; s.bending_damping = 1.2; s.air_damping = 1.5; q = c.collision_settings; q.distance_min = .02; q.use_self_collision = False; c.point_cache.frame_end = 70; out = []; sc = bpy.context.scene; sc.frame_end = 70
+    n, m = 44, 40; x, y = np.meshgrid(np.linspace(-SX, SX, n), np.linspace(-SY, SY, m)); V = np.stack([x + .10, y - .06, TALL + .045 + .02 * np.sin(x * 2 + y)], -1).reshape(-1, 3); F = [(j * n + i, j * n + i + 1, (j + 1) * n + i + 1, (j + 1) * n + i) for j in range(m - 1) for i in range(n - 1)]; o = kit.mesh(V, F); c = o.modifiers.new('cloth', 'CLOTH'); s = c.settings; s.quality = 8; s.mass = 1.5; s.tension_stiffness = s.compression_stiffness = 70; s.shear_stiffness = 45; s.bending_stiffness = 34; s.tension_damping = s.compression_damping = 14; s.bending_damping = 4.; s.air_damping = 1.5; q = c.collision_settings; q.distance_min = .02; q.use_self_collision = False; c.point_cache.frame_end = 70; out = []; sc = bpy.context.scene; sc.frame_end = 70
     for i in range(1, 61):
         sc.frame_set(i); e = o.evaluated_get(bpy.context.evaluated_depsgraph_get()); a = np.empty(n * m * 3, np.float32); e.data.vertices.foreach_get('co', a); out.append(a.reshape(m, n, 3))
     np.savez(f, a=np.array(out)); return ironed(np.array(out))
@@ -161,26 +162,38 @@ class Sheet:
         from scipy.ndimage import map_coordinates
         s.F = F; ext = np.linspace(-OVER, OVER, 202); eyt = np.linspace(-OVER, OVER, 176); s.x, s.y = np.meshgrid(ext, eyt); m, n = F.shape[1:3]; s.cj = np.stack([(s.y / OVER + 1) / 2 * (m - 1), (s.x / OVER + 1) / 2 * (n - 1)]); s.map = lambda a: np.stack([map_coordinates(a[..., k], s.cj, order=3, mode='nearest') for k in range(3)], -1)
         x, y = s.x, s.y; cx, cy = np.clip(x, -1, 1), np.clip(y, -1, 1); X, Y, Z, k = pillow(cx, cy, 1); over = np.maximum(np.maximum(np.abs(x), np.abs(y)) - 1, 0) / (OVER - 1); ux, uy = cx * (1 - .30 * over), cy * (1 - .30 * over); XB, YB, ZB, _ = pillow(ux, uy, -1); b = d1.s01(over / .06)[..., None]; s.end = np.stack([X, Y, Z], -1) * (1 - b) + np.stack([XB, YB, np.maximum(ZB, .012)], -1) * b; s.over = over; s.k = k; s.seamable = (over == 0)
-        ny, nx = x.shape; i = np.arange(ny * nx).reshape(ny, nx); from common import mesh as grid_; s.o = grid_(s.end, (1, 1, 1), S.top.o.material_slots[0].material, 'cover'); s.o.parent = S.hang; mo = s.o.modifiers.new('thick', 'SOLIDIFY'); mo.thickness = .05; mo.offset = -1
+        ny, nx = x.shape; i = np.arange(ny * nx).reshape(ny, nx); from common import mesh as grid_; s.o = grid_(s.end, (1, 1, 1), S.top.o.material_slots[0].material, 'cover'); s.o.parent = S.hang; mo = s.o.modifiers.new('thick', 'SOLIDIFY'); mo.thickness = .085; mo.offset = -1
         r = np.random.default_rng(8); a = np.arctan2(y, x); q = np.hypot(x, y); wob = .10 * np.sin(a * 3 + 1) + .07 * np.sin(a * 5 + 2)
         s.when = np.where(q < .75, .10 + .32 * q + .10 * np.cos(a - 1), .42 + .38 * ((a - (-2.2)) % TAU) / TAU + .12 * np.clip(q - .75, 0, 1) + wob * .4)          # palms over the top first, then round the sides from the front left
-        s.r0 = np.stack([x * SX / OVER, y * SY / OVER], -1)
-    def at(s, fall_, press, seam, i):
+        s.r0 = np.stack([x * SX / OVER, y * SY / OVER], -1); s.q = np.maximum(np.abs(x), np.abs(y)); s.cutq = 1 + .07 * (OVER - 1); s.hemf = (np.arctan2(-y, x) + PI) / TAU
+        s.pre = s.shape(x, y); cs = np.minimum(1, s.cutq / np.maximum(s.q, 1e-6)); s.clamped = s.shape(x * cs, y * cs); cs = np.maximum(1, s.cutq / np.maximum(s.q, 1e-6)); s.loop = s.shape(x * cs, y * cs)
+        s.strip = grid_(s.pre, (1, 1, 1), S.top.o.material_slots[0].material, 'strip'); s.strip.parent = S.hang; mo = s.strip.modifiers.new('thick', 'SOLIDIFY'); mo.thickness = .085; mo.offset = -1; s.strip.hide_render = True
+    def shape(s, x, y):
+        """The sheet when it has been smoothed down: over the pillow, down its side, and the hem left lying out on the board to be cut off."""
+        cx, cy = np.clip(x, -1, 1), np.clip(y, -1, 1); X, Y, Z, k = pillow(cx, cy, 1); XB, YB, ZB, _ = pillow(cx, cy, -1); over = np.maximum(np.maximum(np.abs(x), np.abs(y)) - 1, 0) / (OVER - 1); b = d1.s01(over / .06)[..., None]
+        hem = np.stack([XB + (x - cx) * 1.4, YB + (y - cy) * 1.2, .03 + .012 * np.sin(np.arctan2(y, x) * 5 + over * 9) + 0 * XB], -1); return np.stack([X, Y, Z], -1) * (1 - b) + hem * b
+    def at(s, fall_, press, seam, i, cutp=0., peel=0.):
         """fall_: which step of the fall; press: 0..1 how much has been smoothed; seam: 0..1 quilting."""
         f0 = int(fall_); a = s.F[min(f0, len(s.F) - 1)] * (1 - fall_ + f0) + s.F[min(f0 + 1, len(s.F) - 1)] * (fall_ - f0); A = s.map(a)
         if press > 0:
-            w = d1.ease((press * 1.35 - s.when) / .26)[..., None]; w = gaussian_filter(w, (3, 3, 0)); E = s.end; A = A * (1 - w) + E * w; bulge = (4 * w * (1 - w))[..., 0]; A[..., 2] += .02 * bulge
-            fr = np.exp(-((press * 1.35 - s.when - .10) / .07) ** 2) * (s.over == 0); A[..., 2] -= .035 * fr * (np.cos(s.x * 9 + 2) * np.cos(s.y * 8 + 1) > .2)          # finger ends, just behind the palm
+            w = d1.ease((press * 1.35 - s.when) / .26)[..., None]; w = gaussian_filter(w, (3, 3, 0)); E = s.pre; A = A * (1 - w) + E * w; bulge = (4 * w * (1 - w))[..., 0]; A[..., 2] += .008 * bulge
+            fr = np.exp(-((press * 1.35 - s.when - .10) / .07) ** 2) * (s.over == 0); A[..., 2] -= .02 * fr * (np.cos(s.x * 5 + 2) * np.cos(s.y * 4.5 + 1) > .2)          # finger ends, just behind the palm
         if seam > 0: x, y = np.clip(s.x, -1, 1), np.clip(s.y, -1, 1); A[..., 2] += seams(x, y, s.k, lambda d, j, v: d1.ease((seam * 1.7 - (j + 4.5) / 9 * .8 - .35 * v - .25 * d) / .2)) * s.seamable
+        if cutp > 0:                                                              # the knife goes round at the foot; what is cut off lies where it was
+            cut = ((s.hemf - .30) % 1 < cutp) & (s.q > s.cutq); A = np.where(cut[..., None], s.clamped, A); B = np.where(cut[..., None], s.pre, s.loop)
+            f = (s.hemf - .30) % 1; up = d1.s01((peel * 1.7 - f) / .35) * .16; out = s.pre[..., :2] - np.array([0, 0.]); out = out / (np.linalg.norm(out, axis=-1, keepdims=True) + 1e-6); B = B.copy(); B[..., 2] += up + .01 * (peel == 0); B[..., :2] += out * (up * 1.3)[..., None]; B[..., 0] -= 3.2 * d1.s01(peel - 1.)
+            kit.set_verts(s.strip, B.reshape(-1, 3)); s.strip.hide_render = False
+        else: s.strip.hide_render = True
         kit.set_verts(s.o, A.reshape(-1, 3))
-def covered(S, i):
+def covered(S, i0):
+    tt = i0 - TR; i = i0 if i0 < TR else max(i0 - 4, TR - 1)                                  # four pictures stop the clock while the hem is cut off
     if not hasattr(S, 'cover'):
         F = fall_first; S.cover = Sheet(S, F); P = block(); nv, nu = P.shape[:2]; Fc = [(j * nu + a, j * nu + a + 1, (j + 1) * nu + a + 1, (j + 1) * nu + a) for j in range(nv - 1) for a in range(nu - 1)]; S.block = kit.mesh(P.reshape(-1, 3), Fc, kit.mat('cream', '#efe2c8', bump=1.4)); S.block.parent = S.hang; S.bv = P.reshape(-1, 3)
-    S.rest(); end = i >= CV - 2; S.wobble(i // 2, 0 if end or 4 <= i < 26 else .7); r = np.random.default_rng(80 + i)
+    S.rest(); end = i0 >= CV - 2; S.wobble(i // 2, 0 if end or 4 <= i < 26 else .7); r = np.random.default_rng(80 + i)
     hide = lambda ps: [p.show(False) for p in ps]; real = i >= 27; S.block.hide_render = i >= 14; S.cover.o.hide_render = real or i < 4; S.top.show(real); S.bot.show(real)
     if end: return
     if i < 14: V = S.bv.copy(); k = [1, 1, .55, .55, .2][min(i, 4)]; e = V / (HALF[0], HALF[1], TALL); V = V * (1 + .020 * k * noise3(V, 2.4, 5)[:, None]) + (e * np.sin(V[:, 2:3] * 13 + 2 * np.sin(V[:, :1] * 2)) * .012 * k); kit.set_verts(S.block, V); S.block.matrix_basis = Matrix.Rotation(.05 * (i < 2), 4, 'Z')
-    if 4 <= i < 27: S.cover.at([15, 18, 21, 24, 28, 33, 39, 46, 53, 59][min(i - 4, 9)], d1.s01((i - 12) / 10.), d1.s01((i - 22) / 4.5), i)
+    if 4 <= i < 27: S.cover.at([15, 18, 21, 24, 28, 33, 39, 46, 53, 59][min(i - 4, 9)], d1.s01((i - 12) / 9.), d1.s01((i - 22) / 4.5), i, *(((.45, 0.), (1., 0.), (1., .6), (1., 1.5))[tt] if 0 <= tt < 4 else (0., 0.)))
     u = [(26, .13), (27, .27), (28, .30), (29, .46), (30, .62), (31, .66), (32, .84)]; c = 0
     for a, b in u: c = b if i >= a else c
     S.cord(1 if i >= 33 else c, seed=3, tail=.8)
@@ -195,11 +208,47 @@ def covered(S, i):
     for n, p in enumerate(S.loose): t0 = (38, 41, 40, 39)[n]; p.show(i >= t0); p.move((.05, -.03, 0) if i == t0 else (0, 0, 0), Matrix.Rotation(.5 if i == t0 else 0, 3, 'Z'))
 
 
+# ---------------------------------------------------------------- moulded, set down and pressed by hand
+# d1.py (experiments) times everything in seconds and lets pieces fall from the sky. Here its pieces are re-timed and given hand heights.
+HAND = 1.0                                                                                                   # the most any piece is held above where it lands
+ARM_IN, BEND0 = 3.26, 4.12                                                                                   # when the first strap is stood at its foot; when the first is bent over
+def recut(fn, *pairs):
+    """The same function with some numbers changed, so experiments/d/d1.py is left as it was."""
+    import textwrap; src = textwrap.dedent(inspect.getsource(fn))
+    for a, b in pairs: assert a in src, a; src = src.replace(a, b)
+    exec(src, d1.__dict__); return d1.__dict__[fn.__name__]
+def by_hand():
+    if getattr(d1, 'by_hand', 0): return
+    d1.by_hand = 1; d1.NF = 62; d1.HIGH = HAND * .9
+    d1.come = lambda t, land, d=.22, h=None: HAND * (1 - d1.after(t, land - d, d)) ** 2                    # lowered a short way, slowing as it touches
+    d1.ROPE = (1.95, .85); d1.DOTS = 2.85; d1.GOLD = 3.20; d1.PURPLE = 3.72; d1.PQ = 4.00; d1.SIDE0 = 4.45; d1.PEARL = 4.35; d1.CREST = 4.95
+    d1.SQUEEZE = [(3.84, .2, .16), (3.92, 2.6, .15), (4.00, -1.7, .17), (4.07, .6, .14)]; d1.LOOSE = [4.55, 4.78, 5.10, 4.92]
+    d1.blue = recut(d1.blue, ('3.15', '4.6')); d1.dots = recut(d1.dots, ('2.10', 'DOTS'))
+    d1.purple = recut(d1.purple, ('2.68', 'PQ'), ('t > 3.15', 't > 4.6'), ('PURPLE - .34', 'PURPLE - .22'), ('if t < 3 else r', 'if t < PQ + .5 else r'))
+    d1.trims = recut(d1.trims, ('2.90', 'SIDE0'), ('GOLD - .34', 'GOLD - .22'))
+    d1.cord = lambda S, t: corded(S, t); d1.gold = lambda S, t: dressed(S, t)
+def corded(S, t):
+    """The cord is laid from one corner, side by side, the hand stopping at each corner to press on its ornament. Its loose end lies on the cake."""
+    a, d = d1.ROPE; s = float(np.clip((t - a) / d, 0, 1)); k = min(int(s * 4), 3); f = s * 4 - k; u = 1. if s >= 1 else (k + float(d1.ease(min(f / .84, 1)))) / 4
+    S.cord(u, tail=.8, seed=3)
+    for q, j in d1.PLACE.items():
+        thr = (j + .10) / 4; on = u >= thr or u >= 1; lift = .06 * (1 - float(d1.s01((u - thr) / .05))) if u < 1 else 0.; r = np.random.default_rng(j)
+        for p in S.corner[q]: p.show(on); p.o.matrix_basis = (Matrix.Translation((0, 0, lift)) @ Matrix.Translation(p.m.translation) @ Matrix.Rotation(float(r.normal(0, .25)) * (lift > 0), 4, 'Y') @ Matrix.Translation(-p.m.translation) if lift else Matrix()) @ p.m
+def dressed(S, t):
+    """The ring is lowered on; each strap is then brought in and stood at its foot, and later bent over and pressed at the top."""
+    on = t > d1.GOLD - .22; z = d1.come(t, d1.GOLD); S.ring.show(on); S.ring.move((0, 0, z)); order = {0: 0, 2: 1, 1: 2, 3: 3}; top = np.r_[0, d1.AT]
+    for q, a in enumerate(S.arms):
+        k = order[q]; tin, tb = ARM_IN + .08 * k, BEND0 + .09 * k; lo = d1.come(t, tin, .16) * .5; u = float(np.clip((t - tb) / .28, 0, 1)); p = float(d1.ease(u)); th = .55 + q * PI / 2; c, n = math.cos(th), math.sin(th)
+        flop = -.10 * float(d1.ring_down(t, tin, 3, 8)) + .05 * math.sin(q * 2.3)                              # a strap just let go of still sways
+        L = d1.strap(p, flop); r = L[:, 0] + .22 * lo; zz = L[:, 1] + lo - .035 * float(d1.bump(t, tb + .22, .05, .16)) * top
+        for x, w in zip(a['tubes'], (-.055, 0, .055)): x.show(t > tin - .16); x.points(x.P[:, :3] if p >= 1 and lo == 0 and t > tb + .5 else np.c_[r * c - w * n, r * n + w * c, zz])
+
+
 def moulded(S, i):
-    S.rest()
+    by_hand(); S.rest()
     if i >= d1.NF - 1: return
     t = i / d1.FPS; on = t > .02; S.top.show(on); S.bot.show(on); d1.blue(S, t); d1.dots(S, t); d1.cord(S, t); d1.gold(S, t); d1.purple(S, t); d1.trims(S, t)
-WAYS = dict(timelapse=(timelapse, TL, 8, (-1.85, -2.05, 1.85, 2.05)), covered=(covered, CV, CFPS, (-1.95, -2.1, 1.95, 2.05)), moulded=(moulded, d1.NF, d1.FPS, (-1.95, -2.05, 1.95, 4.22)))
+WAYS = dict(timelapse=(timelapse, TL, 8, (-2.25, -2.4, 2.25, 2.4)), covered=(covered, CV, CFPS, (-2.3, -2.4, 2.3, 2.3)), moulded=(moulded, 62, d1.FPS, (-2.35, -2.4, 2.35, 1.6)))
 def film(way, home, budget, only, samples, size):
     global fall_first
     fn, n, fps, box = WAYS[way]

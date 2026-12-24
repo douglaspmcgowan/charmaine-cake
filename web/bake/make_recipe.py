@@ -85,8 +85,8 @@ def sort(cake):
 
 
 class Cake:
-    def __init__(s, id, film, N=31):
-        s.id, s.film, s.N = id, film, N; r = s.r = np.random.default_rng(int(id)); s.A = sort(s); s.cream = kit.mat('cream', CREAM, bump=1.4); lo, hi = np.min([a.lo for a in s.A], 0), np.max([a.hi for a in s.A], 0); s.big = float(max((hi - lo)[:2])); zall = hi[2]
+    def __init__(s, id, film, N=31, way='timelapse'):
+        s.id, s.film, s.N, s.way = id, film, N, way; r = s.r = np.random.default_rng(int(id)); s.A = sort(s); s.cream = kit.mat('cream', CREAM, bump=1.4); lo, hi = np.min([a.lo for a in s.A], 0), np.max([a.hi for a in s.A], 0); s.big = float(max((hi - lo)[:2])); zall = hi[2]
         # ---- kinds
         for a in s.A:
             flat_ = a.ext[2] < .22 and a.hi[2] < .14; wide = max(a.ext[:2])
@@ -105,7 +105,10 @@ class Cake:
         vol = lambda a: float(np.prod(np.maximum(a.ext, .05))); solid_ = [a for a in s.A if a.kind in ('body', 'lump')]; top = max([vol(a) for a in solid_] or [1])
         for a in solid_:
             if vol(a) < .07 * top: a.kind = 'lump' if a.kind == 'lump' and a.size > .55 and not a.shared else 'cut'
-        main = [a for a in s.A if a.kind in ('body', 'lump') and vol(a) >= .07 * top] or sorted(s.A, key=vol)[-1:]; main.sort(key=lambda a: (a.kind == 'lump' and bool(a.group), round(a.lo[2] / .12), a.n)); s.main = main; sky = max(a.hi[2] for a in main)
+        main = [a for a in s.A if a.kind in ('body', 'lump') and vol(a) >= .07 * top] or sorted(s.A, key=vol)[-1:]
+        for a in main:
+            if way == 'moulded' and a.kind == 'body': a.kind = 'lump'                       # shaped from a ball whatever it is
+        main.sort(key=lambda a: (a.kind == 'lump' and bool(a.group), round(a.lo[2] / .12), a.n)); s.main = main; sky = max(a.hi[2] for a in main)
         # ---- when. Boards; then the bodies one after another; then the rest in the order the model lays them, so whatever a piece rests on is always there first
         B = [a for a in s.A if a.kind == 'board']; [setattr(a, 't', -1 if a.size > .5 * s.big else .6) for a in B]; nb = len(main); each = float(np.clip(12.5 / nb, .55, 4.4 if nb == 1 else 3.4)); t = 1.
         for a in main: a.t = int(t); a.each = max(1, round(each)); t += each * (.8 + .4 * r.random())
@@ -139,6 +142,26 @@ class Cake:
             V = a.world(); E = np.empty(len(a.o.data.edges) * 2, np.int32); a.o.data.edges.foreach_get('vertices', E); a.flat = relaxed(V, E.reshape(-1, 2)); a.pattern = np.abs(a.flat - V).max(1).mean() > .004 and a.o.data.vertices[0] is not None
         for a in s.A:
             if a.kind == 'text': s.letters(a)
+        for a in main: a.strip = s.strip_for(a) if a.kind == 'body' and way in ('covered', 'timelapse') else None
+    def strip_for(s, a):
+        """The fondant that was left hanging at the foot, cut off with a knife: a ragged band lying flat round the footprint. None if the body has no round foot."""
+        V = a.world(); z0, h = a.lo[2], max(a.ext[2], .05); low = V[V[:, 2] < z0 + .06 * h]
+        if len(low) < 8 or a.mat is None: return None
+        c = low[:, :2].mean(0); d = low[:, :2] - c; th = np.arctan2(d[:, 1], d[:, 0]); r = np.hypot(*d.T); nb = 96; b = ((th + PI) / TAU * nb).astype(int) % nb; R = np.full(nb, np.nan)
+        for i in range(nb):
+            if (b == i).any(): R[i] = r[b == i].max()
+        ok = ~np.isnan(R)
+        if ok.sum() < nb // 3: return None
+        R = np.interp(np.arange(nb), np.where(ok)[0], R[ok], period=nb); R = (np.roll(R, 1) + 2 * R + np.roll(R, -1)) / 4; g = (np.arange(nb) + .5) / nb * TAU - PI; q = np.random.default_rng(a.n + 5); w1 = (.030 + .018 * np.sin(g * 3 + q.uniform(0, 6)) + .012 * np.sin(g * 7 + q.uniform(0, 6))) * s.big
+        P = [np.stack([c[0] + (R + w0) * np.cos(g), c[1] + (R + w0) * np.sin(g), np.full(nb, z0 + .006)], 1) for w0 in (.008 * s.big, .008 * s.big + w1)]; V2 = np.vstack(P); F = [(i, (i + 1) % nb, nb + (i + 1) % nb, nb + i) for i in range(nb)]
+        m = s.cream if pictured(a.mat) else a.mat; o = kit.mesh(V2, F, m, smooth=False); mo = o.modifiers.new('thick', 'SOLIDIFY'); mo.thickness = .012 * s.big; mo.offset = 1; o.hide_render = True; o['rest'] = 1; a.sV, a.sth, a.sc = V2, np.r_[g, g], c; return o
+    def trim(s, a, age, done, root):
+        """After the sheet is smoothed the hem is cut off at the foot; the strip lies a moment, then one end is lifted and it is taken away."""
+        o = a.strip
+        if o is None: return
+        tf = age - a.each - (1 if a.pattern else 0); o.hide_render = done or tf not in (0, 1)
+        if o.hide_render: return
+        W = a.sV.copy(); p = 0. if tf == 0 else .62; f = ((a.sth + PI) % TAU) / TAU; up = smooth((p * 1.6 - f) / .35) * .05 * s.big; out = W[:, :2] - a.sc; out = out / (np.linalg.norm(out, axis=1, keepdims=True) + 1e-9); W[:, 2] += up + .004 * s.big * (tf == 0); W[:, :2] += out * (up * 1.1)[:, None]; kit.set_verts(o, W); o.matrix_world = root
     def letters(s, a):
         from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
         V = a.world(); E = np.empty(len(a.o.data.edges) * 2, np.int32); a.o.data.edges.foreach_get('vertices', E); E = E.reshape(-1, 2); n, lab = connected_components(coo_matrix((np.ones(len(E)), E.T), (len(V), len(V)))); L = kit.verts(a.o) if not a.group else V; u = np.arctan2(V[:, 0], -V[:, 1]) * 2 + V[:, 0] if a.ext[1] > .3 * a.ext[0] and abs(V[:, 0]).max() < 1.4 and np.hypot(V[:, 0], V[:, 1]).min() > .5 else V @ np.array(a.m)[:3, 0]; C = np.array([u[lab == i].mean() for i in range(n)]); o = np.argsort(np.argsort(C)); a.lab = o[lab]; a.nl = n; a.each = int(np.clip(round(n / 4), 1, 4))
@@ -153,7 +176,7 @@ class Cake:
             M = Matrix(); T = lambda d, rot, about: Matrix.Translation(Vector(d)) @ Matrix.Translation(Vector(about)) @ rot @ Matrix.Translation(-Vector(about)); q = a.off
             if a.kind == 'board' and not done:
                 if a.size > .5 * s.big and i == 0: M = Matrix.Rotation(.07, 4, 'Z') @ Matrix.Translation((.02 * s.big, -.012 * s.big, 0))
-            elif a in s.main: M = s.body(a, i, age, done, hand)
+            elif a in s.main: M = s.body(a, i, age, done, hand); s.trim(a, age, done, root)
             elif not done:
                 k = 1. if age == 0 else .4 if age == 1 and a.slow else 0.
                 if a.kind == 'strip': s.round(a, age, hand)
@@ -164,7 +187,9 @@ class Cake:
                     if a.kind == 'small': amp = min(.45 * a.size, .03 * s.big)
                     side = rad > .25 * s.big and c[2] > .1; turn = float(np.clip(q[0], -1.6, 1.6)) * (.16 if z < .3 * s.big else .07) * k
                     if side: n = Vector((c[0], c[1], 0)).normalized(); M = Matrix.Rotation(float(q[1]) * amp * .5 * k / rad, 4, 'Z') @ T((0, 0, float(q[2]) * amp * .45 * k) + np.array(n) * .10 * amp * k, Matrix.Rotation(turn, 4, n), c)
-                    else: M = T(np.array([q[1], q[2], 0]) * amp * .5 * k, Matrix.Rotation(turn, 4, 'Z') @ Matrix.Rotation(float(q[3]) * .05 * k * (z > .15 * s.big and c[2] > .3), 4, 'X'), c)
+                    else: M = T(np.array([q[1] * .5, -.45 - .25 * abs(q[2]), 1.0 + .35 * abs(q[0])]) * amp * k, Matrix.Rotation(turn, 4, 'Z') @ Matrix.Rotation(-.10 * k * abs(float(q[3])) - .05 * k * (z > .15 * s.big and c[2] > .3), 4, 'X'), c)       # brought down from just above and in front, a little tilted, then let go
+                    if s.way == 'piped' and a.kind in ('small', 'petal', 'lump') and k:             # squeezed out wide and low, then pulled up into its peak
+                        base = Vector((c[0], c[1], min(b.lo[2] for b in a.unit))); M = Matrix.Translation(base) @ Matrix.Diagonal((1.0 + .24 * k, 1.0 + .24 * k, 1 - .45 * k, 1)) @ Matrix.Translation(-base)
             if done and a not in s.main: s.true(a)
             a.o.matrix_world = root @ M @ a.m
     def true(s, a):
@@ -183,13 +208,13 @@ class Cake:
             e = (V - c) / (a.ext / 2 + 1e-6); L = np.linalg.norm(e, axis=1, keepdims=True) + 1e-6; m = [0, .45, .8, .95][min(3, int(u * 3 + .01))]; ball = c + e / L * np.minimum(L, 1) ** .6 * a.ext / 2 * (.92, .92, .95); W = f * (1 - .2) + V * .2 if m > .7 else f; W = ball * (1 - m) + W * m; dirn = e / L
             W = W + dirn * (noise3(e, 1.6, a.n * 50 + i)[:, None] * .035 * min(a.ext) * (1 - m * .8))
             for _ in range(3): p = hand.normal(0, 1, 3) * (1, .6, .8) + (0, -.9, .5); p /= np.linalg.norm(p); W = W - dirn * (.07 * min(a.ext) * (1 - m * .85) * np.exp(-((dirn - p) ** 2).sum(1) / .035))[:, None]
-            W[:, 2] = np.maximum(W[:, 2], z0); a.dress(own); a.setw(W); return lean(1.2 * (1 - m))
+            W[:, 2] = np.maximum(W[:, 2], z0); a.dress(own); a.setw(W); return Matrix.Translation((0, -.015 * s.big * (age == 0), .14 * a.ext[2] * (age == 0))) @ lean(1.2 * (1 - m))      # lowered a hand's height, not dropped
         if age == 0 and n > 1:                                                      # the block under its buttercream, roughly level, not yet straight
             k = .955; W = f.copy(); W[:, :2] = c[:2] + d * k; W[:, 2] = z0 + (f[:, 2] - z0) * (1 - .03) + .012 * h * noise3(f, 2.5, a.n) * (v > .9); band = np.sin(v * 19 + 1.3 * np.sin(th * 2 + ph)) * .006 * s.big / 3; W[:, :2] += d / r[:, None] * (band * (v < .97) + .010 * noise3(f, 3, a.n + 5))[:, None]; a.dress(s.cream); a.setw(W); return lean(1.)
-        a.dress(own); k = {0: 1.} .get(age, 0) if n == 1 else [1., .62, .25, .08][min(3, int((age - 1) / max(1, n - 1) * 3 + .01))]                                                                                                    # the sheet: full skirt, half smoothed, nearly
+        a.dress(own); prog = 0. if n == 1 else (age - 1) / max(1, n - 1); k = {0: 1.} .get(age, 0) if n == 1 else [1., .62, .25, .08][min(3, int((age - 1) / max(1, n - 1) * 3 + .01))]                                                                                                    # the sheet: full skirt, half smoothed, nearly
         if age >= n: k = 0
-        done_side = np.clip(np.cos(th + ph - age * 1.2) * 2.2 + .5, 0, 1) if k < 1 else np.zeros(len(f)); nf = 6 + int(abs(off[5]) * 2) % 3; fold = np.cos(th * nf + 1.1 * np.sin(th * 2 + ph) + ph); fold = np.where(fold > 0, np.maximum(fold, 0) ** .8, -.55 * np.abs(fold)); skirt = (1 - v) ** 2.2 * k * (1 - .92 * done_side); amp = min(.20 * h, .075 * s.big)
-        W = f.copy(); W[:, :2] += d / r[:, None] * (skirt * amp * (.75 + .75 * fold + .25 * np.sin(th + ph)))[:, None]; W[:, 2] += skirt * .10 * amp * (1 + fold)
+        done_side = np.clip(np.cos(th + ph - age * 1.2) * 2.2 + .5, 0, 1) if k < 1 else np.zeros(len(f)); nf = 3 + int(abs(off[5]) * 2) % 2; fold = .55 * np.cos(th * nf + .8 * np.sin(th * 2 + ph) + ph); top_down = np.clip(1 - smooth((prog * 1.35 - (1 - v)) / .35), 0, 1) if n > 1 else 1.; skirt = (1 - v) ** 2.2 * k * top_down * (1 - .92 * done_side); amp = min(.17 * h, .06 * s.big)       # thick fondant: a few broad folds, smoothed from the top down
+        W = f.copy(); W[:, :2] += d / r[:, None] * (skirt * amp * (.85 + .6 * fold + .2 * np.sin(th + ph)))[:, None]; W[:, 2] += skirt * .10 * amp * (1 + fold)
         for _ in range(2 if k else 0): p = np.array([hand.uniform(-1.1, 1.1), hand.uniform(.35, .85)]); g = np.exp(-((th - p[0]) / .16) ** 2 - ((v - p[1]) * h / (.09 * s.big / 3 * 2)) ** 2) * (v < .97); W[:, :2] -= d / r[:, None] * (g * .012 * s.big / 3)[:, None]
         if a.pattern and age >= n: g = np.clip((np.sin(th * .5 + .35) + .15) * 3, 0, 1)[:, None] if age == n else 1.; W = f * (1 - g) + V * g
         a.setw(W); return lean(.30 * k * (age == 1) if n > 1 else .6 * k)

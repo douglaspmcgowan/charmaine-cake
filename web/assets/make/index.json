@@ -92,27 +92,27 @@
  },
  {
   "file": "home-moulded.mp4",
-  "w": 480,
-  "h": 768,
+  "w": 568,
+  "h": 480,
   "fps": 12,
-  "seconds": 3.833,
+  "seconds": 5.167,
   "layout": "colour left, cover right",
   "shadow": "in the cover",
   "premultiplied": false,
   "id": "036",
   "way": "moulded",
   "box": {
-   "x0": -1.95,
-   "y0": -2.05,
-   "x1": 1.95,
-   "y1": 4.22,
+   "x0": -2.35,
+   "y0": -2.4,
+   "x1": 2.35,
+   "y1": 1.6,
    "unit": "100 css px, middle of the page, y up"
   },
   "box_css": {
-   "left": 0,
-   "top": 0,
-   "width": 390,
-   "height": 627,
+   "left": -40,
+   "top": 262,
+   "width": 470,
+   "height": 400,
    "page": "390 x 844"
   }
  },
