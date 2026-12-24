@@ -31,7 +31,7 @@ h1{outline:none}
 .home .quiet{left:calc(var(--x)*1px + .95*var(--k)*1px);width:calc(2*var(--k)*1px);top:calc(var(--y)*1px + 7.78*var(--k)*1px);min-height:44px;font-size:max(15px,calc(.2*var(--k)*1px))}
 .home .button [data-fit]{max-width:calc(2.08*var(--k)*1px)}.wide .home .button [data-fit]{max-width:250px}
 .wide .home h1{left:7vw;top:calc(50vh - 15.5vw);width:43vw;text-align:left}.wide .home h1 .two{font-size:11vw;margin-top:.2vw}
-.wide .home .button{left:7vw;top:calc(50vh + 7.4vw);width:310px;height:88px;font-size:34px}.wide .home .quiet{left:calc(7vw + 330px);top:calc(50vh + 6.4vw + 20px);width:auto;font-size:21px;min-height:48px}
+.wide .home .button{left:7vw;top:calc(50vh + 7.4vw);width:310px;height:88px;font-size:34px}.wide .home .quiet{left:calc(7vw + 330px);top:calc(50vh + 7.4vw + 20px);width:auto;font-size:21px;min-height:48px}
 
 .choices{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 4px;margin:8px 0 30px}
 .choice{display:flex;align-items:center;justify-content:center;min-height:44px;min-width:52px;padding:0 10px;font-size:16.5px}

@@ -106,12 +106,12 @@ void main(){b=box;t=uv;w=when;h=how;h.w=0.;lean=vec2(cos(how.w),sin(how.w));floa
  vec2 m=b.zw*.5+.14;p=b.xy+b.zw*.5+q*m;if(clock<when.x+when.y*when.z&&when.y>0.)p=vec2(-99.);gl_Position=put(p);}`
 export const WORDF = LIE + `flat in vec4 b,t,w,h;flat in vec2 lean;in vec2 p;uniform sampler2D ink,shed;uniform float clock,setting;uniform vec2 tone;uniform float lay;out vec4 o;   // lay 0: only the shade, 1: only the icing, so no letter darkens its neighbour
 // h: icing (0 cream, 1 chocolate), how far the button under it is pushed in (2 more when it is on a button), fading, and for a set piece how far it still is from the icing
-void main(){vec4 A=cub(a0,tor(p)),B=texture(a1,tor(p));vec2 l=p-B.xy-b.xy-b.zw*.5;l=vec2(l.x*lean.x+l.y*lean.y,l.y*lean.x-l.x*lean.y)/b.zw+.5;if(l.x<0.||l.y<0.||l.x>1.||l.y>1.)discard;vec2 u=mix(t.xy,t.zw,l);vec4 c=texture(ink,u);vec4 s=texture(shed,u);float a=c.a,sh=min(s.r*1.25,1.12);
+void main(){vec4 A=cub(a0,tor(p)),B=texture(a1,tor(p));vec2 l=p-B.xy-b.xy-b.zw*.5;l=vec2(l.x*lean.x+l.y*lean.y,l.y*lean.x-l.x*lean.y)/b.zw+.5;if(l.x<0.||l.y<0.||l.x>1.||l.y>1.)discard;vec2 u=mix(t.xy,t.zw,l);vec4 c=texture(ink,u);vec4 s=texture(shed,u);float a=c.a,sh=pow(min(s.r*1.25,1.),1.3);
  float k=w.y>0.?clamp((clock-w.x)/w.y,0.,1.):1.;
- if(k<1.){if(setting<.5){float at=mix(w.z,w.w,s.g);float on=smoothstep(at,at+.018,k*1.02);a*=on;sh=mix(1.,sh,on);}else{float g=smoothstep(0.,.35,1.-h.w);a*=g;sh=mix(1.,sh,g*(1.-.5*h.w));}}
+ if(k<1.){if(setting<.5){float at=mix(w.z,w.w,s.g);float on=smoothstep(at,at+.018,k*1.02);a*=on;sh=mix(1.,sh,on);}else{float g=smoothstep(0.,.10,1.-h.w);a*=g;sh=mix(1.,sh,g*(1.-.5*h.w));}}
  vec3 col=c.rgb;if(h.x>.5){float y=dot(col,vec3(.35,.45,.2));col=vec3(.40,.165,.085)*(.22+.86*y*y)+vec3(.55,.42,.36)*smoothstep(.90,1.,y)*.45;}
  col=touched(col,vec2(0.),vec4(A.xy*.8,mix(1.,A.z,.8),A.w),.75)*(1.-.10*max(0.,h.y-2.));
- a*=h.z;sh=mix(1.,sh,h.z);vec3 under=mix(vec3(.93,.62,.68),vec3(.93,.70,.17),step(1.5,h.y));vec3 tint=vec3(pow(sh,tone.x),sh,pow(sh,tone.y))-sh;o=vec4(col*a+(under*tint+max(sh-1.,0.)*under),1.-min(sh,1.));if(lay>.5)o=vec4(col*a,a);}   // the shade darkens green most: light that has been through icing is pink`
+ a*=h.z;sh=mix(1.,sh,h.z);vec3 under=mix(vec3(.93,.62,.68),vec3(.93,.70,.17),step(1.5,h.y));vec3 tint=vec3(pow(sh,tone.x),sh,pow(sh,tone.y))-sh;o=vec4(under*max(tint,0.),1.-sh);if(lay>.5)o=vec4(col*a,a);}   // the shade darkens green most: light that has been through icing is pink`
 
 // The yellow button, any width: the ends are kept as they were made and the middle is drawn out.
 export const BUTV = V3 + `in vec2 q;uniform vec4 box;out vec2 p;` + PUT + `void main(){vec2 m=box.zw*.5+.3;p=box.xy+box.zw*.5+q*m;gl_Position=put(p);}`
@@ -122,7 +122,7 @@ void main(){vec4 A=cub(a0,tor(p)),B=texture(a1,tor(p));vec2 l=p-B.xy-box.xy;floa
  float ld=max(0.,log2(float(textureSize(but,0).x)/(cut.x*hs)*V.x));vec4 c=mix(textureLod(but,u,ld),textureLod(butp,u,ld),pressin);
  float near=min(e*.8,.22),mix_=smoothstep(-near,near,x-box.z*.5);if(box.z<e*2.6&&mix_>0.&&mix_<1.){vec2 ul=vec2(src.x+x/(cut.x*hs),u.y),ur=vec2(src.x+(W-far)/(cut.x*hs),u.y);c=mix(mix(textureLod(but,ul,ld),textureLod(butp,ul,ld),pressin),mix(textureLod(but,ur,ld),textureLod(butp,ur,ld),pressin),mix_);}   // a small one: its two ends run into each other
  float a=c.a;
- if(show<1.){float on=fr<.5?smoothstep(0.,.5,show):smoothstep(-.02,.02,show*1.1-(l.x/box.z)-.05*n1(l.y*9.));c*=on;a=c.a;}
+ if(show<1.){float on=fr<.5?smoothstep(0.,.06,show):smoothstep(-.02,.02,show*1.1-(l.x/box.z)-.05*n1(l.y*9.));c*=on;a=c.a;}
  vec3 col=touched(c.rgb,vec2(0.),vec4(A.xy*.5,mix(1.,A.z,.5),A.w),.6);o=vec4(col*(1.-.06*pressin),a);}`
 
 // A cake standing clear of the icing. h: how far off it (0 resting height, more as it is lifted towards us). First its shadow, then the cake.
@@ -138,7 +138,8 @@ export const FLOATF = V3 + PREC + `in vec2 w,p;uniform sampler2D cake,next;unifo
 void main(){if(w.x<0.||w.y<0.||w.x>1.||w.y>1.)discard;vec4 c=texture(cake,part.xy+w*part.zw);if(pre<.5)c.rgb*=c.a;if(between>0.){vec4 d=texture(next,part2.xy+w*part2.zw);if(pre<.5)d.rgb*=d.a;c=mix(c,d,between);}o=c*pose.w;}`
 // A film of a cake being made: colour on the left, cover on the right. Its own shadow is the dark, half covering part.
 export const FILMF = V3 + PREC + `in vec2 w,p;uniform sampler2D film;uniform vec4 pose;out vec4 o;
-void main(){if(w.x<.002||w.y<.002||w.x>.998||w.y>.998)discard;vec2 e=vec2(.5/960.,0.);vec3 c=texture(film,vec2(clamp(w.x*.5,e.x,.5-e.x*2.),w.y)).rgb;float a=texture(film,vec2(clamp(.5+w.x*.5,.5+e.x*2.,1.),w.y)).r;a=smoothstep(.02,.98,a);o=vec4(c*a,a)*pose.w;}`
+void main(){if(w.x<.002||w.y<.002||w.x>.998||w.y>.998)discard;vec2 e=vec2(.5/960.,0.);vec3 c=texture(film,vec2(clamp(w.x*.5,e.x,.5-e.x*2.),w.y)).rgb;float a=texture(film,vec2(clamp(.5+w.x*.5,.5+e.x*2.,1.),w.y)).r;a=smoothstep(.02,.98,a);float dark=(1.-smoothstep(.06,.30,max(c.r,max(c.g,c.b))))*(1.-smoothstep(.70,.92,a));o=vec4(c*a+dark*a*vec3(.44,.0,.06),a)*pose.w;   // its shadow is pink, like every other one here
+}`
 
 // The home cake: solid, a little loose on its foot. Icing heaped against the foot covers the bottom of it.
 export const CAKEV = V3 + `in vec2 q;uniform vec4 box;uniform vec3 tilt;out vec2 w,at;` + PUT + `

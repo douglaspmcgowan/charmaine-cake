@@ -26,6 +26,19 @@
   "box": "the box of site/assets/cakes/025.webp"
  },
  {
+  "file": "048-timelapse.mp4",
+  "w": 480,
+  "h": 480,
+  "fps": 8,
+  "seconds": 3.875,
+  "layout": "colour left, cover right",
+  "shadow": "in the cover",
+  "premultiplied": false,
+  "id": "048",
+  "way": "timelapse",
+  "box": "the box of site/assets/cakes/048.webp"
+ },
+ {
   "file": "home-covered.mp4",
   "w": 480,
   "h": 512,

@@ -102,7 +102,7 @@ def edges(d, wide):
 def reach(e, k=3): p = np.pad(e, k, mode='edge'); return np.array([p[i:i + 2 * k + 1].min() for i in range(len(e))])     # a letter also crowds what is a little above or below it
 class Lines(dict):
     """The lines set by hand; any other is worked out when it is first asked for."""
-    def __init__(self, lines, G, wide, gap=0, near=6): super().__init__(lines); self.set = set(lines); self.G, self.wide, self.gap, self.near, self.E, self.want = G, wide, gap, near, {}, None
+    def __init__(self, lines, G, wide, gap=0, near=6, loose=1.12): self.loose = loose; super().__init__(lines); self.set = set(lines); self.G, self.wide, self.gap, self.near, self.E, self.want = G, wide, gap, near, {}, None
     def edge(self, n):
         if n not in self.E: self.E[n] = edges(self.G[n], self.wide)
         return self.E[n]
@@ -118,7 +118,7 @@ class Lines(dict):
                     if '_' in (p, q) or "'" in p + q: continue
                     (p, _, _), (q, _, s) = p.partition(':'), q.partition(':'); v.append(self.air(p, q, self.G[p][0] + self.gap + float(s or 0))[0])
             self.want = float(np.median(v))
-        dot = a[0] in "'\".,-|" or b[0] in "'\".,-|"; w = self.want * (.75 if dot else 1.12); near = self.near + 5 * dot
+        dot = a[0] in "'\".,-|" or b[0] in "'\".,-|"; w = self.want * (.75 if dot else self.loose); near = self.near + 5 * dot
         for t in np.arange(0, 190, 1.):
             mean, least = self.air(a, b, t)
             if least >= near and (mean >= w or least > 30): return t
@@ -143,4 +143,4 @@ class Lines(dict):
         return (d[0], *[' '.join(go(w) for w in s.split()) for s in d[1:]])
 def extend(hands):
     c = hands.HANDS['chunky']; c['glyphs'].update(CHUNKY); W = c['weight']; c['lines'] = Lines(c['lines'], c['glyphs'], lambda p: W * p, c.get('gap', 0), 3)
-    k = hands.CUT; k['glyphs'].update(CUT); k['lines'] = Lines(k['lines'], k['glyphs'], lambda p: p, 9, 5)
+    k = hands.CUT; k['glyphs'].update(CUT); k['lines'] = Lines(k['lines'], k['glyphs'], lambda p: p, 9, 5, 1.0)

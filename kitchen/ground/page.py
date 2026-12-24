@@ -52,11 +52,11 @@ def frosting():
         inside = step(1.06, .97, np.abs(uu)) * step(start - .05, start + .06, along) * step(end + .05, end - .02, along); left = load * (1 - drag * v ** 1.5) + .004 * fine; hold = step(-.012, .012, left - (z - old)); a = inside * np.where(z < old, 1, hold)
         h[S] = old + (z - old) * a; cc = lin(c) * (1 + .05 * broad + .03 * fine)[..., None]; pick = .16 * step(.1, 1, v) * step(-.3, 1.4, broad); cc = cc * (1 - pick[..., None]) + col[S] * pick[..., None]; col[S] = col[S] + (cc - col[S]) * a[..., None]
     tones = ['#efa1b0', '#ed9bac', '#f1a7b4', '#ec99aa', '#f0a4b2']; k = 0                # close together: words lie on this
-    lean = .30 * soft(2.2, 61)                                                     # the hand turns as it works across the board, so no one direction shows when the tile repeats
-    for n, turn, wide in ((40, 1.6, (.60, .80)), (70, 1.35, (.62, .98))):
+    lean = .62 * soft(2.0, 61)                                                     # the hand turns as it works across the board, so no one direction shows when the tile repeats
+    for n, turn, wide in ((40, .8, (.60, .80)), (58, .20, (.80, 1.25))):
         for cx, cy in scatter(q, n):
-            c = np.array([cx, cy]); a = (0 if q.uniform() < .5 else math.pi) + lean[int((cy + TH / 2) / TH * NY) % NY, int((cx + TW / 2) / TW * NX) % NX] + q.uniform(-turn, turn); L = q.uniform(3.7, 5.0); d = np.array([math.cos(a), math.sin(a)]); b = np.array([-d[1], d[0]]) * q.uniform(-.6, .6); k += 1
-            stroke([c - d * L / 2, c + b, c + d * L / 2], q.uniform(*wide), q.uniform(.006, .016), q.uniform(.12, .22), tones[q.integers(5)], seed=k, tilt=q.uniform(-.02, .02), fines=1.2, rim=q.uniform(.008, .018), flat=q.uniform(.2, .6))
+            c = np.array([cx, cy]); a = (0 if q.uniform() < .5 else math.pi) + lean[int((cy + TH / 2) / TH * NY) % NY, int((cx + TW / 2) / TW * NX) % NX] + q.uniform(-turn, turn); L = q.uniform(3.7, 5.0); d = np.array([math.cos(a), math.sin(a)]); b = np.array([-d[1], d[0]]) * q.uniform(-1., 1.); k += 1
+            stroke([c - d * L / 2, c + b, c + d * L / 2], q.uniform(*wide), q.uniform(.006, .016), q.uniform(.12, .22), tones[q.integers(5)], seed=k, tilt=q.uniform(-.02, .02), fines=1.2, rim=q.uniform(.006, .015), flat=q.uniform(.2, .6))
     h, col = shut(h, col); h -= .8 * WG(h, .7 / D); return .72 * WG(h, .012 / D), np.clip(col, 0, 1)
 
 

@@ -137,16 +137,22 @@ CV, CFPS = 44, 11; SX, SY, OVER = 2.08, 1.86, 1.34; HALF = np.array([1.20, 1.03]
 def block(sgn=1, nu=96, nv=40, grow=0.):
     """The cake itself, carved to a loaf with soft edges."""
     a, t = np.meshgrid(np.linspace(0, TAU, nu + 1), np.linspace(0, 1, nv + 1)); p = lambda v, e: np.sign(v) * np.abs(v) ** e; el = t * PI / 2; cz = p(np.sin(el), .62); r = p(np.cos(el), .42); return np.stack([(HALF[0] + grow) * r * p(np.cos(a), .55), (HALF[1] + grow) * r * p(np.sin(a), .55), (TALL + grow) * cz], -1)
+def ironed(A):
+    """Fondant is thick: no pinches or beads along a fold. Smooths each step without letting it shrink."""
+    A = A.astype(np.float64)
+    for k in range(16):
+        P = np.pad(A, ((0, 0), (1, 1), (1, 1), (0, 0)), mode='reflect', reflect_type='odd'); m = (P[:, :-2, 1:-1] + P[:, 2:, 1:-1] + P[:, 1:-1, :-2] + P[:, 1:-1, 2:]) / 4; A = A + (m - A) * (.6 if k % 2 == 0 else -.61)
+    return A.astype(np.float32)
 def fall():
     """Blender's own cloth, heavy and stiff like rolled fondant, let go over the block. Kept as a grid for every step."""
     f = f'{WORK}/fall-5.npz'
-    if os.path.exists(f): return np.load(f)['a']
+    if os.path.exists(f): return ironed(np.load(f)['a'])
     kit.reset(1); P = block(); nv, nu = P.shape[:2]; F = [(j * nu + i, j * nu + i + 1, (j + 1) * nu + i + 1, (j + 1) * nu + i) for j in range(nv - 1) for i in range(nu - 1)]; b = kit.mesh(P.reshape(-1, 3), F); kit.weld(b); fl = kit.mesh([(-6, -6, 0), (6, -6, 0), (6, 6, 0), (-6, 6, 0)], [(0, 1, 2, 3)])
     for o in (b, fl): o.modifiers.new('c', 'COLLISION'); o.collision.thickness_outer = .02; o.collision.cloth_friction = 12
     n, m = 60, 54; x, y = np.meshgrid(np.linspace(-SX, SX, n), np.linspace(-SY, SY, m)); V = np.stack([x + .10, y - .06, TALL + .045 + .02 * np.sin(x * 2 + y)], -1).reshape(-1, 3); F = [(j * n + i, j * n + i + 1, (j + 1) * n + i + 1, (j + 1) * n + i) for j in range(m - 1) for i in range(n - 1)]; o = kit.mesh(V, F); c = o.modifiers.new('cloth', 'CLOTH'); s = c.settings; s.quality = 8; s.mass = .9; s.tension_stiffness = s.compression_stiffness = 40; s.shear_stiffness = 20; s.bending_stiffness = 7; s.tension_damping = s.compression_damping = 12; s.bending_damping = 1.2; s.air_damping = 1.5; q = c.collision_settings; q.distance_min = .02; q.use_self_collision = False; c.point_cache.frame_end = 70; out = []; sc = bpy.context.scene; sc.frame_end = 70
     for i in range(1, 61):
         sc.frame_set(i); e = o.evaluated_get(bpy.context.evaluated_depsgraph_get()); a = np.empty(n * m * 3, np.float32); e.data.vertices.foreach_get('co', a); out.append(a.reshape(m, n, 3))
-    np.savez(f, a=np.array(out)); return np.array(out)
+    np.savez(f, a=np.array(out)); return ironed(np.array(out))
 
 
 class Sheet:
