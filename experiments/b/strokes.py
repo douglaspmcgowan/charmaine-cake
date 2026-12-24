@@ -100,10 +100,11 @@ class Canvas:
             if k.i <= 0 or k.i >= len(k.sg): continue
             W_ = k.near(k.sg[k.i] - .75, k.sg[k.i] + 1.4)
             if not W_: continue
-            s0 = k.sg[k.i]; S, s, u = W_; q = gaussian_filter1d(k.q, 5) * (1 + .16 * k.fold[k.i]); size = step(-.10, .25, s0) * step(k.L + .02, k.L - .45, s0) ** .5; A = np.sqrt(np.maximum(q, 0) * k.wave) * size * np.clip(1 - (np.abs(k.uu) / 1.13) ** 2.6, 0, 1) ** .7; A = gaussian_filter1d(A, 8); B = 1.05 * gaussian_filter1d(A * (1 + .10 * k.lumps[k.i]), 5) + .02
+            s0 = k.sg[k.i]; S, s, u = W_; q = gaussian_filter1d(k.q, .13 * k.w / DS) * (1 + .16 * k.fold[k.i]); size = step(-.10, .25, s0) * step(k.L + .02, k.L - .45, s0) ** .5; A = np.sqrt(np.maximum(q, 0) * k.wave) * size * np.clip(1 - (np.abs(k.uu) / 1.22) ** 4, 0, 1) ** .6; A = gaussian_filter1d(A, 8); B = 1.05 * gaussian_filter1d(A * (1 + .10 * k.lumps[k.i]), 5) + .02
             m = (s > s0 - .75) & (s < s0 + B.max() + .02) & (np.abs(u) < min(1.35, k.reach) * k.w); x = (u[m] - k.u[0]) / DS; crest = .34 * B + .07 * k.w * gaussian_filter1d(k.fold[k.i], 8); a, b, zb, cr = (np.interp(x, np.arange(len(k.u)), v) for v in (A, B, k.zb, crest)); d = s[m] - s0 - cr; b = np.maximum(b - cr, .02); f = h[S][m]
-            ahead = np.sqrt(np.clip(1 - (np.clip(d, 0, 9) / b) ** 2, 0, 1)); back = 1 - step(0, 1, np.clip(-d, 0, 9) / (.07 + .85 * a)); crease = 1 + .035 * np.sin(d / b * 9 + 3 * np.interp(x, np.arange(len(k.u)), k.fold[k.i])) * step(.05, .4, d / b); top = np.where(d > 0, f * .55 + np.minimum(zb, f + .1) * .45 * ahead + a * ahead * crease + f * .45 * (1 - ahead), f + (a + .45 * np.clip(zb - f, 0, .1)) * back); on = (top > f) & (a > .012) & ((d <= 0) | (ahead > 0)); H = h[S]; v = H[m]; v[on] = top[on]; H[m] = v
-            c = np.stack([np.interp(x, np.arange(len(k.u)), k.cq[:, n]) for n in range(3)], -1); Q = col[S]; v = Q[m]; mix = np.clip((top - f) / .02, 0, 1)[:, None] * on[:, None]; Q[m] = v + (c - v) * mix
+            ahead = np.sqrt(np.clip(1 - (np.clip(d, 0, 9) / b) ** 2, 0, 1)); back = 1 - step(0, 1, np.clip(-d, 0, 9) / (.07 + .85 * a)); crease = 1 + .035 * np.sin(d / b * 9 + 3 * np.interp(x, np.arange(len(k.u)), k.fold[k.i])) * step(.05, .4, d / b); top = np.where(d > 0, f * .55 + np.minimum(zb, f + .1) * .45 * ahead + a * ahead * crease + f * .45 * (1 - ahead), f + (a + .45 * np.clip(zb - f, 0, .1)) * back); on = (top > f) & (a > .012) & ((d <= 0) | (ahead > 0)); H = h[S]; lump = np.zeros(H.shape, np.float32); lump[m] = np.where(on, top - f, 0); was = f.copy(); full = H + lump; near = step(.02, .5, gaussian_filter((lump > .015).astype(np.float32), .05 / D)); H[:] = full * (1 - near) + gaussian_filter(full, .045 / D) * near; top = H[m]; f = was; on = top > f + .002  # icing has no corners
+           
+            c = np.stack([np.interp(x, np.arange(len(k.u)), k.cq[:, n]) for n in range(3)], -1); Q = col[S]; v = Q[m]; mix = step(.0, .05, top - f)[:, None]; Q[m] = v + (c - v) * mix
         return settle(h, col)
 
 
@@ -122,15 +123,28 @@ def slump(c, most=1.1, times=30, k=6):
     return c
 
 
-def film(canvas, plan, n, fps, steep=None):
+def film(canvas, plan, n, fps, steep=None, first=0):
     """plan: (stroke, second it starts, seconds it takes), in the order laid. Gives the page at each of n frames. Strokes under way at once are advanced in small turns."""
-    for f in range(n):
+    for f in range(first, n):
         t1 = f / fps; t0 = t1 - 1 / fps
         for t in np.linspace(t0, t1, 4)[1:]:
             for k, a, d in plan:
                 if t > a and k.i < len(k.sg): canvas.lay(k, min(1, (t - a) / d))
         if steep: slump(canvas, steep)
         yield canvas.show(*[k for k, a, d in plan if a < t1 < a + d])
+def filmed(work, name, make, n, fps, steep=None, bite=6):
+    """The same, worked out a few frames at a time and kept in files, so that it can be broken off and carried on. make() gives (canvas, plan). Returns get(i): height and colour of frame i on every second point."""
+    import os, pickle; at = lambda b: f'{work}/{name}-{b:02d}.pkl'; todo = [b for b in range(0, n, bite) if not os.path.exists(at(b))]
+    if todo:
+        b = todo[0]; canvas, plan = make() if b == 0 else pickle.load(open(at(b - bite), 'rb'))[1]
+        for b in range(b, n, bite):
+            out = [(h[::2, ::2].astype(np.float32), c[::2, ::2].astype(np.float32)) for h, c in film(canvas, plan, min(b + bite, n), fps, steep, b)]; pickle.dump((out, (canvas, plan)), open(at(b) + '.part', 'wb')); os.replace(at(b) + '.part', at(b)); print(name, b + len(out), 'icing', round(float(canvas.h.sum()) * D * D, 2), flush=True)
+    kept = {}
+    def get(i):
+        b = i // bite * bite
+        if b not in kept: kept.clear(); kept[b] = pickle.load(open(at(b), 'rb'))[0]
+        return kept[b][i - b]
+    return get
 def shade(h, col, k=4):
     """A quick look without the renderer: light from the top left."""
     h, col = h[::k, ::k], col[::k, ::k]; gy, gx = np.gradient(h, D * k); N = np.dstack([-gx, -gy, np.ones_like(h)]); N /= np.linalg.norm(N, axis=2)[..., None]; l = np.array([-.5, .62, .6]); l /= np.linalg.norm(l); d = np.clip(N @ l, 0, 1); hv = l + (0, 0, 1); hv /= np.linalg.norm(hv); sp = np.clip(N @ hv, 0, 1) ** 40

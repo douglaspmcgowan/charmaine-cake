@@ -1,7 +1,7 @@
 """b2.py: one dollop, spread outward by swirling strokes until it fills the board. python b2.py [look | FRAME,FRAME… | all]"""
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import common as c, numpy as np, b1
-from strokes import Canvas, Stroke, film, lin, step, soft, GX, GY, D
+from strokes import Canvas, Stroke, filmed, lin, step, soft, GX, GY, D
 from scene import BUTTON, ACCENT
 A, B, C_, D_, E = b1.A, b1.B, b1.C_, b1.D_, b1.E; N, FPS = 36, 10; MID = (.02, .25)
 def dollop():
@@ -22,14 +22,5 @@ def plan():
         ([(-1.35, 1.75), (-1.8, .1), (-.9, -1.4), (.7, -1.5), (2.7, .1)], .64, A, E, 2.42, .60, dict(load=.75, level=.10, lift=.13, flex=.12, wave=.5, tilt=.05, skew=-.15)),
         ([(-2.45, 2.62), (0, 2.80), (2.4, 2.72)], .88, A, E, 2.72, .42, dict(load=.44, lift=.07, rim=.03, grain=.0028, flex=.15)),
         ([(bx - hw, by - .05), (bx, by + .07), (bx + hw + .1, by + .01)], hh * 1.02, ACCENT, None, 3.05, .36, dict(load=.72, lift=.17, rim=.05, flex=.05, dry=.006, wave=.3, grain=.005))])]
-def frames():
-    out = []; o = dollop(); i = 0
-    for h, col in film(o, plan(), N, FPS, steep=1.0):
-        out += [h[::2, ::2], col[::2, ::2]]; i % 5 == 0 and print(i, 'icing', round(float(o.h.sum() * D * D), 2), flush=True); i += 1
-    return out
-def draw(i, f): F = c.cached('b2-sim-' + b1.TAG('b2.py'), frames); c.kit.reset(37); h, col = F[2 * i], F[2 * i + 1]; c.mesh(np.dstack([c.GX[::2, ::2], c.GY[::2, ::2], h]), col, c.scene.icing('frosting'))
-if __name__ == '__main__':
-    m = sys.argv[1] if len(sys.argv) > 1 else 'all'
-    if m == 'look':
-        F = c.cached('b2-sim-' + b1.TAG('b2.py'), frames); b1.strip(c.WORK + '/look.png', F, [0, 4, 7, 9, 12, 15]); b1.strip(c.WORK + '/look2.png', F, [18, 21, 24, 27, 30, 35])
-    else: c.clip('b2-dollop', N, draw, FPS, only=None if m == 'all' else [int(q) for q in m.split(',')])
+def movie(): return filmed(c.WORK, 'b2-sim-' + b1.TAG('b2.py'), lambda: (dollop(), plan()), N, FPS, steep=1.0)
+if __name__ == '__main__': b1.main('b2-dollop', movie)

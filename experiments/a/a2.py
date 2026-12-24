@@ -5,7 +5,7 @@ h, col, _ = bare('fondant'); U = kept('under3', lambda: [under(h)])[0]; PINK = p
 DX = .05; SX, SY = 4.62, 9.3                                                       # what the sheet covers in the end
 def maps(SX=SX, narrow=.985, slack=1.03):
     """rest: the sheet on the table before it is picked up. final: where each bit of it ends."""
-    ys = np.linspace(-SY / 2, SY / 2, 600); xs = np.linspace(-1.9, 1.9, 40); g = np.stack([at(gaussian_filter(h, .1 / D), xs, np.full(40, y)) for y in ys]); s = np.r_[0, np.cumsum(np.sqrt(np.diff(ys)[:, None] ** 2 + np.diff(g, axis=0) ** 2).mean(1))]; Ls = s[-1]
+    ys = np.linspace(-SY / 2, SY / 2, 600); xs = np.linspace(-1.9, 1.9, 40); hs = gaussian_filter(h, .1 / D); g = np.stack([at(hs, xs, np.full(40, y)) for y in ys]); s = np.r_[0, np.cumsum(np.sqrt(np.diff(ys)[:, None] ** 2 + np.diff(g, axis=0) ** 2).mean(1))]; Ls = s[-1]
     ny, nx = round(Ls / DX) + 1, round(SX / DX) + 1; b = np.linspace(0, Ls, ny); a = np.linspace(-1, 1, nx); yb = np.interp(b, s, ys); A, B = np.meshgrid(a, np.linspace(-1, 1, ny)); r = np.random.default_rng(3); w1 = lambda n, s: (lambda q: q / q.std())(gaussian_filter(r.standard_normal(n), s, mode='nearest'))
     left, right, foot, head = w1(ny, 15), w1(ny, 13), w1(nx, 14), w1(nx, 12); ex = (left[:, None] * (A < 0) + right[:, None] * (A > 0)) * np.abs(A) ** 3 * .035; ey = (foot * (B < 0) + head * (B > 0)) * np.abs(B) ** 6 * .05
     round_ = np.sqrt(1 - .34 * B ** 8) * A, np.sqrt(1 - .28 * A ** 8)                # soft corners

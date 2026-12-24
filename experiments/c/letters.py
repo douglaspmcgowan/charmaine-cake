@@ -1,7 +1,8 @@
 """letters.py: the six kinds of lettering on the home page.
 
-slot PYTHON letters.py c1-loose|c2-neat|c3-chunky|c4-ropes|c5-cutouts|c6-pressed name|button|final 0 1 2 3
-name and button are quick looks (390 wide, no cake). final is 624 wide with the cake, drawn in the bands named and joined when all four are there.
+slot PYTHON letters.py c1-loose|c2-neat|c3-chunky|c4-ropes|c5-cutouts|c6-pressed name|button|close|final|save
+name, button and close are quick looks without the cake. final is 624 wide with it, for one or more styles joined by commas:
+  FAR_LIMIT=100 ./far c/letters.py c1-loose,c5-cutouts final     then     ./slot PYTHON c/letters.py c1-loose,c5-cutouts save
 """
 import sys, os
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')); from common import *
@@ -119,12 +120,10 @@ if __name__ == '__main__':
     style, what, *more = sys.argv[1:]; t0 = time.time()
     if what in ('name', 'button', 'close'):
         scene_for(style, 1 if style == 'c6-pressed' else 2, False); print('built', round(time.time() - t0, 1), flush=True); shoot(f'{WORK}/{style}-{what}.png', *{'name': (390, 10, (0, .05, 1, .33)), 'button': (390, 10, (.1, .8, .9, .95)), 'close': (780, 14, (0, .06, .62, .32))}[what])
-    else:                                                                            # final BAND...: the middle of the page is the same for every hand on one icing, so it is drawn once
-        CUTS = [0, 418, 760, 1090, 1350]; kind = STYLE[style][0]; f = lambda i: f'{WORK}/final-{kind if i in (1, 2) else style}-{i}.png'
-        for i in (int(q) for q in more):
-            if os.path.exists(f(i)): continue
-            if not bpy.context.scene.camera: scene_for(style, 1)
-            shoot(f(i), 624, 16, (0, CUTS[i] / 1350, 1, CUTS[i + 1] / 1350)); print('band', i, round(time.time() - t0, 1), flush=True)
-        if all(os.path.exists(f(i)) for i in range(4)):
-            o = Image.new('RGB', (624, 1350)); [o.paste(Image.open(f(i)).convert('RGB'), (0, CUTS[i])) for i in range(4)]; o.save(f'{OUT}/{style}.webp', quality=92)
-    print(style, what, more, round(time.time() - t0, 1))
+    elif what == 'final':                                                            # any number of styles, joined by commas
+        for one in style.split(','): scene_for(one, 1); shoot(f'{WORK}/final-{one}.png', 624, 14); print(one, round(time.time() - t0, 1), flush=True)
+    elif what == 'bands':                                                            # the name and the button alone; the cake between them comes from another hand's finished picture on the same icing
+        scene_for(style, 1)
+        for i, (a, b) in enumerate([(0, 430), (1060, 1350)]): shoot(f'{WORK}/band-{style}-{i}.png', 624, 24, (0, a / 1350, 1, b / 1350)); print('band', i, round(time.time() - t0, 1), flush=True)
+    if what in ('final', 'save') and not os.environ.get('EXP_GPU'):
+        for one in style.split(','): Image.open(f'{WORK}/final-{one}.png').convert('RGB').save(f'{OUT}/{one}.webp', quality=92)

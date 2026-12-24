@@ -26,10 +26,11 @@ def draw(i, _=0):
     for p in S.dots: p.show(on); p.o.matrix_basis = Matrix.Translation((0, 0, float(give(t, np.array(p.at[0] / 1.4), np.array(p.at[1] / 1.2))[0]) - sq * p.at[2])) @ M @ p.m
     dip = -float(give(t, np.zeros(1), np.zeros(1))[1]) if not far else 0
     M, on = hand(t, CORD, .30, (1, .35, 0), (0, -1.2, .36), 0)                               # the cord is a soft ring: the side still in the air hangs a little
+    near_ = np.array(S.hang.matrix_world.to_3x3().inverted() @ Vector((0, 0, 1))); near_ = near_ * 1.1 * float(1 - ease((t - CORD + .28) / .16))     # held towards the reader until it is over the cushion, so the page doesn't hide it
     for r in S.rope:
         P = r.P[:, :3].copy(); air = 1 - ease((t - CORD + .06) / .12); air = float(air)
         if air > 0: lag = np.sin(np.arctan2(P[:, 1], P[:, 0]) * 2 + .6); P[:, 2] += air * (.16 * lag - .10 * (P[:, 0] / 1.4) ** 2); P[:, :2] *= 1 + .05 * air
-        r.points(P); r.show(on); r.o.matrix_basis = M @ r.m
+        r.points(P + near_); r.show(on); r.o.matrix_basis = M @ r.m
     for c, a in zip(S.corner, CORN): p = c[0].at; set_(c, hand(t, a, .35, (-p[1], p[0], 0), tuple(p), .05))
     set_([S.ring, S.navy] + [a['ruby'] for a in S.arms], hand(t, BODY, .19, (1, -.5, 0), (.25, .6, 0), .05)); order = [0, 2, 1, 3]
     for q, a in enumerate(S.arms):
