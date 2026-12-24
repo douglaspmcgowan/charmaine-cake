@@ -17,10 +17,10 @@ let page = null, stage = null, art_ = null, turning = null, seen = 0
 function plain() { html.classList.add('drawn'); for (const c of main.querySelectorAll('[data-cake]')) c.style.backgroundImage = `url(${new URL(`../assets/cakes/${c.dataset.cake}.webp`, import.meta.url)})`; const c = main.querySelector('.crown'); if (c) c.style.backgroundImage = `url(${new URL('../assets/cakes/036.webp', import.meta.url)})` }
 
 // ---- the size of things
-const homeView = (w, h) => { const wide = w / h > .95; if (wide) { const k = Math.min(h / 5.6, w * .5 / 3.3); return { wide, k, x: w * .735 - 1.95 * k, y: h * .53 - 4.35 * k } } const k = Math.min(w / 3.9, h / 7.5), full = 8.44 * k; return { wide, k, x: w / 2 - 1.95 * k, y: h < full ? -(full - h) * .745 : (h - full) / 2 } }
+const homeView = (w, h) => { const wide = w / h > .95; if (wide) { const k = Math.min(h / 5.6, w * .5 / 3.3); return { wide, k, x: w * .735 - 1.95 * k, y: h * .53 - 4.35 * k } } let k = Math.min(w / 3.9, h / 7.5); if (h > 8.44 * k && w / (h / 8.44) >= 3.6) k = h / 8.44; const full = 8.44 * k, x = w / 2 - 1.95 * k, y = h < full ? -(full - h) * .745 : (h - full) / 2; return { wide, k, x, y, gap: [Math.max(0, x / k), Math.max(0, y / k)] } }
 function measure() {
   const w = html.clientWidth, h = innerHeight, tall = Math.max(h, cv.clientHeight || h); stage.size(w, tall); const home = page.name === 'home'
-  if (home) { const v = homeView(w, h); html.classList.toggle('wide', v.wide); for (const [k, x] of [['--k', v.k], ['--x', v.x], ['--y', v.y]]) main.style.setProperty(k, x); stage.look({ k: v.k, ox: -v.x / v.k, oy: -v.y / v.k, home: 1, melt: v.wide ? 1 : 0, scroll: 0, off: [stage.view.off[0], stage.view.off[1], 0, v.k / 100] }) }
+  if (home) { const v = homeView(w, h); html.classList.toggle('wide', v.wide); for (const [k, x] of [['--k', v.k], ['--x', v.x], ['--y', v.y]]) main.style.setProperty(k, x); stage.look({ k: v.k, ox: -v.x / v.k, oy: -v.y / v.k, home: 1, melt: v.wide ? 1 : 0, gap: v.wide ? [0, 0] : v.gap, scroll: 0, off: [stage.view.off[0], stage.view.off[1], 0, v.k / 100] }) }
   else { html.classList.remove('wide'); stage.look({ k: 100, ox: 0, oy: 0, home: 0, melt: 0, scroll: scrollY, off: [stage.view.off[0], stage.view.off[1], 0, 1] }) }
   layout(); art.near(stage, lay)
 }
@@ -94,7 +94,7 @@ let skipping = null; const skip = () => { if (!skipping) return false; const s =
 // ---- the first time: icing, then words, then the cake, one flowing into the next. A tap finishes it
 const shown = () => requestAnimationFrame(() => requestAnimationFrame(() => html.classList.add('drawn')))   // the canvas is seen only once something is drawn on it
 async function opening() {
-  const { X, g } = stage, home = page.name === 'home', src = home && !html.classList.contains('wide') ? art.loading(look.load) : null
+  const { X, g } = stage, home = page.name === 'home', src = home && !html.classList.contains('wide') && stage.view.gap[0] + stage.view.gap[1] < .06 ? art.loading(look.load) : null
   if (calm.matches || look.load === 'none' && look.cake === 'none') { X.done = true; X.waiting = false; X.cakeIn = X.stand = 1; X.on = true; lay(); stage.wake(.5); shown(); return }
   X.waiting = true; X.cakeIn = X.stand = 0; const cakeFilm = home ? await art.making('home', look.cake) : null, made_ = cakeFilm && art.film(g, cakeFilm.src, { rate: Math.max(1, cakeFilm.seconds / 2.6) * SPEED.cake }); if (made_) made_.box = cakeFilm.box
   let icingDone; const iced = new Promise(r => icingDone = r)

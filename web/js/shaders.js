@@ -82,14 +82,13 @@ float shine(vec2 g){vec3 n=normalize(vec3(-g,1.));float a=max(0.,dot(n,normalize
 // what new marks do to something already lit: g0 is how it leans already, A the marks, own how far it hides them
 vec3 touched(vec3 c,vec2 g0,vec4 A,float own){g0/=1.+fr*2.2*length(g0);vec2 g=A.xy*(1.-.45*own);g/=1.+.35*length(g);vec3 r=pow(clamp(lit(g0+g)/lit(g0),vec3(.3),vec3(1.8)),mix(vec3(.55),vec3(.30,.66,.56),step(lit(g0+g)/lit(g0),vec3(1.))));
  return c*r*mix(vec3(.80,.42,.48),vec3(1.),A.z)+max(shine(g0+g)-shine(g0),-.12)*mix(.075,.19,fr)*(1.-.85*own)*vec3(1.,.97,.95);}`
-// The bare icing anywhere: the seamless page, or the home hill, which either mirrors at its sides (phones) or melts into the page (wide screens).
+// The bare icing anywhere: the seamless page, or the home hill, which either stops at its edge, softened where the window is wider (tablets), or melts into the page (wide screens).
 const GROUND = `
-uniform sampler2D pl,pd,ps,hl,hd,hs;uniform vec4 off;uniform vec2 PG;uniform float melt;
-vec2 fold(vec2 u){return 1.-abs(mod(u,2.)-1.);}
-float hill(vec2 p){if(home<.5)return 0.;if(melt<.5)return 1.;vec2 a=min(p,HP-p);return smoothstep(.0,1.05,a.x+.10*n2(p*2.))*smoothstep(.0,1.3,p.y+.10*n2(p*2.+9.))*smoothstep(6.35,5.15,p.y+.12*n2(p*1.4+3.));}
+uniform sampler2D pl,pd,ps,hl,hd,hs;uniform vec4 off;uniform vec2 PG,gap;uniform float melt;
+float hill(vec2 p){if(home<.5)return 0.;if(melt<.5){vec2 e=min(p,HP-p),s=clamp(gap*3.,0.,1.);return (1.-s.x*(1.-smoothstep(-.3,.7,e.x)))*(1.-s.y*(1.-smoothstep(-.3,.7,e.y)));}vec2 a=min(p,HP-p);return smoothstep(.0,1.05,a.x+.10*n2(p*2.))*smoothstep(.0,1.3,p.y+.10*n2(p*2.+9.))*smoothstep(6.35,5.15,p.y+.12*n2(p*1.4+3.));}
 vec3 bare(vec2 p,vec2 B,float worn,out vec2 g0){float m=hill(p);vec2 q=(p*off.w+off.xy)/PG,d=B*off.w/PG;vec3 c=vec3(0.);g0=vec2(0.);
  if(m<1.){c=texture(pl,q).rgb*(mix(texture(pd,q-d).rgb,vec3(.5),worn)+.5);g0=(texture(ps,q).rg-.5)*4.;}
- if(m>0.){vec2 u=fold(p/HP);vec2 f=clamp(u-B/HP,.0005,.9995);c=mix(c,texture(hl,u).rgb*(mix(texture(hd,f).rgb,vec3(.5),worn)+.5),m);g0=mix(g0,(texture(hs,u).rg-.5)*4.,m);}return c;}
+ if(m>0.){vec2 u=clamp(p/HP,0.,1.);vec2 f=clamp(u-B/HP,.0005,.9995);c=mix(c,texture(hl,u).rgb*(mix(texture(hd,f).rgb,vec3(.5),worn)+.5),m);g0=mix(g0,(texture(hs,u).rg-.5)*4.,m);}return c;}
 float grain(){return (fract(sin(dot(gl_FragCoord.xy,vec2(12.99,78.23)))*43758.5)-.5)/255.;}`
 export const PAGE = HEAD + CUBIC + LAMP + GROUND + `out vec4 o;uniform sampler2D a0,a1,shadow;uniform vec2 rock;uniform float stand;
 void main(){vec2 p=vec2(gl_FragCoord.x,V.w-gl_FragCoord.y)*V.x+V.yz;vec4 A=cub(a0,tor(p)),B=cub(a1,tor(p));vec2 g0;vec3 c=bare(p,B.xy,B.z*.25*fr,g0);vec3 e=touched(c,g0,A,0.);
@@ -177,9 +176,9 @@ void main(){vec2 u=vec2(gl_FragCoord.x/C.x,gl_FragCoord.y/C.y);vec2 s=vec2(u.x*t
  }else{vec4 k=palms(s);float m=k.x;vec4 c=textureLod(old,u,m*4.5);float a=1.-smoothstep(.45,1.,m);vec3 r=lit(k.zw*2.6)/lit(vec2(0.));o=vec4(c.rgb*a,a);float d=1.-min(r.g,1.),l=max(r.g-1.,0.);o=o*(1.-d*.75)+vec4(vec3(.55,.22,.30)*d*.75,d*.75);o.rgb+=l*.35*vec3(1.,.93,.92)*o.a+l*.18;}
 }`
 export const COPY = V3 + PREC + `in vec2 v;uniform sampler2D c;out vec4 o;void main(){o=texture(c,v);}`
-// A loading film laid exactly where the home icing will be, going over into it at the end; beyond its sides it mirrors, like the icing.
+// A loading film laid exactly where the home icing will be, going over into it at the end; outside the picture it is not drawn: nothing is flipped.
 export const LOAD = V3 + PREC + `in vec2 v;uniform vec4 V;uniform sampler2D film;uniform float alpha;out vec4 o;const vec2 HP=vec2(3.9,8.44);
-void main(){vec2 p=vec2(gl_FragCoord.x,V.w-gl_FragCoord.y)*V.x+V.yz;vec2 u=1.-abs(mod(p/HP,2.)-1.);o=vec4(texture(film,clamp(u,.002,.998)).rgb*alpha,alpha);}`
+void main(){vec2 p=vec2(gl_FragCoord.x,V.w-gl_FragCoord.y)*V.x+V.yz;vec2 u=p/HP;float in_=step(0.,u.x)*step(u.x,1.)*step(0.,u.y)*step(u.y,1.);o=vec4(texture(film,clamp(u,.002,.998)).rgb*alpha*in_,alpha*in_);}`
 // Where there is no film for this shape of screen: the icing is spread over the bare board, by knife or from one pressed ball.
 export const LAY = V3 + PREC + 'in vec2 v;uniform float fr;uniform vec4 V;uniform vec2 C;' + NOISE + LAMP + TOOL + `out vec4 o;
 vec3 board(vec2 s){return vec3(.955,.94,.915)*(1.-.012*n2(s*vec2(1.2,30.)));}
