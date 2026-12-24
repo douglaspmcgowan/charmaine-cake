@@ -29,7 +29,7 @@ class Shape:
                 ('mound', 3.54, 3.98)]
             s.yellow = (4.08, 4.34, [(-1.30, -3.19), (0, -3.10), (1.34, -3.14)], .36)
         else:
-            s.W, s.H, s.cake, s.button = 13.4, 5.6, (2.0, .72), (-2.0, -1.55); w = 1.62
+            s.W, s.H, s.cake, s.button = 13.4, 5.6, (2.0, -.66), (-2.0, -1.55); w = 1.62
             s.plan = [('pipe', .0, .45, -.10, .0, 1.95, 3.25, 1.75),
                 ('knife', .53, .93, [(1.2, 1.15), (-3, 1.45), (-7.6, 1.40)], w, (.42, .03), .10, 0), ('knife', 1.03, 1.42, [(-.9, 1.05), (3, 1.42), (7.6, 1.40)], w, (.34, .03), -.09, 0),
                 ('knife', 1.52, 1.92, [(1.1, -1.10), (-3, -1.42), (-7.6, -1.40)], w, (.30, .02), -.09, 0), ('knife', 2.02, 2.40, [(-.9, -1.05), (3, -1.42), (7.6, -1.40)], w, (.24, .02), .10, 0),
@@ -123,12 +123,12 @@ def scenery(s, h, c, thin, w, samples, kind='frosting'):
     sc.render.resolution_x, sc.render.resolution_y = w, round(w * s.H / s.W / 2) * 2; sc.cycles.samples = samples; sc.render.use_border = False; return sc
 if __name__ == '__main__' and sys.argv[2] == 'film': film(sys.argv[1], int(sys.argv[3]), int(sys.argv[4]))
 elif __name__ == '__main__' and sys.argv[2] == 'draw':                              # NAME draw WIDTH SAMPLES DIR frames...: pictures of the film, until the time is up
-    import time, reel, bpy, bins; from PIL import Image; name, w, sam, out = sys.argv[1], int(sys.argv[3]), int(sys.argv[4]), sys.argv[5]; os.makedirs(out, exist_ok=True); t0 = time.time(); most = 10; s = Shape(name, .0065); have = sorted(f[:3] for f in os.listdir(f'{WORK}/knife-{name}') if f.endswith('.npz')); todo = sys.argv[6].split(',') if len(sys.argv) > 6 else have[::3] + [f for i, f in enumerate(have) if i % 3]
+    import time, reel, bpy, bins; from PIL import Image; name, w, sam, out = sys.argv[1], int(sys.argv[3]), int(sys.argv[4]), sys.argv[5]; os.makedirs(out, exist_ok=True); t0 = time.time(); most = 10; kind = 'fondant' if name.endswith('fondant') else 'frosting'; thin = 1 if kind == 'fondant' else 2; s = Shape(name.split('-')[0], .013 if kind == 'fondant' else .0065); have = sorted(f[:3] for f in os.listdir(f'{WORK}/knife-{name}') if f.endswith('.npz')); todo = sys.argv[6].split(',') if len(sys.argv) > 6 else have[::3] + [f for i, f in enumerate(have) if i % 3]
     for i in todo:
         f = f'{out}/{int(i):03d}.png'; b = f + '.busy'
         if os.path.exists(f) or os.path.exists(b) and time.time() - os.path.getmtime(b) < 125: continue
         if time.time() - t0 + most * 1.25 > 108: print('run again', round(most)); sys.exit()
-        open(b, 'w').close(); t = time.time(); z = np.load(f'{WORK}/knife-{name}/{int(i):03d}.npz'); sc = scenery(s, z['h'], (z['c'] / 255.) ** 2, 2, w, sam); sc.render.filepath = f + '.part.png'; bpy.ops.render.render(write_still=True); a = bins.heal(np.asarray(Image.open(f + '.part.png').convert('RGB'), np.float32) / 255); Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8)).save(f + '.part.png'); os.replace(f + '.part.png', f); os.remove(b); most = max(most, time.time() - t)
+        open(b, 'w').close(); t = time.time(); z = np.load(f'{WORK}/knife-{name}/{int(i):03d}.npz'); sc = scenery(s, z['h'], (z['c'] / 255.) ** 2, thin, w, sam, kind); sc.render.filepath = f + '.part.png'; bpy.ops.render.render(write_still=True); a = bins.heal(np.asarray(Image.open(f + '.part.png').convert('RGB'), np.float32) / 255); Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8)).save(f + '.part.png'); os.replace(f + '.part.png', f); os.remove(b); most = max(most, time.time() - t)
     print('ALL DRAWN' if all(os.path.exists(f'{out}/{int(i):03d}.png') for i in todo) else 'others at work')
 elif __name__ == '__main__':
     from PIL import Image; name, what, out = sys.argv[1:4]; D = float(os.environ.get('GRID', .013)); s = Shape(name, D); n = 24; T = list(np.linspace(.2, s.end, n - 1)) + [s.end + .2]; pics = {}
