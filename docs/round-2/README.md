@@ -1,15 +1,15 @@
 # Round two: make every part look handmade
 
-Four jobs, one per session. Read this page, `docs/INTENT.md` (all of it, the evening section above all), `web/BUILD.md`, `web/README.md`, then your own job.
+Four jobs, all on one machine and one branch. Read this page, `docs/INTENT.md` (all of it, the evening section above all), `web/BUILD.md`, `web/README.md`, then your own job.
 
-| Job | Branch | Owns |
-|---|---|---|
-| `A-surfaces.md` | `claude/round2-surfaces` | `kitchen/ground/`, `web/assets/ground/`, `web/assets/load/` |
-| `B-letters.md` | `claude/round2-letters` | `web/bake/{words,alphabet,films}.py`, `web/bake/words.sh`, `web/assets/words/`, new `web/assets/parts/` |
-| `C-cakes.md` | `claude/round2-cakes` | `web/bake/make*`, `web/bake/film-tools/`, `web/assets/make/`, `web/makes.js` |
-| `D-site.md` | `claude/round2-site` | everything else in `web/` |
+| Job | Owns |
+|---|---|
+| `A-surfaces.md` | `kitchen/ground/`, `web/assets/ground/`, `web/assets/load/` |
+| `B-letters.md` | `web/bake/{words,alphabet,films}.py`, `web/bake/words.sh`, `web/assets/words/`, new `web/assets/parts/` |
+| `C-cakes.md` | `web/bake/make*`, `web/bake/film-tools/`, `web/assets/make/`, `web/makes.js` |
+| `D-site.md` | everything else in `web/` |
 
-Start your branch from `claude/peaceful-cerf-1muq9w`. Change only what your job owns; ask another job for something by writing it in your own `docs/round-2/NOTES-<letter>.md`. Push often. Open a draft pull request into `claude/peaceful-cerf-1muq9w`, never into the default branch, and never merge.
+Everyone works in the same checkout, on `claude/peaceful-cerf-1muq9w`. Change only what your job owns. Commit only your own files, by path (`git commit -m "..." -- PATHS`), never `git add -A`, never stash, reset or switch branch. Pull with a merge if a push is refused. Ask another job for something by writing it in your own `docs/round-2/NOTES-<letter>.md`.
 
 ## What Douglas said about the last version
 
@@ -39,12 +39,13 @@ Start your branch from `claude/peaceful-cerf-1muq9w`. Change only what your job 
 
 - Draw a cheap version of the whole movement first (every third frame, small). Do not draw full size until the movement passes.
 - Look at a strip of **every** frame, then at single frames full size, cold. Write down the first thing that looks computer made. Fix it. Repeat until a fresh look finds nothing worth fixing.
+- Get a cold opinion as well: make a folder with only your picture in it and run `agy -p "Look at NAME.png ... what looks computer made rather than handmade? Do not change files." --model gemini-4-hydrogen-medium --mode auto --output-format json` there. It is one opinion, sometimes wrong; look for yourself.
 - Name what still falls short in `NOTES-<letter>.md`. Never call something finished because it runs.
 - Put the last frame of a film next to the live page it goes into, at 390x844, 820x1180 and 1440x900.
 
 ## Machine
 
-`bash kitchen/setup.sh` gets Blender for Python and the fonts and puts them where every script looks. Then `experiments/slot CMD` runs heavy steps, one core each, two minutes at most, three at a time; long jobs save as they go and are run again until done. Do not start helpers beyond one at a time, and use a small model for them.
+`bash kitchen/setup.sh` gets Blender for Python and the fonts and puts them where every script looks. Then `experiments/slot CMD` runs heavy steps, one core each, two minutes at most, three at a time; long jobs save as they go and are run again until done. Do not start helpers. Drawing time is shared with the other jobs, so draw small first and full size once.
 
 ## Rules
 
