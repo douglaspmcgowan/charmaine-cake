@@ -7,7 +7,7 @@ const take = (g, id) => { let p = pics.get(id); if (!p) { p = { tex: null, used:
 
 export function near(st, then) {                                                     // called when something moves or the page changes
   const { items, view, g } = st, keep = new Set(); for (const c of items.cakes) { const y = c.y - view.scroll; if (y > view.h * 1.8 || y + c.h < -view.h * .8) { if (y > view.h * 3 || y + c.h < -view.h * 2) { if (c.tex) { c.tex = null; if (c.start != null) c.start = -99 } } else if (c.tex) keep.add(c.id); continue } keep.add(c.id); const p = take(g, c.id); if (p.tex) { if (!c.tex) { c.tex = p.tex; then() } } else p.done.push(() => { if (st.items.cakes.includes(c)) { c.tex = p.tex; then() } }) }
-  setTimeout(() => { const now = new Set(st.items.cakes.filter(c => c.tex).map(c => c.id)); for (const [id, p] of pics) if (p.tex && !keep.has(id) && !now.has(id)) { g.drop(p.tex); pics.delete(id) } }, 900)       // after a leaving cake has gone
+  const sweep = () => { if (st.leaving.length || st.X.turn) return setTimeout(sweep, 400); const now = new Set(st.items.cakes.filter(c => c.tex).map(c => c.id)); for (const [id, p] of pics) if (p.tex && !keep.has(id) && !now.has(id)) { g.drop(p.tex); pics.delete(id) } }; setTimeout(sweep, 900)       // only after every leaving cake has gone: a let-go picture's name can be given to the next one
 }
 
 // her cakes that were drawn from all sides: 025 in sixty steps, 036 in twenty-four

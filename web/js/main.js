@@ -7,11 +7,12 @@ import * as words from './words.js'
 import * as art from './cakeart.js'
 import { layout, lay, finish, hold, ring, attach, caretAt } from './layout.js'
 import { pageFor, calendar, turnMonth } from './pages.js'
+import { TURNS } from './turns/index.js'
 import { CAKES, bySlug } from './cakes.js'
 import { order, STEPS, missing, lines, iso } from './order.js'
 const $ = q => document.querySelector(q), main = $('#main'), cv = $('#icing'), html = document.documentElement, calm = matchMedia('(prefers-reduced-motion:reduce)'), ask = new URLSearchParams(location.search)
 const made = ask.get('made') in LOOKS ? ask.get('made') : MADE, look = { ...LOOKS[made] }; for (const k of ['load', 'letters', 'cake', 'turn']) { const v = ask.get(k), all = k === 'cake' ? OPTIONS.cake : OPTIONS[made][k]; if (all.includes(v)) look[k] = v }
-let page = null, stage = null, art_ = null, turning = null, seen = 0
+let page = null, stage = null, art_ = null, turning = null, seen = 0, stays = null, press = null, carrying = null, pairHint = null
 
 // ---- without WebGL2: the same page, plain
 function plain() { html.classList.add('drawn'); for (const c of main.querySelectorAll('[data-cake]')) c.style.backgroundImage = `url(${new URL(`../assets/cakes/${c.dataset.cake}.webp`, import.meta.url)})`; const c = main.querySelector('.crown'); if (c) c.style.backgroundImage = `url(${new URL('../assets/cakes/036.webp', import.meta.url)})` }
@@ -25,19 +26,38 @@ function measure() {
   layout(); art.near(stage, lay)
 }
 
+
+// ---- where the finger was, so the change begins there; and a cake that is picked up from a list and set down on its own page
+document.addEventListener('pointerdown', e => { press = { x: e.clientX, y: e.clientY, t: performance.now() } }, true)
+document.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') press = null }, true)
+const origin = () => { if (press && performance.now() - press.t < 2500) return [press.x, press.y]; const a = document.activeElement; if (a && a !== document.body && main.contains(a)) { const r = a.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2] } return [innerWidth * .2, innerHeight * .15] }
+document.addEventListener('click', e => { const a = e.target.closest?.('.cakes a, .pair a'); if (!a || !stage) return; if (a.closest('.pair')) { pairHint = { dir: /Next/.test(a.getAttribute('aria-label') || '') ? -1 : 1, t: performance.now() }; return }
+  const c = stage.items.cakes.find(c => a.contains(c.el)); if (c) carrying = { id: c.id, t: performance.now(), r: { x: c.x, y: c.y - scrollY, w: c.w, h: c.h } } }, true)
+function carry(c, from, t0, dur, X) {      // from: where it stood on the list. It is lifted, carried over and set down; it leans the way it goes and the shadow follows it
+  const sgn = Math.sign(c.x + c.w / 2 - (from.x + from.w / 2)) || 1
+  return T => { const t = clamp((T - t0) / dur), e = smooth(0, .86, t), cur = { x: c.x, y: c.y - scrollY, w: c.w, h: c.h }, f = (a, b) => a + (b - a) * e, settle = t > .86 ? .06 * Math.sin(Math.PI * (t - .86) / .14) : 0
+    return { dx: f(from.x, cur.x) - cur.x, dy: f(from.y, cur.y) - cur.y, w: f(from.w, cur.w), h: f(from.h, cur.h), up: Math.max(0, 1.0 * Math.sin(Math.PI * Math.min(1, t / .86)) ** .8 + settle), tilt: sgn * .09 * Math.sin(Math.PI * Math.min(1, t / .86)) * (1 - e), done: t >= 1 } }
+}
+
 // ---- going to an address
 const name = h => h.replace(/^#?\/?/, '')
 async function go(first) {
   const next = pageFor(location.hash), was = page, same = was && was.name === next.name && next.part !== undefined && was.part !== undefined
   if (!stage) { page = next; main.innerHTML = next.html; document.title = next.title; if (!first) { scrollTo(0, 0); focusOn() } plain(); return }
   if (next.name === 'home') { const p = ground.home(stage.g, made); if (first || !ground.G0.home) await p }
+  const now_ = performance.now(), carried = carrying && now_ - carrying.t < 1500 && next.name === 'cake' ? carrying : null, hintDir = pairHint && now_ - pairHint.t < 1500 && next.name === 'cake' && was?.name === 'cake' ? pairHint.dir : 0; carrying = null; pairHint = null
   const { X } = stage, way = calm.matches || look.turn === 'none' || first ? null : look.turn, held = same ? main.querySelector('[data-part]')?.getBoundingClientRect().top : 0
-  if (way) { const dur = (way === 'scrape' ? .95 : 1.05) / SPEED.turn, top = same ? clamp(held - 14, 0, stage.view.h * .7) : 0; stage.leave(way === 'scrape' ? 0 : 1, dur, top); const t0 = X.time, span = stage.view.h - top; hold(0); X.done = false
-    X.after = o => { const y = clamp((o.y - scrollY - top + (o.h || 0) / 2) / span, 0, 1); return t0 + dur * (way === 'scrape' ? .30 + .55 * clamp((o.x + (o.tex ? o.w * .8 : 0)) / stage.view.w, 0, 1) : .30 + .52 * y) } } else { X.after = null }
+  X.arrive = null; if (way) { const T = TURNS[way], dur = T.dur / SPEED.turn, top = same ? clamp(held - 14, 0, stage.view.h * .7) : 0, o = origin(), dir = hintDir || T.dir(o, stage.view.w), ctx = { w: stage.view.w, h: stage.view.h, ox: o[0], oy: o[1], dir, t0: X.time, dur, top }
+    const nt = document.createElement('template'); nt.innerHTML = next.html; const topNext = !!nt.content.querySelector('.top') && !!was?.html?.includes('class="top"'), h1 = nt.content.querySelector('h1')?.textContent
+    for (const w of stage.items.words) w.stay = !!(topNext && w.el?.closest('.top') || same && w.el?.matches('h1') && w.el.textContent === h1); stays = { top: topNext, h1: same ? h1 : null }
+    stage.leave(T, ctx, carried?.id); hold(0); X.done = false; X.arrive = T.arrive.bind(T); X.hintDir = hintDir
+    X.after = o => ctx.t0 + ctx.dur * Math.min(.96, T.hit(ctx, o.x + (o.w || 0) * (o.lines ? .3 : .5), o.y - scrollY + (o.h || 0) / 2) + (o.lines ? .03 : .08)) } else { X.after = null; stays = null; X.hintDir = 0; X.arrive = null }
   art_?.end(); art_ = null; X.gen = (X.gen || 0) + 1; X.cakesAt = 0; const [ox, oy] = stage.view.off, r = same ? [ox, oy] : [Math.random() * 7.8, Math.random() * 16.88]; if (!first && !calm.matches) { stage.view.off = [...(same ? [Math.random() * 7.8, Math.random() * 16.88] : r), 0, 1] } if (same && held > 14) stage.view.off = [ox, oy, 0, 1]
   const keep = same && scrollY > 0 ? scrollY : 0; page = next; main.innerHTML = next.html; document.title = next.title === "Charmaine's Cakes" ? next.title : next.title + ", Charmaine's Cakes"; if (!first && !keep) scrollTo(0, 0)
   X.cakeIn = next.name === 'home' && first ? X.cakeIn : next.name === 'home' ? 0 : 0; X.stand = next.name === 'home' && X.cakeIn ? 1 : 0; X.cakeStart = next.name === 'home' && !first ? (calm.matches ? X.time - 9 : X.time + .7) : X.cakeStart
-  stage.view.home = -1; measure(); if (!first) focusOn(); after()
+  stage.view.home = -1; X.stayWhen = stays ? w => stays.top && w.el?.closest('.top') || stays.h1 && w.el?.matches('h1') && w.el.textContent === stays.h1 : null; measure(); X.stayWhen = null
+  if (carried) { const c = stage.items.cakes.find(c => c.id === carried.id), T = TURNS[way], d = T ? T.dur / SPEED.turn : .7; if (c) { c.carried = 1; c.start = X.time - 99; c.alpha = 1; const t0 = X.time; c.move = carry(c, carried.r, t0, d, X) } }
+  if (!first) focusOn(); after()
 }
 const focusOn = () => { const h = main.querySelector('h1'); h?.focus({ preventScroll: true }) }
 const madeOnce = new Set()

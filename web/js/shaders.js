@@ -157,14 +157,14 @@ void main(){vec2 c=bit.xy,x=c;for(int i=0;i<7;i++)x=c+textureLod(a1,tor(x),0.).x
 export const BITF = V3 + PREC + `in vec2 w;uniform sampler2D bits;uniform float alpha;out vec4 o;void main(){vec3 c=texture(bits,vec2(w.x,w.y*.5)).rgb;float a=texture(bits,vec2(w.x,w.y*.5+.5)).r;o=vec4(c*a,a)*alpha;}`
 
 // Reworking the page. The picture of the old page lies on top of the new icing and is taken away by the tool.
-// Scrape: wide passes of a knife, left then right, down the screen; the blade pushes a roll of icing with the old words in it and leaves a thin smear.
-// Smooth: broad palms press one after another; under each the old letters flatten, melt into the sheet and are gone.
-const TOOL = `uniform vec4 turn;uniform float way,top;  // turn: time 0 to 1, screen width and height in units, seed
-const float BANDS=1.;  // how many passes the knife makes, each the other way
+// Scrape: one pass of a slanted knife, put down at the finger's height and drawn to the far side; the blade pushes a roll of icing with the old words in it and leaves a thin smear.
+// org: where the finger was (units), which way the knife runs, and how far the farthest corner is.
+// Smooth: broad palms press one after another, outward from where the finger was; under each the old letters flatten, melt into the sheet and are gone.
+const TOOL = `uniform vec4 turn,org;uniform float way,top;  // turn: time 0 to 1, screen width and height in units, seed
 float ease(float x){x=clamp(x,0.,1.);return x*x*(3.-2.*x);}
-vec3 blade(vec2 s,out float dir,out float inb){float hb=turn.z/BANDS;float y=s.y+.10*n1(s.x*.5+turn.w)+.03*n1(s.x*2.3);float i=clamp(floor(y/hb),0.,BANDS-1.);float ly=y/hb-i;inb=ly;dir=mod(i,2.)<.5?1.:-1.;float t=(turn.x*(BANDS+1.)-i)/2.;float x=dir>0.?s.x:turn.y-s.x;float f=mix(-.7,turn.y+.7,ease(t));float a=x-f+mix(.28,.7,step(BANDS,1.5))*(ly-.5)+.035*n1(s.y*7.+i*9.)+.012*n1(s.y*31.);return vec3(a,i,f);}
+vec3 blade(vec2 s,out float dir,out float inb){dir=org.z;inb=.5;float y=s.y+.10*n1(s.x*.5+turn.w)+.03*n1(s.x*2.3);float x=dir>0.?s.x:turn.y-s.x;float f=mix(-.7,turn.y+.7,ease(turn.x));float a=x-f+.09*abs(y-org.y)+.035*n1(s.y*7.)+.012*n1(s.y*31.);return vec3(a,0.,f);}
 const int PALMS=9;
-vec4 palms(vec2 s){float done=0.,h=0.;vec2 g=vec2(0.);float asp=turn.z/turn.y;for(int i=0;i<PALMS;i++){float fi=float(i);float row=floor(fi/ (asp>1.2?2.:asp>.75?3.:3.));float n=asp>1.2?2.:3.;float rows=ceil(9./n);vec2 c=vec2((mod(fi,n)+.5+.18*n1(fi*7.3+turn.w))/n*turn.y,(row+.5+.16*n1(fi*3.1+2.))/rows*turn.z);if(asp>1.2&&i==8)c.x=turn.y*.5;float R=.78*max(turn.y/n,turn.z/rows);float t0=fi/float(PALMS)*.62;float k=clamp((turn.x-t0)/.38,0.,1.);vec2 d=(s-c);d.y*=.92;float r=length(d)/R*(1.+.10*n2(s*1.1+fi));float grow=ease(k*1.6);float on=smoothstep(grow*1.25+.02,grow*1.25-.45,r)*smoothstep(0.,.12,k);done=max(done,on*ease(k*1.5));float push=sin(3.1416*min(k*1.05,1.))*exp(-r*r*2.2);h=max(h,push);vec2 dg=d*push*4.4/(R*R);g+=dg*.055;}return vec4(done,h,g);}
+vec4 palms(vec2 s){float done=0.,h=0.;vec2 g=vec2(0.);float asp=turn.z/turn.y;for(int i=0;i<PALMS;i++){float fi=float(i);float row=floor(fi/ (asp>1.2?2.:asp>.75?3.:3.));float n=asp>1.2?2.:3.;float rows=ceil(9./n);vec2 c=vec2((mod(fi,n)+.5+.18*n1(fi*7.3+turn.w))/n*turn.y,(row+.5+.16*n1(fi*3.1+2.))/rows*turn.z);if(asp>1.2&&i==8)c.x=turn.y*.5;float R=.78*max(turn.y/n,turn.z/rows);float t0=min(length(c-org.xy)/org.w,1.)*.62;float k=clamp((turn.x-t0)/.38,0.,1.);vec2 d=(s-c);d.y*=.92;float r=length(d)/R*(1.+.10*n2(s*1.1+fi));float grow=ease(k*1.6);float on=smoothstep(grow*1.25+.02,grow*1.25-.45,r)*smoothstep(0.,.12,k);done=max(done,on*ease(k*1.5));float push=sin(3.1416*min(k*1.05,1.))*exp(-r*r*2.2);h=max(h,push);vec2 dg=d*push*4.4/(R*R);g+=dg*.055;}return vec4(done,h,g);}
 `
 export const TURN = V3 + PREC + 'in vec2 v;uniform float fr;uniform vec4 V;uniform vec2 C;' + NOISE + LAMP + TOOL + `uniform sampler2D old,oldw;out vec4 o;
 void main(){vec2 u=vec2(gl_FragCoord.x/C.x,gl_FragCoord.y/C.y);vec2 s=vec2(u.x*turn.y,(1.-u.y)*(turn.z+top)-top);if(s.y<0.)discard;
