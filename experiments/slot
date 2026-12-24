@@ -1,0 +1,4 @@
+#!/bin/bash
+# slot CMD...: wait for one of three places on this machine, then run CMD on one core, for two minutes at most.
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 THREADS=1
+while :; do for i in 1 2 3; do exec 9>"${TMPDIR:-/tmp}/cake-slot-$i"; if flock -n 9; then exec nice -n 5 timeout -k 5 120 "$@"; fi; done; sleep .$((RANDOM % 9 + 1)); done

@@ -1,5 +1,6 @@
-media-inbox/originals/
-media-inbox/feed-strip.png
-media-inbox/crops/050.png
 __pycache__/
+experiments/__pycache__/
+media-inbox/crops/050.png
+media-inbox/feed-strip.png
+media-inbox/originals/
 packed/

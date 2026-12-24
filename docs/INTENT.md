@@ -29,13 +29,16 @@ Her work is the subject. These are showpiece cakes, so well made they look unrea
 
 ## Being decided now
 
-The same two screens are made three ways, each in fondant and in frosting, to be compared on a phone. They are in `trial/`, made by `kitchen/scene/`.
+The three-way test in `trial/` is done. **Hand-painted won:** visible knife strokes, laid one after another, are the emphasis for everything. The site is built as a mix: rendered pictures for the cakes, live icing wherever you touch.
 
-- **Live:** the phone works out the icing and the light as you touch it.
-- **Film:** every picture is rendered ahead, and buttons play them.
-- **Mix:** rendered pictures, with live icing where you touch.
+Two complete versions are being worked out side by side, **painted frosting** and **fully fondant**. Six experiments feed both; see `experiments/BRIEF.md`.
 
-Nothing else on the site changes until one is picked.
+- The icing is laid once per visit. Changing page only reworks the part that changes.
+- Letters look drawn by hand, no two alike.
+- Cakes are made in front of you, not dropped in.
+- However much you rub the icing, near the cake or anywhere else, it still looks like icing.
+
+Nothing else on the site changes until the results are picked.
 
 ## Questions to ask of every part
 
