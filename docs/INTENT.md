@@ -27,18 +27,18 @@ Her work is the subject. These are showpiece cakes, so well made they look unrea
 - **Home:** one cake sunk into the icing, as if the page was iced round it.
 - **Gallery:** each cake floats clear of the icing, turns, and can be turned by hand. It takes the same light as the page and drops its shadow on it.
 
-## Being decided now
+## Picked on 24 December
 
-The three-way test in `trial/` is done. **Hand-painted won:** visible knife strokes, laid one after another, are the emphasis for everything. The site is built as a mix: rendered pictures for the cakes, live icing wherever you touch.
+Two complete versions share one site in `web/`: **painted frosting** and **fully fondant**. `web/settings.js` swaps them and every option in them; `web/BUILD.md` says how the parts fit.
 
-Two complete versions are being worked out side by side, **painted frosting** and **fully fondant**. Six experiments feed both; see `experiments/BRIEF.md`.
-
+- Loading: one dollop (frosting), pressed ball (fondant). Stroke by stroke and the draped sheet stay as options.
+- Letters: chunky piping (frosting), knife-cut capitals (fondant). Loose piping and rolled ropes stay as options. Each kind is seen being made.
+- The cake being made: moulded and dressed is liked. More ways are wanted, above all one that looks assembled by hand, then the same for every other cake.
+- Changing page: scrape and repaint (frosting), smooth and press (fondant), adjustable.
+- Touch: as it is.
+- Fondant has the texture of real rolled fondant. No creases in the corners: they looked weird and unreal.
 - The icing is laid once per visit. Changing page only reworks the part that changes.
-- Letters look drawn by hand, no two alike.
-- Cakes are made in front of you, not dropped in.
 - However much you rub the icing, near the cake or anywhere else, it still looks like icing.
-
-Nothing else on the site changes until the results are picked.
 
 ## Questions to ask of every part
 
