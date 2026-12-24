@@ -66,3 +66,13 @@ The brown is a bake of its own, not a tint of the cream: chocolate-dark icing sh
     web/bake/words.sh cutouts "Any text" --ink cream     heading, cream
 
 It bakes the picture and updates index.json. New letters go in `web/bake/alphabet.py`.
+
+## Arrivals: arrivals.json
+
+How one letter is put on, so the same baked picture can be laid by hand for any word. 17 KB. Made by `web/bake/arrivals.py`; the same numbers draw the close films in `web/bake/arrive.py`. `web/bake/check/play.py` is a short reference player for the knife-cut one.
+
+All lengths are in **cap heights** (multiply by `cap * u` pixels of the picture, or by the font's cap in css px); y is down the screen. Curves are sampled at `hz` (30) per second, starting when the hand first shows (`t = 0`); read between samples by linear interpolation, hold the last value after the end. Letter `n` uses variant `n % variants.length`, then the next, so neighbours differ.
+
+`cutouts.variants[]` (5): `dur`, `touch` (seconds until the first edge touches), `edge` (degrees: which side touches first, as seen on the page with y up), `twist`, and curves `dx dy` (where the piece is, from its place; it comes from in front, so it starts below), `lift` (height above the icing), `tilt` (slope, rise per run, along `edge`), `squeeze` (cos of the tilt: scale the piece by this along `edge`, about the touching edge), `sink` (0 to 1 over .22 s after the touch: the surface takes the piece; fade in that letter's shade and cover rim at this rate), `shadow` (`dx dy` offset, `blur`, `alpha`: draw the cover blurred and offset beneath the piece, in the dark of the icing, then it shrinks to the contact shadow as `lift` goes to 0), and `presses[]`: `at` (0..1 across, 0..1 up the letter's box), `r`, `k` (curve, 0 to 1; it ends at the share that stays, about .3). A press darkens the shade in a soft dish of radius `r` by `k * .2` and the piece spreads by a hair; the baked shade already has the final faint dent.
+
+`chunky.variants[]` (5): the letter's own time (0..1 inside the letter, from the time map) is turned into seconds by `warp` (25 points, 0..1 → 0..1 of the letter's duration, which is its piped length divided by `speed` in cap heights per second, plus `lift` seconds between strokes). Bead at the nozzle: `head` (`d` distance behind the nozzle in stroke radii, `r` width multiplier, `z` extra height). `first`: the start blob. `tail`: after the last touch of a stroke, `t` seconds, `len` of the pulled-off tail in stroke radii (it sinks back), `lean` along the stroke direction.
