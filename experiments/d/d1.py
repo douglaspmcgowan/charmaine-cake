@@ -61,9 +61,9 @@ def cord(S, t):
     if m > 0:
         s = np.arange(1, m + 1) * ds; g = 1 - np.exp(-(s / .55) ** 1.3); up = np.array([0, 0, 1.]) + .20 * out + .10 * np.sin(7 * t) * t0; up /= np.linalg.norm(up); D_ = t0[None] * (1 - g)[:, None] + up[None] * g[:, None] + (.18 * np.sin(s * 1.6 - 9 * t) * g)[:, None] * t0[None]; D_ /= np.linalg.norm(D_, axis=1)[:, None]; new[c + 1:] = c0[c] + np.cumsum(D_, 0) * ds; a_, tt = A[c], T[c]
         for j in range(m): a_ = a_ - D_[j] * (a_ @ D_[j]); a_ /= np.linalg.norm(a_); A2[c + 1 + j] = a_; B2[c + 1 + j] = np.cross(a_, D_[j])
-    fall = come(t, a, .36); 
+    fall = come(t, a, .36);
     for r in S.rope: o = r.P[:, :3] - c0; al, be = (o * A).sum(1), (o * B).sum(1); q = new + A2 * al[:, None] + B2 * be[:, None]; q[:c + 1] = r.P[:c + 1, :3]; q[:, 2] += fall; r.points(q)
-    T2 = T.copy(); 
+    T2 = T.copy();
     if m > 0: T2[c + 1:] = D_
     for k, j in PLACE.items():
         j = int(j * n / 4); M = Matrix.Translation(new[j] + (0, 0, fall))
@@ -95,7 +95,7 @@ def trims(S, t):
         st = PEARL + .05 * [0, 2, 1, 3][q]; n = len(a['pearls'])
         for i, p in enumerate(a['pearls']): j = i % (n // 2); b = st + (j / (n // 2)) * .30 + (.03 if i >= n // 2 else 0); p.show(t > b - .07); u = after(t, b - .07, .09); o = p.at - (0, 0, .6); o = o / np.linalg.norm(o); p.move(o * .08 * (1 - u) ** 2 - o * .012 * bump(t, b, .02, .08))
         b = 2.90 + .055 * [0, 3, 2, 1][q]; th = .55 + q * PI / 2 + PI / 4; on = t > GOLD - .34; z = come(t, GOLD); a['ruby'].show(on); a['ruby'].move((0, 0, z)); f = a['fleur']; f.show(on); V = f.V.copy()   # the lilies are already on the ring
-        lean = -.05 * ring_down(t, GOLD, 3, 6); V[:, :2] += np.outer(np.maximum(V[:, 2] - .28, 0) * lean + .06 * lean, (math.sin(th), -math.cos(th))); V[:, 2] += z - .20 * lean; f.verts(V)
+        lean = -.05 * ring_down(t, GOLD, 3, 6); V[:, :2] += np.outer(np.maximum(V[:, 2] - .28, 0) * lean + .06 * lean, (math.sin(th), -math.cos(th))); V[:, 2] += z - .095 * (1 - ease((t - b + .25) / .22)); f.verts(V)      # standing on the rim until they are slid up against the purple
         for j, (tb, bs) in enumerate(a['side']):
             u = after(t, b + .12 + .06 * j, .16); tb.show(u > 0); P = tb.P[:, :3]; d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]; e = np.minimum(d, max(u, .05) * d[-1]); tb.points(np.stack([np.interp(e, d, P[:, i]) for i in range(3)], -1) if u < 1 else P)
             for i, p in enumerate(bs): c = b + .30 + .06 * j + .02 * i; p.show(t > c)
