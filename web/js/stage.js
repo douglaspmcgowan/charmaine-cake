@@ -6,13 +6,13 @@ import { G0 } from './ground.js'
 import * as words from './words.js'
 import { SPEED, TOUCH } from '../settings.js'
 export const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t, smooth = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x) }
-const ARRIVE = e => ({ slide: 0, drop: 1.05 * (1 - smooth(0, .78, e)), tilt: 0 }), W = 3.9, H = 8.44, calm = matchMedia('(prefers-reduced-motion:reduce)')
+const ARRIVE = e => ({ slide: 0, drop: 1.05 * (1 - smooth(0, .78, e)), tilt: 0 }), calm = matchMedia('(prefers-reduced-motion:reduce)')
 
 export function makeStage(cv) {
   const g = open(cv); if (!g) return null
   const { gl, G } = g, prog = {}, P = (n, vs, fs, attrs) => prog[n] ||= g.program(vs, fs, attrs)
   const X = { kind: 'frosting', time: 0, awake: 0, touched: -99, owed: 0, on: false, hold: false, dpr: null, load: null, turn: null, stand: 1, cakeIn: 1, frames: 0 }
-  const view = { k: 100, ox: 0, oy: 0, scroll: 0, w: 1, h: 1, dpr: 1, home: 0, melt: 0, gap: [0, 0], off: [0, 0, 0, 1] }, items = { words: [], buttons: [], hollows: [], cakes: [] }
+  const view = { k: 100, ox: 0, oy: 0, scroll: 0, w: 1, h: 1, dpr: 1, home: 0, gap: [0, 0], off: [0, 0, 0, 1] }, items = { words: [], buttons: [], hollows: [], cakes: [] }
   let sim, live, liveF, hol, N = [1, 1], cell = .0125, SM = [0, 0, 1, 1], stale = true, raf = 0, last = 0, leaving = []
   const frost = () => X.kind === 'frosting', quiet = () => calm.matches
   const wake = (s = .05) => { X.awake = Math.max(X.awake, X.time + s); if (!raf && !X.hold && X.on) { last = 0; raf = requestAnimationFrame(tick) } }
@@ -36,7 +36,7 @@ export function makeStage(cv) {
   function clear() { for (const s of sim) g.clear(s.f, ...N); hand = null; Object.assign(lean, { x: 0, y: 0, u: 0, v: 0 }); Object.assign(fin, { z: 0, v: 0, px: 0, py: 0 }); X.touched = -99; X.owed = 0; stale = true }
 
   // ---- the cake in the home icing: how far away it is, and the nearest place outside it
-  function away(x, y) { if (!view.home || !G0.far) return 9; const f = G0.far, a = clamp(x / W * f.w - .5, 0, f.w - 1.001), b = clamp(y / H * f.h - .5, 0, f.h - 1.001), i = a | 0, j = b | 0, u = a - i, v = b - j, q = f.d, k = j * f.w + i; return mix(mix(q[k], q[k + 1], u), mix(q[k + f.w], q[k + f.w + 1], u), v) }
+  function away(x, y) { if (!view.home || !G0.far) return 9; const f = G0.far, a = clamp(x / G0.size[0] * f.w - .5, 0, f.w - 1.001), b = clamp(y / G0.size[1] * f.h - .5, 0, f.h - 1.001), i = a | 0, j = b | 0, u = a - i, v = b - j, q = f.d, k = j * f.w + i; return mix(mix(q[k], q[k + 1], u), mix(q[k + f.w], q[k + f.w + 1], u), v) }
   function outside(p, d) { let [x, y] = p; for (let i = 0; i < 6; i++) { const s = away(x, y); if (s >= d) break; const e = .04, gx = away(x + e, y) - away(x - e, y), gy = away(x, y + e) - away(x, y - e), l = Math.hypot(gx, gy) || 1; x += gx / l * (d - s); y += gy / l * (d - s) } return [x, y] }
 
   // ---- a finger: this is the approved touch, unchanged
@@ -106,7 +106,7 @@ export function makeStage(cv) {
       if (c.film && !t && (!c.film.over || c.film.fade > 0)) { if (c.film.over) { c.film.fade -= .12; if (!pass) { g.blend('shade'); g.draw(P('shade', S.FLOATV, S.SHADEF), { ...at, big: 1.6, solid: 1 }, null, w, h) } else { g.blend('over'); g.draw(P('float', S.FLOATV, S.FLOATF), { ...at, big: 1 }, null, w, h) } } if (pass && c.film.ready) { g.blend('over'); g.draw(P('film', S.FLOATV, S.FILMF), { ...at, pose: [0, 1, 0, c.film.over ? Math.max(0, c.film.fade) : 1], film: c.film.tex, big: 1 }, null, w, h) } continue }
       if (!pass) { g.blend('shade'); g.draw(P('shade', S.FLOATV, S.SHADEF), { ...at, big: 1.6, solid: 1 }, null, w, h) } else { g.blend('over'); g.draw(P('float', S.FLOATV, S.FLOATF), { ...at, big: 1 }, null, w, h) } } g.blend(null)
   }
-  function ground(to, w, h, v) { g.blend(null); g.draw(P('page', S.VS, S.PAGE), { a0: live[0], a1: live[1], V: v, SM, home: view.home, melt: view.melt, gap: view.gap, off: view.off, stand: X.stand, rock: [lean.x * .022, lean.y * .014] }, to, w, h) }
+  function ground(to, w, h, v) { g.blend(null); g.draw(P('page', S.VS, S.PAGE), { a0: live[0], a1: live[1], V: v, SM, home: view.home, gap: view.gap, off: view.off, stand: X.stand, rock: [lean.x * .022, lean.y * .014] }, to, w, h) }
   function homeCake(v) {
     if (!view.home) return; const w = cv.width, h = cv.height, C = [w, h], e = 1 - (1 - X.cakeIn) ** 3, a = X.cakeIn > 0 ? 1 : 0, over = 1 - smooth(.6, 1, X.cakeIn), tilt = [lean.x * .022 + (1 - smooth(0, .75, X.cakeIn)) * (view.w / view.k + view.ox), lean.y * .014 - over * .30, lean.x * .017], s = 1 + over * .10; g.blend('over')
     if (X.film?.ready) { const f = X.film, b = f.box; g.draw(P('film', S.FLOATV, S.FILMF), { box: [b[0], b[1], b[2] - b[0], b[3] - b[1]], pose: [0, 1, 0, f.fade ?? 1], C, V: v, film: f.tex, big: 1 }, null, w, h); if (!f.over) { g.blend(null); return } }

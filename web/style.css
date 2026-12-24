@@ -28,9 +28,10 @@ h1{outline:none}
 .home .crown{left:calc(var(--x)*1px + .6*var(--k)*1px);top:calc(var(--y)*1px + 2.8*var(--k)*1px);width:calc(2.7*var(--k)*1px);height:calc(2.8*var(--k)*1px)}
 .home .button{left:calc(var(--x)*1px + .66*var(--k)*1px);top:calc(var(--y)*1px + 6.98*var(--k)*1px);width:calc(2.6*var(--k)*1px);height:calc(.78*var(--k)*1px);min-height:0;padding:0;font-size:calc(.375*var(--k)*1px)}
 .home .quiet{left:calc(var(--x)*1px + .95*var(--k)*1px);width:calc(2*var(--k)*1px);top:calc(var(--y)*1px + 7.78*var(--k)*1px);min-height:44px;font-size:max(15px,calc(.2*var(--k)*1px))}
-.home .button [data-fit]{max-width:calc(2.08*var(--k)*1px)}.wide .home .button [data-fit]{max-width:250px}
-.wide .home h1{left:7vw;top:calc(50vh - 15.5vw);width:43vw;text-align:left}.wide .home h1 .two{font-size:11vw;margin-top:.2vw}
-.wide .home .button{left:7vw;top:calc(50vh + 7.4vw);width:310px;height:88px;font-size:34px}.wide .home .quiet{left:calc(7vw + 330px);top:calc(50vh + 7.4vw + 20px);width:auto;font-size:21px;min-height:48px}
+.home .button [data-fit]{max-width:calc(2.08*var(--k)*1px)}
+.wide .home h1{left:calc(var(--x)*1px + 3.2*var(--k)*1px);top:calc(var(--y)*1px + .72*var(--k)*1px);width:calc(3.7*var(--k)*1px);text-align:left}.wide .home h1 .two{font-size:calc(1.12*var(--k)*1px);margin-top:calc(.02*var(--k)*1px)}
+.wide .home .button{left:calc(var(--x)*1px + 3.36*var(--k)*1px);top:calc(var(--y)*1px + 3.98*var(--k)*1px);width:calc(2.68*var(--k)*1px);height:calc(.74*var(--k)*1px);font-size:calc(.36*var(--k)*1px)}.wide .home .quiet{left:calc(var(--x)*1px + 3.36*var(--k)*1px);top:calc(var(--y)*1px + 4.82*var(--k)*1px);width:calc(2.68*var(--k)*1px)}
+.wide .home .crown{left:calc(var(--x)*1px + 7.3*var(--k)*1px);top:calc(var(--y)*1px + 1.4*var(--k)*1px)}
 
 .choices{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 4px;margin:8px 0 30px}
 .choice{display:flex;align-items:center;justify-content:center;min-height:44px;min-width:52px;padding:0 10px;font-size:16.5px}
@@ -73,7 +74,7 @@ h1{outline:none}
 .count .number{width:calc(150px*var(--z));height:calc(96px*var(--z));font-size:calc(56px*var(--z))}.step{width:calc(76px*var(--z));height:calc(66px*var(--z));font-size:calc(25px*var(--z))}
 .month h2{font-size:calc(21px*var(--z))}.days button,.week{height:calc(46px*var(--z));font-size:calc(19px*var(--z))}.week{height:calc(30px*var(--z));font-size:calc(16px*var(--z))}
 .like .cake{width:calc(170px*var(--z));height:calc(170px*var(--z))}.like{font-size:calc(18px*var(--z))}.summary dt{font-size:calc(17px*var(--z))}.summary dd{font-size:calc(20px*var(--z))}
-.wide .home .button{width:calc(310px*var(--z));height:calc(88px*var(--z));font-size:calc(34px*var(--z))}.wide .home .quiet{left:calc(7vw + 330px*var(--z));top:calc(50vh + 7.4vw + 20px*var(--z));font-size:calc(21px*var(--z))}.wide .home .button [data-fit]{max-width:calc(250px*var(--z))}
+
 }
 html:not(.iced) .button,html:not(.iced) [aria-pressed=true],html:not(.iced) [aria-current=true]{background:#f3c23c}html:not(.iced) .field{background:#fbe3e6}html:not(.iced) .home,html:not(.iced) .home>*{position:static;width:auto;height:auto;text-align:center}html:not(.iced) .big,html:not(.iced) .home h1{color:#4e1f10}html:not(.iced) .home h1 span{font-size:48px!important}html:not(.iced) .home .button{width:fit-content;min-height:60px;padding:0 28px;font-size:24px;margin:24px auto}
 html:not(.iced) .cake,html:not(.iced) .crown{background:center/contain no-repeat;min-height:150px}html:not(.iced) .home .crown{height:280px}

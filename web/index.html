@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#f0a3b1">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="./style.css">
-<script>/* the icing starts downloading before the code that draws it is read; settings.js names the same default look */{const m=new URLSearchParams(location.search).get('made')==='fondant'?'fondant':'frosting',u=n=>new URL('./assets/ground/'+m+'-'+n+'.bin',location.href).href;window.PRELOAD={};for(const n of location.hash.length>2?['page']:['page','home'])window.PRELOAD[u(n)]=fetch(u(n)).catch(()=>null)}</script>
+<script>/* the icing starts downloading before the code that draws it is read; settings.js names the same default look */{const m=new URLSearchParams(location.search).get('made')==='fondant'?'fondant':'frosting',u=n=>new URL('./assets/ground/'+m+'-'+n+'.bin',location.href).href;window.PRELOAD={};for(const n of location.hash.length>2?['page']:['page',innerWidth/innerHeight>.95?'home-wide':'home'])window.PRELOAD[u(n)]=fetch(u(n)).catch(()=>null)}</script>
 </head>
 <body>
 <canvas id="icing" aria-hidden="true"></canvas>
