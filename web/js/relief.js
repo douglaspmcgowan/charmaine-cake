@@ -15,6 +15,6 @@ export function relief(mask, w, h, { round, flat = 0, colour, drop = round * .7,
   blur(blur(z, w, h, 1), w, h, 1); const sh = Float32Array.from(mask); blur(blur(sh, w, h, Math.max(1, drop * .4 | 0)), w, h, Math.max(1, drop * .5 | 0)); const ox = Math.round(drop * .55), oy = Math.round(drop * .75)
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x, gx = (z[Math.min(i + 1, z.length - 1)] - z[Math.max(0, i - 1)]) / 2, gy = (z[Math.min(i + w, z.length - 1)] - z[Math.max(0, i - w)]) / 2, l = 1 / Math.hypot(gx, gy, 1), n = [-gx * l, -gy * l, l], dot = v => Math.max(0, n[0] * v[0] + n[1] * v[1] + n[2] * v[2]), a = dot(A), light = .42 + .62 * a + .14 * dot(B) + .10 * dot(C), sp = dot(HA) ** 40 * .10
     for (let c = 0; c < 3; c++) ink[i * 4 + c] = 255 * (colour[c] * Math.min(light, 1.06) + sp); ink[i * 4 + 3] = 255 * mask[i]
-    const X = x - ox, Y = y - oy, s = X >= 0 && Y >= 0 ? sh[Y * w + X] : 0; cast[i * 4] = 255 * Math.min(1, s * .75); cast[i * 4 + 1] = 0; cast[i * 4 + 3] = 255 }
+    const X = x - ox, Y = y - oy, s = X >= 0 && Y >= 0 ? sh[Y * w + X] : 0; cast[i * 4] = 204 * (1 - Math.min(1, s * .75) * .5); cast[i * 4 + 1] = 0; cast[i * 4 + 3] = 255 }
   return { ink, cast }
 }

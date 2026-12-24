@@ -31,5 +31,8 @@ export function film(g, src, { rate = 1, wrap } = {}) {
     stop() { over = true; at = 1e9; v.pause(); done() }, end_() { v.pause(); v.removeAttribute('src'); v.load(); if (tex) g.drop(tex); tex = null } }
   v.addEventListener('error', () => f.stop()); return f
 }
-export async function making(id, way) { if (way === 'none') return null; const l = await films(), all = Array.isArray(l) ? l : l.films || Object.values(l), f = all.find(x => x.id === id && x.way === way) || (id !== 'home' && all.find(x => x.id === id && x.way === 'timelapse')); return f ? { ...f, src: `${root}assets/make/${f.file || `${f.id}-${f.way}.mp4`}` } : null }
+export async function making(id, way) {                                              // the film of a cake being made; the timelapse stands in where the chosen way was not baked
+  if (way === 'none') return null; const l = await films(), all = Array.isArray(l) ? l : [], f = all.find(x => x.file === `${id}-${way}.mp4`) || all.find(x => x.file === `${id}-timelapse.mp4`); if (!f || !HAVE.make.includes(f.file.replace('.mp4', ''))) return null
+  const b = f.box_css; return { ...f, src: `${root}assets/make/${f.file}`, box: b ? [b.left / 100, b.top / 100, (b.left + b.width) / 100, (b.top + b.height) / 100] : null }
+}
 export const loading = (name) => HAVE.load?.includes(name) ? `${root}assets/load/${name}.mp4` : null

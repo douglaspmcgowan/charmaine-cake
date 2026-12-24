@@ -15,7 +15,7 @@ PI, TAU = math.pi, math.tau
 class Crown(stage.Stage):
     def __init__(s, home):
         kit.reset(37); s.k = 2; s.home = home
-        if home: h, col, _ = bare('frosting'); s.page = sheet(h, col, 'frosting', 2)
+        if home: h, col, _ = bare('frosting'); s.page = sheet(gaussian_filter(h, .10 / scene.D), col, 'frosting', 4)     # only the hill: no knife ridges, so the film sits on either kind of icing
         was = kit.link; n = [0]
         def link(o, *a, **q): o['n'] = n[0]; n[0] += 1; return was(o, *a, **q)
         kit.link = link; scene.kit.link = link; scene.put('home') if home else render.ALL['036'][0](); kit.link = was; scene.kit.link = was; bpy.context.view_layer.update()
@@ -95,10 +95,10 @@ def timelapse(S, i):
     if i >= TL - 2: S.paint([p for v in S.golds().values() for p in v], 1); return
     r = np.random.default_rng(60 + i); hide = lambda ps: [p.show(False) for p in ps]; off = lambda x, y, a, tip=0: Matrix.Translation((x, y, 0)) @ Matrix.Rotation(a, 4, 'Z') @ Matrix.Rotation(tip, 4, 'Y')
     # the blue: nine pictures of somebody working it
-    B = [dict(w=0, cor=(0,) * 4, t=.40, bumps=.05), dict(w=.0, cor=(0,) * 4, t=1.1, dents=[(-.1, .1, .3, .26), (.32, -.2, .22, .16)], stretch=(1.12, .92), bumps=.07), dict(w=.26, cor=(0, .2, 0, 0), dents=[(-.45, -.35, .26, .20), (.35, .35, .24, .17), (.5, .0, .16, .10)], stretch=(.95, 1.15), bumps=.08),
+    B = [dict(w=0, cor=(0,) * 4, t=.56, bumps=.05, keep=.3), dict(w=.0, cor=(0,) * 4, t=1.1, dents=[(-.1, .1, .3, .26), (.32, -.2, .22, .16)], stretch=(1.12, .92), bumps=.07), dict(w=.26, cor=(0, .2, 0, 0), dents=[(-.45, -.35, .26, .20), (.35, .35, .24, .17), (.5, .0, .16, .10)], stretch=(.95, 1.15), bumps=.08),
          dict(w=.45, cor=(.1, .3, 0, .2), dents=[(.45, -.45, .24, .20), (.12, -.52, .20, .13)], stretch=(1.2, .95), bumps=.07), dict(w=.62, cor=(1.12, .3, .2, .1), dents=[(.72, -.62, .16, .10), (-.3, .3, .3, .10)], bumps=.055), dict(w=.78, cor=(.95, 1.10, .3, .3), dents=[(-.70, -.62, .16, .09), (.2, .1, .26, .08)], bumps=.045),
          dict(w=.90, cor=(1.02, .94, 1.08, .95), dents=[(.65, .60, .16, .07), (-.25, -.3, .24, .06)], bumps=.03), dict(w=1, cor=(1,) * 4, dents=[(.1, -.35, .2, .022), (-.4, .2, .22, .018)], bumps=.012), dict(w=1, cor=(1,) * 4, bumps=.006, seam=scored(1, 0)), dict(w=1, cor=(1,) * 4, bumps=.004, seam=scored(1, 1)), dict(w=1, cor=(1,) * 4, bumps=0, seam=pressed(1, 0, scored(0, 1)))]
-    if i < len(B): dough(S, seed=i * 11, keep=1 if i < 7 else .4 if i == 7 else 0, **B[i])
+    if i < len(B): dough(S, **{**dict(seed=i * 11, keep=1 if i < 7 else .4 if i == 7 else 0), **B[i]})
     turn = [.35, -.5, .22, .42, -.16, .10, -.05, .02][i] if i < 8 else 0; M = off(.05 * math.sin(i * 2.1) * (i < 7), .05 * math.cos(i * 1.7) * (i < 7), turn)
     for p in (S.top, S.bot): p.o.matrix_basis = M @ p.m
     if S.board and i < 1: S.board.o.matrix_basis = Matrix.Rotation(.06, 4, 'Z') @ S.board.m
@@ -133,17 +133,17 @@ def timelapse(S, i):
 
 
 # ---------------------------------------------------------------- under a sheet
-CV, CFPS = 44, 11; SX, SY, OVER = 2.30, 2.08, 1.34; HALF = np.array([1.20, 1.03]); TALL = 1.30
+CV, CFPS = 44, 11; SX, SY, OVER = 2.08, 1.86, 1.34; HALF = np.array([1.20, 1.03]); TALL = 1.30
 def block(sgn=1, nu=96, nv=40, grow=0.):
     """The cake itself, carved to a loaf with soft edges."""
     a, t = np.meshgrid(np.linspace(0, TAU, nu + 1), np.linspace(0, 1, nv + 1)); p = lambda v, e: np.sign(v) * np.abs(v) ** e; el = t * PI / 2; cz = p(np.sin(el), .62); r = p(np.cos(el), .42); return np.stack([(HALF[0] + grow) * r * p(np.cos(a), .55), (HALF[1] + grow) * r * p(np.sin(a), .55), (TALL + grow) * cz], -1)
 def fall():
     """Blender's own cloth, heavy and stiff like rolled fondant, let go over the block. Kept as a grid for every step."""
-    f = f'{WORK}/fall-3.npz'
+    f = f'{WORK}/fall-5.npz'
     if os.path.exists(f): return np.load(f)['a']
     kit.reset(1); P = block(); nv, nu = P.shape[:2]; F = [(j * nu + i, j * nu + i + 1, (j + 1) * nu + i + 1, (j + 1) * nu + i) for j in range(nv - 1) for i in range(nu - 1)]; b = kit.mesh(P.reshape(-1, 3), F); kit.weld(b); fl = kit.mesh([(-6, -6, 0), (6, -6, 0), (6, 6, 0), (-6, 6, 0)], [(0, 1, 2, 3)])
     for o in (b, fl): o.modifiers.new('c', 'COLLISION'); o.collision.thickness_outer = .02; o.collision.cloth_friction = 12
-    n, m = 60, 54; x, y = np.meshgrid(np.linspace(-SX, SX, n), np.linspace(-SY, SY, m)); V = np.stack([x + .10, y - .06, TALL + .045 + .02 * np.sin(x * 2 + y)], -1).reshape(-1, 3); F = [(j * n + i, j * n + i + 1, (j + 1) * n + i + 1, (j + 1) * n + i) for j in range(m - 1) for i in range(n - 1)]; o = kit.mesh(V, F); c = o.modifiers.new('cloth', 'CLOTH'); s = c.settings; s.quality = 8; s.mass = .9; s.tension_stiffness = s.compression_stiffness = 40; s.shear_stiffness = 20; s.bending_stiffness = 1.6; s.tension_damping = s.compression_damping = 12; s.bending_damping = 1.2; s.air_damping = 1.5; q = c.collision_settings; q.distance_min = .02; q.use_self_collision = False; c.point_cache.frame_end = 70; out = []; sc = bpy.context.scene; sc.frame_end = 70
+    n, m = 60, 54; x, y = np.meshgrid(np.linspace(-SX, SX, n), np.linspace(-SY, SY, m)); V = np.stack([x + .10, y - .06, TALL + .045 + .02 * np.sin(x * 2 + y)], -1).reshape(-1, 3); F = [(j * n + i, j * n + i + 1, (j + 1) * n + i + 1, (j + 1) * n + i) for j in range(m - 1) for i in range(n - 1)]; o = kit.mesh(V, F); c = o.modifiers.new('cloth', 'CLOTH'); s = c.settings; s.quality = 8; s.mass = .9; s.tension_stiffness = s.compression_stiffness = 40; s.shear_stiffness = 20; s.bending_stiffness = 7; s.tension_damping = s.compression_damping = 12; s.bending_damping = 1.2; s.air_damping = 1.5; q = c.collision_settings; q.distance_min = .02; q.use_self_collision = False; c.point_cache.frame_end = 70; out = []; sc = bpy.context.scene; sc.frame_end = 70
     for i in range(1, 61):
         sc.frame_set(i); e = o.evaluated_get(bpy.context.evaluated_depsgraph_get()); a = np.empty(n * m * 3, np.float32); e.data.vertices.foreach_get('co', a); out.append(a.reshape(m, n, 3))
     np.savez(f, a=np.array(out)); return np.array(out)
@@ -155,7 +155,7 @@ class Sheet:
         from scipy.ndimage import map_coordinates
         s.F = F; ext = np.linspace(-OVER, OVER, 202); eyt = np.linspace(-OVER, OVER, 176); s.x, s.y = np.meshgrid(ext, eyt); m, n = F.shape[1:3]; s.cj = np.stack([(s.y / OVER + 1) / 2 * (m - 1), (s.x / OVER + 1) / 2 * (n - 1)]); s.map = lambda a: np.stack([map_coordinates(a[..., k], s.cj, order=3, mode='nearest') for k in range(3)], -1)
         x, y = s.x, s.y; cx, cy = np.clip(x, -1, 1), np.clip(y, -1, 1); X, Y, Z, k = pillow(cx, cy, 1); over = np.maximum(np.maximum(np.abs(x), np.abs(y)) - 1, 0) / (OVER - 1); ux, uy = cx * (1 - .30 * over), cy * (1 - .30 * over); XB, YB, ZB, _ = pillow(ux, uy, -1); b = d1.s01(over / .06)[..., None]; s.end = np.stack([X, Y, Z], -1) * (1 - b) + np.stack([XB, YB, np.maximum(ZB, .012)], -1) * b; s.over = over; s.k = k; s.seamable = (over == 0)
-        ny, nx = x.shape; i = np.arange(ny * nx).reshape(ny, nx); from common import mesh as grid_; s.o = grid_(s.end, (1, 1, 1), S.top.o.material_slots[0].material, 'cover'); s.o.parent = S.hang; mo = s.o.modifiers.new('thick', 'SOLIDIFY'); mo.thickness = .038; mo.offset = -1
+        ny, nx = x.shape; i = np.arange(ny * nx).reshape(ny, nx); from common import mesh as grid_; s.o = grid_(s.end, (1, 1, 1), S.top.o.material_slots[0].material, 'cover'); s.o.parent = S.hang; mo = s.o.modifiers.new('thick', 'SOLIDIFY'); mo.thickness = .05; mo.offset = -1
         r = np.random.default_rng(8); a = np.arctan2(y, x); q = np.hypot(x, y); wob = .10 * np.sin(a * 3 + 1) + .07 * np.sin(a * 5 + 2)
         s.when = np.where(q < .75, .10 + .32 * q + .10 * np.cos(a - 1), .42 + .38 * ((a - (-2.2)) % TAU) / TAU + .12 * np.clip(q - .75, 0, 1) + wob * .4)          # palms over the top first, then round the sides from the front left
         s.r0 = np.stack([x * SX / OVER, y * SY / OVER], -1)
@@ -174,7 +174,7 @@ def covered(S, i):
     hide = lambda ps: [p.show(False) for p in ps]; real = i >= 27; S.block.hide_render = i >= 14; S.cover.o.hide_render = real or i < 4; S.top.show(real); S.bot.show(real)
     if end: return
     if i < 14: V = S.bv.copy(); k = [1, 1, .55, .55, .2][min(i, 4)]; e = V / (HALF[0], HALF[1], TALL); V = V * (1 + .020 * k * noise3(V, 2.4, 5)[:, None]) + (e * np.sin(V[:, 2:3] * 13 + 2 * np.sin(V[:, :1] * 2)) * .012 * k); kit.set_verts(S.block, V); S.block.matrix_basis = Matrix.Rotation(.05 * (i < 2), 4, 'Z')
-    if 4 <= i < 27: S.cover.at([6, 10, 14, 18, 23, 28, 34, 41, 50, 59][min(i - 4, 9)], d1.s01((i - 12) / 10.), d1.s01((i - 22) / 4.5), i)
+    if 4 <= i < 27: S.cover.at([15, 18, 21, 24, 28, 33, 39, 46, 53, 59][min(i - 4, 9)], d1.s01((i - 12) / 10.), d1.s01((i - 22) / 4.5), i)
     u = [(26, .13), (27, .27), (28, .30), (29, .46), (30, .62), (31, .66), (32, .84)]; c = 0
     for a, b in u: c = b if i >= a else c
     S.cord(1 if i >= 33 else c, seed=3, tail=.8)

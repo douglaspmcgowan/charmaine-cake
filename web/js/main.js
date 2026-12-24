@@ -32,15 +32,17 @@ async function go(first) {
   if (!stage) { page = next; main.innerHTML = next.html; document.title = next.title; if (!first) { scrollTo(0, 0); focusOn() } plain(); return }
   if (next.name === 'home') { const p = ground.home(stage.g, made); if (first || !ground.G0.home) await p }
   const { X } = stage, way = calm.matches || look.turn === 'none' || first ? null : look.turn, held = same ? main.querySelector('[data-part]')?.getBoundingClientRect().top : 0
-  if (way) { const dur = (way === 'scrape' ? .95 : 1.05) / SPEED.turn, top = same ? clamp(held - 14, 0, stage.view.h * .7) : 0; stage.leave(way === 'scrape' ? 0 : 1, dur, top); const t0 = X.time, bands = 4, span = stage.view.h - top; hold(0); X.done = false
-    X.after = o => { const y = clamp((o.y - scrollY - top + (o.h || 0) / 2) / span, 0, 1); return t0 + dur * (way === 'scrape' ? clamp((Math.floor(y * bands) + 1.75) / (bands + 1), 0, 1) : .30 + .52 * y) } } else { X.after = null }
+  if (way) { const dur = (way === 'scrape' ? .95 : 1.05) / SPEED.turn, top = same ? clamp(held - 14, 0, stage.view.h * .7) : 0; stage.leave(way === 'scrape' ? 0 : 1, dur, top); const t0 = X.time, span = stage.view.h - top; hold(0); X.done = false
+    X.after = o => { const y = clamp((o.y - scrollY - top + (o.h || 0) / 2) / span, 0, 1); return t0 + dur * (way === 'scrape' ? .30 + .55 * clamp((o.x + (o.tex ? o.w * .8 : 0)) / stage.view.w, 0, 1) : .30 + .52 * y) } } else { X.after = null }
   art_?.end(); art_ = null; X.gen = (X.gen || 0) + 1; X.cakesAt = 0; const [ox, oy] = stage.view.off, r = same ? [ox, oy] : [Math.random() * 7.8, Math.random() * 16.88]; if (!first && !calm.matches) { stage.view.off = [...(same ? [Math.random() * 7.8, Math.random() * 16.88] : r), 0, 1] } if (same && held > 14) stage.view.off = [ox, oy, 0, 1]
   const keep = same && scrollY > 0 ? scrollY : 0; page = next; main.innerHTML = next.html; document.title = next.title === "Charmaine's Cakes" ? next.title : next.title + ", Charmaine's Cakes"; if (!first && !keep) scrollTo(0, 0)
   X.cakeIn = next.name === 'home' && first ? X.cakeIn : next.name === 'home' ? 0 : 0; X.stand = next.name === 'home' && X.cakeIn ? 1 : 0; X.cakeStart = next.name === 'home' && !first ? (calm.matches ? X.time - 9 : X.time + .7) : X.cakeStart
   stage.view.home = -1; measure(); if (!first) focusOn(); after()
 }
 const focusOn = () => { const h = main.querySelector('h1'); h?.focus({ preventScroll: true }) }
+const madeOnce = new Set()
 function after() {
+  if (page.name === 'cake' && !calm.matches) { const c = stage.items.cakes[0], pg = page; if (c && !madeOnce.has(c.id)) art.making(c.id, look.cake).then(m => { if (!m || page !== pg || c.film) return; madeOnce.add(c.id); const f = c.film = art.film(stage.g, m.src, { rate: Math.max(1, m.seconds / 2.4) * SPEED.cake }); f.fade = 1; c.start = -99; setTimeout(() => { if (page === pg) { f.play(); stage.wake(4) } }, 450) }) }
   const t = main.querySelector('[data-turns]'); if (t) { const c = stage.items.cakes.find(c => c.el === t); const begin = () => { if (!c.turner) c.turner = art_ = art.turner(stage.g, c.id, () => stage.wake(.2)); return c.turner }; t.begin = begin
     t.addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); begin().nudge(d * 20); setTimeout(() => t.setAttribute('aria-valuenow', Math.round(art_?.angle || 0)), 500) } }) }
 }
@@ -63,7 +65,7 @@ const refresh = () => { if (stage) layout() }
 function wrong(text) { const p = $('[data-wrong]'); if (!p || p.textContent.trim() === text) return; p.innerHTML = text ? `<span data-words="brown"></span>` : ''; if (text) p.firstChild.textContent = text; refresh() }
 async function copy() { const o = order.get(), text = "Cake order for Charmaine\n\n" + lines(o.like && bySlug(o.like)?.name).map(l => l.join(': ')).join('\n'); let ok = true; try { await navigator.clipboard.writeText(text) } catch { const a = Object.assign(document.createElement('textarea'), { value: text }); a.style.cssText = 'position:fixed;opacity:0'; document.body.append(a); a.select(); ok = document.execCommand('copy'); a.remove() } const p = $('[data-done]'); p.innerHTML = '<span data-words="brown"></span>'; p.firstChild.textContent = ok ? 'Copied.' : 'Copying did not work. Select the text and copy it.'; refresh() }
 document.addEventListener('submit', e => { e.preventDefault(); const s = page.step, m = missing[s](); if (m) { wrong(m); const i = main.querySelector('.field:placeholder-shown,.field') ; (s === 'contact' && order.get().name.trim() ? $('#reach') : i || main.querySelector('input,[data-day][tabindex="0"]'))?.focus(); return } location.hash = '#/order/' + STEPS[STEPS.indexOf(s) + 1] })
-document.addEventListener('change', e => { if (e.target.name !== 'occasion') return; order.set({ occasion: e.target.value }); wrong(''); for (const l of main.querySelectorAll('.choice.wide')) { const on = l.contains(e.target); if (on) { l.dataset.button = ''; delete l.dataset.hollow } else { delete l.dataset.button; l.dataset.hollow = '.055' } } refresh() })
+document.addEventListener('change', e => { if (e.target.name !== 'occasion') return; order.set({ occasion: e.target.value }); wrong(''); for (const l of main.querySelectorAll('.choice.wide')) { const on = l.contains(e.target); if (on) l.dataset.button = ''; else delete l.dataset.button } refresh() })
 document.addEventListener('input', e => { const { name: n } = e.target; if (n === 'people') e.target.value = e.target.value.replace(/\D/g, ''); if (n && n !== 'occasion') { order.set({ [n]: e.target.value }); wrong('') } refresh() })
 document.addEventListener('selectionchange', () => document.activeElement?.matches?.('[data-field]') && refresh())
 document.addEventListener('focusin', () => { if (stage) { const f = document.activeElement; if (f?.matches('[data-field]')) refresh(); ring() } }); document.addEventListener('focusout', () => setTimeout(refresh, 0))
@@ -83,7 +85,7 @@ function hands() {
     if (e.pointerType === 'mouse') { const t = e.target.closest?.('.cakes a'); for (const c of stage.items.cakes) { const o = !!t && t.contains(c.el); if (o !== !!c.over) { c.over = o; c.lift = o ? .22 : .06; stage.wake(.4) } } }
   })
   const up = e => { if (wait) { clearTimeout(wait.t); if (e.type === 'pointerup' && wait.id === e.pointerId) { stage.down(wait.id, wait.p); const id = wait.id; setTimeout(() => stage.up(id), 70) } wait = null } if (press) { const t = press; press = null; setTimeout(() => set(t, false), 90) } if (spin) { if (spin.on) { art_?.hold(false); art_?.nudge(0) } spin = null } stage.up(e.pointerId) }
-  addEventListener('pointerup', up); addEventListener('pointercancel', up)
+  addEventListener('keydown', skip); addEventListener('pointerup', up); addEventListener('pointercancel', up)
   document.addEventListener('click', e => { const f = e.target; if (f.matches?.('[data-field]')) { const i = caretAt(f, e.clientX, e.clientY); if (i != null && f.selectionStart === f.selectionEnd) f.setSelectionRange(i, i) } })
   document.addEventListener('dragstart', e => e.preventDefault())
 }
@@ -92,13 +94,13 @@ let skipping = null; const skip = () => { if (!skipping) return false; const s =
 // ---- the first time: icing, then words, then the cake, one flowing into the next. A tap finishes it
 async function opening() {
   const { X, g } = stage, home = page.name === 'home', src = home && !html.classList.contains('wide') ? art.loading(look.load) : null
-  if (calm.matches || look.load === 'none' && look.cake === 'none') { X.done = true; X.cakeIn = X.stand = 1; X.on = true; lay(); stage.wake(.5); return }
-  X.waiting = true; X.cakeIn = X.stand = 0; const cakeFilm = home ? await art.making('home', look.cake) : null, made_ = cakeFilm && art.film(g, cakeFilm.src, { rate: Math.max(1, cakeFilm.seconds / 2.6) * SPEED.cake }); if (made_) { const b = cakeFilm.box; made_.box = b.css || b.page || b; }
+  if (calm.matches || look.load === 'none' && look.cake === 'none') { X.done = true; X.waiting = false; X.cakeIn = X.stand = 1; X.on = true; lay(); stage.wake(.5); return }
+  X.waiting = true; X.cakeIn = X.stand = 0; const cakeFilm = home ? await art.making('home', look.cake) : null, made_ = cakeFilm && art.film(g, cakeFilm.src, { rate: Math.max(1, cakeFilm.seconds / 2.6) * SPEED.cake }); if (made_) made_.box = cakeFilm.box
   let icingDone; const iced = new Promise(r => icingDone = r)
   if (look.load === 'none') icingDone(); else if (src) { const f = art.film(g, src, {}); await new Promise(r => { if (f.v.readyState >= 1) r(); else { f.v.addEventListener('loadedmetadata', r, { once: true }); setTimeout(r, 3000) } }); f.v.playbackRate = Math.max(.5, (f.length || 3) / 2.9) * SPEED.load; f.play = () => f.v.play().catch(() => f.stop()); const rate = f.v.playbackRate; f.play().then(() => { f.v.playbackRate = rate }); let fade = 1
     X.load = { tick(dt) { f.tick(); if (f.over || f.length && f.time > f.length - .25 * rate) icingDone(); if (f.over) { fade -= dt / .22; if (fade <= 0) { X.load = null; f.end_() } } }, draw(g, P, v, w, h, under) { if (!f.ready) { g.clear(null, w, h, [.95, .93, .90, 1]); return true } under(); g.blend('over'); g.draw(P('load', S.VS, S.LOAD), { film: f.tex, alpha: clamp(fade), V: v }, null, w, h); g.blend(null); return true } }; X.load.end = () => { f.stop(); f.end_(); X.load = null; icingDone() } }
   else { let t = 0; const dur = 1.5 / SPEED.load; X.load = { tick(dt) { t += Math.min(dt, .05) / dur; if (t > .8) icingDone(); if (t >= 1) X.load = null }, draw(g, P, v, w, h, under) { under(); g.blend('over'); g.draw(P('lay', S.VS, S.LAY), { V: v, C: [w, h], way: made === 'frosting' ? 0 : 1, top: 0, turn: [clamp(t), stage.view.w / 100, stage.view.h / 100, 3.1] }, null, w, h); g.blend(null); return true }, end() { X.load = null; icingDone() } } }
-  skipping = () => { X.load?.end(); X.waiting = false; X.film?.stop(); X.film = null; X.cakeStart = null; X.cakeIn = X.stand = 1; finish() }
+  skipping = () => { X.load?.end(); X.waiting = false; X.film?.stop(); X.film = null; for (const c of stage.items.cakes) c.film?.stop(); X.cakeStart = null; X.cakeIn = X.stand = 1; finish() }
   X.on = true; stage.wake(1); await iced; if (!skipping) return; X.waiting = false; lay(); stage.wake(3); if (!home) { setTimeout(() => skipping = null, 900); return }
   const start = X.time + .55; X.after = null; const wait = () => new Promise(r => { const t = setInterval(() => { if (X.time >= start || !skipping) { clearInterval(t); r() } }, 30) }); await wait(); if (!skipping) return
   if (made_) { X.film = made_; made_.play(); X.film.fade = 1; const go_ = made_.tick; made_.tick = () => { const b = go_(), p = made_.length ? made_.time / made_.length : 0; X.stand = 0; if (made_.over) { X.cakeIn = X.stand = 1; X.film = null; skipping = null; setTimeout(() => made_.end_(), 100) } return b }; stage.wake(5) } else { X.cakeStart = X.time; stage.wake(2); setTimeout(() => skipping = null, 900) }
@@ -108,7 +110,7 @@ async function opening() {
 async function begin() {
   page = pageFor(location.hash); stage = ask.has('plain') ? null : makeStage(cv); if (!stage) { go(true); return }
   if (window.CAKE_DPR) stage.X.dpr = window.CAKE_DPR; if (window.CAKE_HOLD) stage.X.hold = true
-  html.classList.add('iced', made); stage.X.kind = made; stage.X.gen = 1; attach(stage, main); ground.blank(stage.g); try { await Promise.all([ground.page(stage.g, made), words.open(stage.g, look.letters)]); await go(true) } catch (e) { console.error(e); html.classList.remove('iced', made); stage = null; go(true); return }
+  html.classList.add('iced', made); stage.X.kind = made; stage.X.gen = 1; stage.X.waiting = true; attach(stage, main); ground.blank(stage.g); try { await Promise.all([ground.page(stage.g, made), words.open(stage.g, look.letters)]); await go(true) } catch (e) { console.error(e); html.classList.remove('iced', made); stage = null; go(true); return }
   hands(); let last = [html.clientWidth, innerHeight]; new ResizeObserver(() => { const n = [html.clientWidth, innerHeight]; if (n[0] !== last[0] || page.name === 'home' && Math.abs(n[1] - last[1]) > 1) { last = n; measure() } }).observe(html); addEventListener('resize', () => { const n = [html.clientWidth, innerHeight]; if (n[0] !== last[0] || Math.abs(n[1] - last[1]) > 90 || page.name === 'home') { last = n; measure() } })
   addEventListener('scroll', () => { if (page.name === 'home') return; stage.view.scroll = scrollY; stage.wake(.05); art.near(stage, lay); lay() }, { passive: true }); document.addEventListener('visibilitychange', () => stage.wake(.3))
   cv.addEventListener('webglcontextlost', e => { e.preventDefault(); stage.X.on = false; html.classList.remove('iced', made); stage = null; plain() })

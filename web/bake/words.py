@@ -1,6 +1,6 @@
 """words.py: a line of text -> one web picture of it in icing, ready to be piped or pressed on by the browser. The format is in web/assets/words/README.md.
 
-web/bake/words.sh STYLE "Any text" [--ink cream|brown] [--cap .20] [--px 3]     one new line (then it is in index.json)
+web/bake/words.sh STYLE "Any text" [--ink cream]     one new line, then it is in index.json. brown is small, cream a heading; --cap .25 and --px 3 change its size and sharpness
 web/bake/words.sh all            everything in LIST that isn't baked yet; run it again until it says DONE
 web/bake/words.sh index          only gather index.json
 STYLE is chunky, cutouts (both write anything), loose or ropes (only the lines set by hand in experiments/c/hands.py). Add --again to bake over one that exists.
@@ -9,21 +9,20 @@ import sys, os, json, re, time, hashlib
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'); sys.path.insert(0, os.path.join(ROOT, 'experiments', 'c')); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from letters import *; import letters, hands, bmesh
 from scipy.ndimage import distance_transform_edt as edt
-DEST = os.path.join(ROOT, 'web', 'assets', 'words'); KIND = dict(chunky='frosting', loose='frosting', cutouts='fondant', ropes='fondant'); INK = dict(cream=CREAM, brown=BROWN); ON = dict(cream=GROUND, brown=ACCENT)
+DEST = os.path.join(ROOT, 'web', 'assets', 'words'); KIND = dict(chunky='frosting', loose='frosting', cutouts='fondant', ropes='fondant'); INK = dict(cream=CREAM, brown=BROWN); ON = dict(cream=GROUND, brown=GROUND, button=ACCENT)
 SPP = int(os.environ.get('SPP', 24)); BENCH = 2.6                                                                         # how high up the page a line lies while it is baked: where the name is, so all take the same light
 WIDEST = 3.3                                                                        # a longer line is broken in two
 HOME = {"Charmaine's": 'name', 'Cakes': 'name', 'See the cakes': 'button'}          # these three keep the place and width they have on the home page
-CREAMS = """Cakes|See the cakes|All cakes|All|Birthday|Wedding|Baby shower|Christening|Communion|Christmas|Holiday|Other|Home|Order|Back|Next|Previous|Send|Order a cake|Make one like this|Turn it|Date|People|Occasion|Idea|Name|Contact|Phone or email|Summary|Continue|Change|Copy the summary|Start again|Page not found|Thank you""".split('|')
-BROWNS = """All cakes|Order|Order a cake|Make one like this|Next|Back|Send|Continue|Copy the summary|Start again|Home|Turn it|Change|Previous""".split('|')
-def cakes(): return re.findall(r'"name": "([^"]+)"', open(os.path.join(ROOT, 'site', 'js', 'cakes.js')).read())
+SMALL = """Cakes|All cakes|All|Birthday|Wedding|Baby shower|Christening|Communion|Christmas|Holiday|Other|Home|Order|Back|Next|Previous|Send|Order a cake|Make one like this|Turn it|Date|People|Occasion|Idea|Name|Contact|Phone or email|Summary|Continue|Change|Copy the summary|Start again|Page not found|Thank you""".split('|')      # brown, .20 high: brown reads better than cream on pink when it is small
+HEADS = 'Cakes|All cakes|Order a cake|Thank you|Page not found'.split('|')            # cream, .34 high. Cake names and typed text are set from the alphabet
+SIZE = dict(brown=(.20, 300), cream=(.34, 200))
 def everything():
     for st in KIND:
         for t in HOME: yield st, t, 'brown' if t == 'See the cakes' else 'cream', 'home'
-    for st in ('chunky', 'cutouts'):
-        for ink in ('cream', 'brown'): yield st, None, ink, 'alphabet'
-        for t in CREAMS: yield st, t, 'cream', 'line'
-        for t in BROWNS: yield st, t, 'brown', 'line'
-        for t in cakes(): yield st, t, 'cream', 'line'
+    for st in ('chunky', 'cutouts'): yield st, None, 'brown', 'alphabet'; yield st, None, 'cream', 'alphabet'
+    for ink, L in (('cream', HEADS), ('brown', SMALL)):
+        for t in L:
+            for st in ('chunky', 'cutouts'): yield st, t, ink, 'line'
 def slug(t): return re.sub('[^a-z0-9]+', '-', t.lower().replace("'", '')).strip('-')
 
 
@@ -34,9 +33,11 @@ def ground(x0, x1, y0, y1, d):
     for m in (scene, letters): m.X, m.Y, m.GX, m.GY, m.D = x, y, gx, gy, d
     return .006 * np.sin(gx * 3.1 + .7 * gy + 1) + .005 * np.sin(gy * 7.3 - 1.1 * gx) + .0025 * np.sin(gx * 9.7 + gy * 4 + 2)
 def halves(t, width):
-    """Broken where the two lines come out nearest in length, if it is too long for one."""
-    if width(t) <= WIDEST: return [t]
-    w = t.split(); return min(([' '.join(w[:i]), ' '.join(w[i:])] for i in range(1, len(w))), key=lambda p: max(map(width, p)))
+    """Broken into as few lines as fit, as even in length as they can be."""
+    from itertools import combinations; w = t.split()
+    for n in range(1, len(w) + 1):
+        ways = [[' '.join(w[a:b]) for a, b in zip((0, *c), (*c, len(w)))] for c in combinations(range(1, len(w)), n - 1)]; best = min(ways, key=lambda p: max(map(width, p)))
+        if max(map(width, best)) <= WIDEST or n == len(w): return best
 def lines(style, text, kind, cap, seed):
     """Every part of the text in the order it is made: strokes, or for cutouts (outlines, text line). Also the height of each baseline."""
     cutter = style == 'cutouts'
@@ -48,7 +49,7 @@ def lines(style, text, kind, cap, seed):
         base = [base_of(P[0], cutter, text)]
     else:
         make = (lambda t, y, i: hands.cut(t, 0, y, None, seed + i, cap)) if cutter else (lambda t, y, i: hands.write(style, t, 0, y - cap / 12, size=cap / 1.2, seed=seed + i))
-        ends = (lambda t: np.ptp(np.vstack([o for p in make(t, 0, 0) for o in p])[:, 0])) if cutter else (lambda t: np.ptp(np.vstack([s['xy'] for s in make(t, 0, 0)])[:, 0])); L = halves(text, ends); n = len(L); ys = [BENCH + (n - 1) / 2 * cap * 1.5 - i * cap * 1.5 for i in range(n)]; P = [make(t, y, i) for i, (t, y) in enumerate(zip(L, ys))]; base = [y - cap / 2 for y in ys]
+        ends = (lambda t: np.ptp(np.vstack([o for p in make(t, 0, 0) for o in p])[:, 0])) if cutter else (lambda t: np.ptp(np.vstack([s['xy'] for s in make(t, 0, 0)])[:, 0])); L = halves(text, ends); n = len(L); cap_ = 1.45; ys = [BENCH + (n - 1) / 2 * cap * cap_ - i * cap * cap_ for i in range(n)]; P = [make(t, y, i) for i, (t, y) in enumerate(zip(L, ys))]; base = [y - cap / 2 for y in ys]
     if cutter: return [(p, i) for i, a in enumerate(P) for p in a], base
     clock, out, k = 0, [], 0; ln = [sum(np.hypot(*np.diff(s['xy'], axis=0).T).sum() + 2 * s['r'].mean() for s in a) for a in P]
     for a, n in zip(P, ln):                                                         # one line after the other, each taking as long as its icing is long
@@ -75,7 +76,7 @@ def sheets(pieces, h, c, cap, one=None):
     E = T * .62 * (1 + .25 * n(.09 * f)); t = np.clip(S / E, 0, 1); prof = .34 + .66 * np.sqrt(1 - (1 - t) ** 2); thick = T * (1 + q.normal(0, .06, len(pieces)))[who] * (1 + .10 * n(.10 * f)); z0 = at(gaussian_filter(h, .035 / letters.D), gx, gy) - .004; low = np.where(S > 0, 0, -.02 + np.maximum(S, -.03) * 3)
     body = np.where(S > 0, thick * prof, thick * (prof - .34)) + low; near = edt(S < 0, return_indices=True)[1]; who = np.where(S > 0, who, who[tuple(near)]) if (S < 0).any() else who; keep = S > -.02 * f; m = icing2('fondant', c)
     for i in ([None] if one is None else range(len(pieces))):
-        k = keep if i is None else keep & (who == i); 
+        k = keep if i is None else keep & (who == i);
         if not k.any(): continue
         r, s = np.where(k); b = np.s_[max(r.min() - 1, 0):r.max() + 2, max(s.min() - 1, 0):s.max() + 2]; P = np.dstack([gx, gy, z0 + body])[b] if i is None else one(i, gx[b], gy[b], z0[b], body[b])
         if P is None: continue
@@ -95,10 +96,10 @@ def photo(path, box, u, samples, alpha=False):
     im = bpy.data.images.load(path); a = np.empty(im.size[0] * im.size[1] * 4, np.float32); im.colorspace_settings.name = 'Non-Color'; im.pixels.foreach_get(a); a = a.reshape(im.size[1], im.size[0], 4)[::-1]; bpy.data.images.remove(im); os.remove(path); w, h = box[2] - box[0], box[3] - box[1]
     if a.shape[:2] != (h, w): print('size', a.shape, 'wanted', h, w); a = np.pad(a, ((0, 2), (0, 2), (0, 0)), mode='edge')[:h, :w]
     return a
-def bareground(kind, ink, box, u):
+def bareground(kind, on, box, u):
     """What the icing looks like there with nothing on it. It is smooth, so it is drawn small, once."""
-    x0, x1 = -2.3, 2.3; y0, y1 = ((BY - .75, BY + .75) if box[1] > H * u * .6 else (BENCH - 1.0, BENCH + 1.0)); f = f'{WORK}/ground-{kind}-{ink}-{y0:.2f}.npy'; B = [0, round((H / 2 - y1 + .1) * 100), 390, round((H / 2 - y0 - .1) * 100)]
-    if not os.path.exists(f): kit.reset(37); h = ground(x0, x1, y0, y1, .01); mesh(np.dstack([letters.GX, letters.GY, h]), lin(ON[ink]), plain(kind)); np.save(f, photo(f'{WORK}/g{os.getpid()}.png', B, 100, 256)[..., :3])
+    x0, x1 = -2.3, 2.3; y0, y1 = ((BY - .75, BY + .75) if box[1] > H * u * .6 else (BENCH - 1.2, BENCH + 1.2)); f = f'{WORK}/ground-{kind}-{on}-{y0:.2f}.npy'; B = [0, round((H / 2 - y1 + .1) * 100), 390, round((H / 2 - y0 - .1) * 100)]
+    if not os.path.exists(f): kit.reset(37); h = ground(x0, x1, y0, y1, .01); mesh(np.dstack([letters.GX, letters.GY, h]), lin(ON[on]), plain(kind)); np.save(f, photo(f'{WORK}/g{os.getpid()}.png', B, 100, 256)[..., :3])
     a = np.load(f); a = gaussian_filter(a, (2, 2, 0), mode='nearest'); yy, xx = np.mgrid[box[1]:box[3], box[0]:box[2]] + .5; return np.dstack([map_coordinates(a[..., i], [yy / u * 100 - B[1] - .5, xx / u * 100 - .5], order=1, mode='nearest') for i in range(3)])
 def stamp(strokes, box, u, k=2):
     """When the nozzle first gets to each spot, 0 to 1. What it never touches takes the time of the nearest icing."""
@@ -117,16 +118,16 @@ def spread(a, ok):
 
 def shot(style, ink, parts, cap, u, home, seed=0):
     """The four pictures of some letters: colour, cover, shade (full size) and time (half size), and the box they fill on the page in pixels."""
-    c = INK[ink]; kind = KIND[style]; cutter = style == 'cutouts'; A = np.vstack([o for p, _ in parts for o in p]) if cutter else np.vstack([np.vstack([s['xy'] - s['r'][:, None], s['xy'] + s['r'][:, None]]) for s in parts]); m = .05 + .22 * cap
+    c = INK[ink]; on = 'button' if home and ink == 'brown' else ink; kind = KIND[style]; cutter = style == 'cutouts'; A = np.vstack([o for p, _ in parts for o in p]) if cutter else np.vstack([np.vstack([s['xy'] - s['r'][:, None], s['xy'] + s['r'][:, None]]) for s in parts]); m = .05 + .22 * cap
     lo, hi = A.min(0) - m, A.max(0) + m; e = 4; box = [int(np.floor((lo[0] + W / 2) * u / e) * e), int(np.floor((H / 2 - hi[1]) * u / e) * e), 0, 0]; box[2] = box[0] + int(np.ceil((hi[0] - lo[0]) * u / e + 1) * e); box[3] = box[1] + int(np.ceil((hi[1] - lo[1]) * u / e + 1) * e); box[0], box[2] = max(box[0], 0), min(box[2], round(W * u) // e * e)
-    base = bareground(kind, ink, box, u); kit.reset(37); h = ground(lo[0] - .2, hi[0] + .2, lo[1] - .2, hi[1] + .2, .0065 if cap > .35 else .0045)
+    base = bareground(kind, on, box, u); kit.reset(37); h = ground(lo[0] - .2, hi[0] + .2, lo[1] - .2, hi[1] + .2, .0065 if cap > .35 else .0045)
     if cutter:
         far, who, SS, (x0, y0, d) = sheets([p for p, _ in parts], h, c, cap); g = dent(h, far, 1 if cap > .3 else .7); q = np.random.default_rng(seed + 21); ln = np.array([l for _, l in parts]); gap = q.uniform(.6, 1.4, len(parts)) + .5 * np.r_[0, np.diff(ln) > 0]; t = np.cumsum(gap) - gap[0]; t = t / max(t[-1], 1e-6)
         yy, xx = np.mgrid[box[1] + 1:box[3]:2, box[0] + 1:box[2]:2]; X_, Y_ = xx / u - W / 2, H / 2 - yy / u; k = map_coordinates(np.where(SS > -.004, who, -1), [(Y_ - y0) / d - .5, (X_ - x0) / d - .5], order=0, cval=-1); k = k[tuple(edt(k < 0, return_indices=True)[1])]; when = t[k]
         info = [[round(float(t[i]), 3), *[int(round(v)) for v in ((min(o[:, 0].min() for o in p) + W / 2) * u - box[0], (H / 2 - max(o[:, 1].max() for o in p)) * u - box[1], (max(o[:, 0].max() for o in p) + W / 2) * u - box[0], (H / 2 - min(o[:, 1].min() for o in p)) * u - box[1])]] for i, (p, _) in enumerate(parts)]
     else:
         g = pipes(style, parts, h, c); when = stamp(parts, box, u); info = [[round(float(s['t'][0]), 3), round(float(s['t'][-1]), 3)] for s in parts]
-    m = plain(kind); o = mesh(np.dstack([letters.GX, letters.GY, g]), lin(ON[ink]), m, 'ground'); full = photo(f'{WORK}/w{os.getpid()}.png', box, u, SPP)[..., :3]
+    m = plain(kind); o = mesh(np.dstack([letters.GX, letters.GY, g]), lin(ON[on]), m, 'ground'); full = photo(f'{WORK}/w{os.getpid()}.png', box, u, SPP)[..., :3]
     hold = bpy.data.materials.new('hold'); hold.use_nodes = True; t = hold.node_tree; t.nodes.clear(); a = t.nodes.new('ShaderNodeHoldout'); b = t.nodes.new('ShaderNodeOutputMaterial'); t.links.new(a.outputs[0], b.inputs[0]); o.data.materials.clear(); o.data.materials.append(hold); glow = bpy.data.materials.new('glow'); glow.use_nodes = True; t = glow.node_tree; t.nodes.clear(); a = t.nodes.new('ShaderNodeEmission'); b = t.nodes.new('ShaderNodeOutputMaterial'); t.links.new(a.outputs[0], b.inputs[0])
     for q in bpy.data.objects:
         if q.type == 'MESH' and q is not o: q.data.materials.clear(); q.data.materials.append(glow)
@@ -142,9 +143,10 @@ def pack(s, path, q=88):
     h, w = s['cover'].shape; g = lambda a: np.repeat(a[..., None], 3, 2); half = lambda a: a.reshape(h // 2, 2, w // 2, 2).mean((1, 3)); a = np.vstack([s['colour'], g(s['cover']), np.hstack([g(half(np.clip(s['shade'][..., 1], 0, 1.25)) * .8), g(np.clip(s['when'], 0, 1))])])
     os.makedirs(os.path.dirname(path), exist_ok=True); Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8)).save(path, quality=q, method=6)
 def record(style, ink, name, d): f = f'{WORK}/rec/{style}--{ink}--{name}.json'; os.makedirs(os.path.dirname(f), exist_ok=True); open(f, 'w').write(json.dumps(d))
-def bake(style, text, ink='cream', kind='line', cap=.20, u=None):
+def bake(style, text, ink='brown', kind='line', cap=None, u=None):
+    cap, u = cap or SIZE[ink][0], u or (None if kind == 'home' else SIZE[ink][1])
     seed = int(hashlib.md5(f'{text}'.encode()).hexdigest()[:4], 16)
-    if kind == 'alphabet': return alphabet(style, ink, cap, u or 300)
+    if kind == 'alphabet': return alphabet(style, ink, cap, 250 if ink == 'cream' else u)
     parts, base = lines(style, text, kind, cap, seed); big = kind == 'home' and ink == 'cream'; u = u or (200 if big else 300)
     if kind == 'home': cap = {('cutouts', "Charmaine's"): .47, ('cutouts', 'Cakes'): .53, ('cutouts', 'See the cakes'): .24}.get((style, text)) or (parts[0]['size'] * (1.2 if style == 'chunky' else 1.6))
     s = shot(style, ink, parts, cap, u, kind == 'home', seed); b = s['box']; name = slug(text) + ('-big' if big else '') + ('-brown' if ink == 'brown' else ''); f = f'{DEST}/{style}/{name}.webp'; pack(s, f, 90); w, h = b[2] - b[0], b[3] - b[1]
@@ -157,9 +159,9 @@ def bake(style, text, ink='cream', kind='line', cap=.20, u=None):
     record(style, ink, name, d); return f
 def alphabet(style, ink, cap, u):
     """Every drawing of every letter on one picture, each with its own time from 0 to 1, for setting text nobody foresaw."""
-    G, L = (hands.CUT['glyphs'], hands.CUT['lines']) if style == 'cutouts' else (hands.HANDS[style]['glyphs'], hands.HANDS[style]['lines']); names = sorted(n for n in G if '#' not in n and '~' not in n); z = cap / 120; rows, row, wide = [], [], 0; gap = .17 / z
+    G, L = (hands.CUT['glyphs'], hands.CUT['lines']) if style == 'cutouts' else (hands.HANDS[style]['glyphs'], hands.HANDS[style]['lines']); names = sorted(n for n in G if '#' not in n and '~' not in n); z = cap / 120; rows, row, wide = [], [], 0; m = .04 + .2 * cap; gap = 2 * m / z
     for n in names:
-        w = np.ptp(np.concatenate(L.edge(n))[lambda a: np.abs(a) < 500]) + gap
+        w = L.edge(n)[1].max() - L.edge(n)[0].min() + gap
         if (wide + w) * z > 3.3: rows.append(row); row, wide = [], 0
         row.append(n); wide += w
     rows.append(row); P, out, top = [], [], 0
@@ -177,18 +179,28 @@ def alphabet(style, ink, cap, u):
                 for k in range(len(row)):
                     S = [s for s in parts if s['letter'] == k]; a, b = S[0]['t'][0], S[-1]['t'][-1]
                     for s in S: s['t'] = (s['t'] - a) / max(b - a, 1e-6)
-            s = shot(style, ink, parts, cap, u, False, i); b = s['box']; m = .06; g = []
+            s = shot(style, ink, parts, cap, u, False, i); b = s['box']; g = []
             if style == 'cutouts': s['when'] = s['when'] * 0
             for n, e in zip(row, each): (x0, y0), (x1, y1) = e.min(0), e.max(0); lo = L.edge(n)[0].min(); bx = [round((x0 - m + W / 2) * u) - b[0], round((H / 2 - y1 - m) * u) - b[1], round((x1 + m + W / 2) * u) - b[0], round((H / 2 - y0 + m) * u) - b[1]]; bx = [max(v, 0) for v in bx]; g.append((n, bx, round(((x0 - lo * z) + W / 2) * u - b[0] - bx[0], 1), round((H / 2 - (BENCH - cap / 2)) * u - b[1] - bx[1], 1), 0 if style == 'cutouts' else round(float(sum(np.hypot(*np.diff(p['xy'], axis=0).T).sum() for p in parts if p['letter'] == row.index(n))), 2)))
-            d = {k: s[k] for k in ('colour', 'cover', 'shade', 'when', 'off')}; d['g'] = g; np.savez(f, d=np.array(d, object))
+
+            fade = np.zeros(s['cover'].shape)                                       # each letter's shade dies away before its box ends, so no seam shows when it is set next to another
+            for _, bx, *_ in g: ny, nx = bx[3] - bx[1], bx[2] - bx[0]; ey, ex = np.minimum(np.arange(ny), np.arange(ny)[::-1])[:, None], np.minimum(np.arange(nx), np.arange(nx)[::-1])[None]; v = step(0, .45 * m * u, np.minimum(ey, ex) + .0); t = fade[bx[1]:bx[3], bx[0]:bx[2]]; t[:] = np.maximum(t, v[:t.shape[0], :t.shape[1]])
+            s['shade'] = 1 + (s['shade'] - 1) * fade[..., None]; d = {k: s[k] for k in ('colour', 'cover', 'shade', 'when', 'off')}; d['g'] = g; np.savez(f, d=np.array(d, object))
         P.append(d)
-    w = max(p['cover'].shape[1] for p in P); fit = lambda a, w, v: np.pad(a, ((0, 0), (0, w - a.shape[1])) + ((0, 0),) * (a.ndim - 2), constant_values=v); S = {k: np.vstack([fit(p[k], w // 2 if k == 'when' else w, dict(colour=.9 if ink == 'cream' else .2, cover=0, shade=1, when=0, off=1)[k]) for p in P]) for k in ('colour', 'cover', 'shade', 'when', 'off')}; f = f'{DEST}/{style}/alphabet{"-brown" if ink == "brown" else ""}.webp'; pack(S, f, 90); glyphs = {}
-    out = {'|': ':', '^': '+'}; one = {}
-    for p in P:
-        for n, b, ox, oy, ln in p['g']: glyphs.setdefault(out.get(n[0], n[0]), []).append([b[0], b[1] + top, b[2] - b[0], b[3] - b[1], ox, oy, ln]); one.setdefault(n[0], n)
+    n = len(P) // 2 + len(P) % 2; w = max(p['cover'].shape[1] for p in P); none = dict(colour=.9 if ink == 'cream' else .2, cover=0, shade=1, when=0, off=1); S = {}; tall = max(sum(p['cover'].shape[0] for p in C) for C in (P[:n], P[n:]))       # two columns
+    for k in none:
+        q = 2 if k == 'when' else 1; S[k] = np.full((tall // q, 2 * w // q) + P[0][k].shape[2:], none[k], np.float32)
+        for c, C in enumerate((P[:n], P[n:])):
+            y = 0
+            for p in C: a = p[k]; S[k][y:y + a.shape[0], c * w // q:c * w // q + a.shape[1]] = a; y += a.shape[0]
+    f = f'{DEST}/{style}/alphabet{"-brown" if ink == "brown" else ""}.webp'; pack(S, f, 90); glyphs = {}
+    out = {'|': ':', '^': '+', '$': '#'}; one = {}
+    for i, p in enumerate(P):
+        if i == n: top = 0
+        for a, b, ox, oy, ln in p['g']: glyphs.setdefault(out.get(a[0], a[0]), []).append([b[0] + (i >= n) * w, b[1] + top, b[2] - b[0], b[3] - b[1], ox, oy, ln]); one.setdefault(a[0], a)
         top += p['cover'].shape[0]
-    pairs = {out.get(a, a): {out.get(b, b): int(L.fit(one[a], one[b])) for b in one} for a in one}; adv = 46 if style == 'chunky' else 52
-    record(style, ink, 'alphabet', dict(alphabet=True, key=ink, file=f'{style}/{os.path.basename(f)}', px=[w, top], u=u, cap=cap, space=adv, glyphs=glyphs, pairs=pairs, tint=tint(S['shade'], S['off'] > 0))); return f
+    pairs = {out.get(a, a): {out.get(b, b): int(L.fit(one[a], one[b])) for b in one} | {' ': round(G[one[a]][0] + (51 if style == 'chunky' else 61))} for a in one}
+    record(style, ink, 'alphabet', dict(alphabet=True, key=ink, file=f'{style}/{os.path.basename(f)}', px=[2 * w, tall], u=u, cap=cap, glyphs=glyphs, pairs=pairs, tint=tint(S['shade'], S['off'] > 0))); return f
 def index():
     out, abc = {k: {} for k in KIND}, {}
     for f in sorted(os.listdir(f'{WORK}/rec')):
@@ -199,13 +211,14 @@ def index():
 
 
 if __name__ == '__main__':
-    T0 = time.time(); a = sys.argv[1:]; opt = lambda n, d: (lambda i: (a.pop(i), a.pop(i))[1])(a.index(n)) if n in a else d; again = '--again' in a and not a.remove('--again'); ink, cap, u, kind = opt('--ink', 'cream'), float(opt('--cap', .20)), round(float(opt('--px', 0)) * 100), opt('--kind', 'line'); part = opt('--part', '0/1')
+    T0 = time.time(); a = sys.argv[1:]; opt = lambda n, d: (lambda i: (a.pop(i), a.pop(i))[1])(a.index(n)) if n in a else d; again = '--again' in a and not a.remove('--again'); ink, cap, u, kind = opt('--ink', 'brown'), float(opt('--cap', 0)), round(float(opt('--px', 0)) * 100), opt('--kind', 'line'); part = opt('--part', '0/1')
     if a[0] == 'all':
         i, n = map(int, part.split('/')); left = 0
         for j, (st, t, ink, kind) in enumerate(everything()):
-            name = 'alphabet' if kind == 'alphabet' else slug(t) + ('-big' if kind == 'home' and ink == 'cream' else '') + ('-brown' if ink == 'brown' else ''); 
+            name = 'alphabet' if kind == 'alphabet' else slug(t) + ('-big' if kind == 'home' and ink == 'cream' else '') + ('-brown' if ink == 'brown' else '');
             if j % n != i or os.path.exists(f'{WORK}/rec/{st}--{ink}--{name}.json'): continue
             if time.time() - T0 > 80: left += 1; continue
+            SPP = 24 if kind == 'alphabet' else 16
             try: bake(st, t, ink, kind); print(f'{time.time() - T0:.0f}', st, name, flush=True)
             except TimeoutError: left += 1
         print('LEFT', left) if left else print('DONE')

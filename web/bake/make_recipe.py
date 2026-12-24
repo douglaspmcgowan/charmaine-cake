@@ -44,7 +44,8 @@ def noise3(P, f, s):
 def relaxed(V, E, n=60):
     """The same surface with its pattern smoothed away. Points lying on one another move together; open edges stay put."""
     from scipy.sparse import coo_matrix, diags
-    _, i = np.unique(np.round(V, 4), axis=0, return_inverse=True); i = i.ravel(); m = i.max() + 1; e = i[E]; e = e[e[:, 0] != e[:, 1]]; e = np.unique(np.sort(e, 1), axis=0); A = coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), (m, m)); A = (A + A.T).tocsr(); d = np.asarray(A.sum(1)).ravel(); W = diags(1 / np.maximum(d, 1)) @ A; Q = np.zeros((m, 3)); Q[i] = V; Q0 = Q.copy(); low = Q[:, 2] < Q[:, 2].min() + .02 * np.ptp(Q[:, 2])
+    from scipy.spatial import cKDTree; from scipy.sparse.csgraph import connected_components
+    p = cKDTree(V).query_pairs(2e-4, output_type='ndarray'); m, i = connected_components(coo_matrix((np.ones(len(p)), (p[:, 0], p[:, 1])), (len(V), len(V)))); e = i[E]; e = e[e[:, 0] != e[:, 1]]; e = np.unique(np.sort(e, 1), axis=0); A = coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), (m, m)); A = (A + A.T).tocsr(); d = np.asarray(A.sum(1)).ravel(); W = diags(1 / np.maximum(d, 1)) @ A; Q = np.zeros((m, 3)); Q[i] = V; Q0 = Q.copy(); low = Q[:, 2] < Q[:, 2].min() + .02 * np.ptp(Q[:, 2])
     for _ in range(n): Q = .5 * Q + .5 * (W @ Q); Q[low] = Q0[low]
     return Q[i]
 

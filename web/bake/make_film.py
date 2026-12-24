@@ -26,18 +26,22 @@ class Film:
     def shot(s, path, samples, clear):                                            # clear: only where things are, quickly
         sc, cy = bpy.context.scene, bpy.context.scene.cycles; vl = bpy.context.view_layer
         for c in s.catch: c.hide_render = clear and not s.sunk; c.is_holdout = clear and s.sunk; c.is_shadow_catcher = not (clear and s.sunk)
-        vl.material_override = flat() if clear and not s.sunk else None; cy.samples = samples; cy.use_denoising = not clear; b, cy.max_bounces = cy.max_bounces, 0 if clear else 4
+        vl.material_override = flat() if clear else None; cy.samples = samples; cy.use_denoising = not clear; b, cy.max_bounces = cy.max_bounces, 0 if clear else 4
         sc.render.filepath = path; bpy.ops.render.render(write_still=True); cy.max_bounces = b; vl.material_override = None
         for c in s.catch: c.hide_render = False; c.is_holdout = False; c.is_shadow_catcher = True
         a = np.asarray(Image.open(path).convert('RGBA'), np.float32) / 255; os.remove(path); return a
     def draw(s, samples=12):
         """The picture as straight colour and cover."""
-        t = f'{WORK}/_{os.getpid()}.png'; A = s.shot(t, samples, False); B = s.shot(t, 6, True)[..., 3]; on = B > .04
-        al = np.where(on, np.maximum(A[..., 3] * (B > .97), B), np.minimum(A[..., 3], .62) * s.edge); rgb = np.where(on[..., None], A[..., :3], SHADE); return np.dstack([rgb, al])
+        t = f'{WORK}/_{os.getpid()}.png'; A = s.shot(t, samples, False); B = s.shot(t, 24, True)[..., 3]; on = B > .04
+        sh = np.minimum(A[..., 3], s.deep) * s.edge; rgb = np.where(on[..., None], A[..., :3], SHADE)
+        if not on.any(): return np.dstack([rgb, sh])
+        j = distance_transform_edt(on, return_distances=False, return_indices=True); sh = np.where(on, sh[tuple(j)], sh); al = B + (1 - B) * sh; al = np.where(on, al, sh)                       # at the rim of the cake the shadow behind it still shows through
+        if (B > .97).any(): d, j = distance_transform_edt(B <= .97, return_indices=True); rim = on & (B <= .97); near = np.where((d < 2.5)[..., None], rgb[tuple(j)], rgb); rgb = np.where(rim[..., None], (near * B[..., None] + SHADE * ((1 - B) * sh)[..., None]) / np.maximum(al, .01)[..., None], rgb)
+        return np.dstack([rgb, al])
 
 
 class Site(Film):
-    sunk = False
+    sunk, deep = False, .62
     def __init__(s, id, size=480):
         """The camera of render.py, narrowed onto the part of its picture that stand.py keeps."""
         view = render.ALL[id][1]; kit.studio(size=800, samples=12, **view); sc = bpy.context.scene; sc.render.threads = int(os.environ.get('THREADS', 4)); s.catch = [o for o in sc.objects if getattr(o, 'is_shadow_catcher', False)]; s.size = (size, size); f = f'{WORK}/frame-{id}.json'; s.edge = 1.
@@ -52,10 +56,11 @@ class Site(Film):
 
 class Home(Film):
     """The home page: straight down on the icing, through the page's own lamps. box is x0, y0, x1, y1 in page units, y up."""
-    sunk = True
+    sunk, deep = True, .78
     def __init__(s, box, scale=140, page=None):
         import scene; w, h = [int(round((box[i + 2] - box[i]) * scale / 8) * 8) for i in (0, 1)]; sc = scene.lights(w, 12); c = sc.camera; d = c.data; bw, bh = box[2] - box[0], box[3] - box[1]
         d.sensor_fit = 'VERTICAL'; d.lens = 24 * 24 / bh; d.shift_x = (box[0] + box[2]) / 2 / bh; d.shift_y = (box[1] + box[3]) / 2 / bh; sc.render.resolution_x, sc.render.resolution_y = w, h; sc.render.film_transparent = True; sc.render.image_settings.color_mode = 'RGBA'; s.size = (w, h); s.box = box; s.catch = [page]; page.is_shadow_catcher = True
+        m = bpy.data.materials.new('under'); m.use_nodes = True; I = m.node_tree.nodes['Principled BSDF'].inputs; I['Base Color'].default_value = kit.lin('#ee9fae'); I['Roughness'].default_value = .6; page.data.materials[0] = m                    # it only has to catch the shadow and throw a little pink back
         gx, gy = (np.arange(w) + .5) / w, (np.arange(h) + .5) / h; s.edge = smooth(np.minimum(gx, 1 - gx) / .08)[None] * smooth(np.minimum(gy, 1 - gy) / .08)[:, None]; s.lamps = [o for o in sc.objects if o.type == 'LIGHT']; s.power = [o.data.energy for o in s.lamps]
     flicker = Site.flicker
 
@@ -64,7 +69,13 @@ def spread(a):
     """Colour carried past the edge of the cake, so squeezing the film cannot bring a dark rim in."""
     al = a[..., 3]; i = distance_transform_edt(al < .5, return_distances=False, return_indices=True) if (al >= .5).any() else None
     if i is None: return np.broadcast_to(SHADE, a[..., :3].shape).copy()
-    c = a[..., :3]; near = c[tuple(i)]; w = np.clip((al - .9) / .1, 0, 1)[..., None]; solid = distance_transform_edt(al < .7); k = np.clip((solid - 1.5) / 2., 0, 1)[..., None]; k = np.where((al < .02)[..., None], np.maximum(k, 0), k); return np.where(al[..., None] >= .7, c, near * (1 - k) + SHADE * k)
+    c = a[..., :3]; near = c[tuple(i)]; w = np.clip((al - .9) / .1, 0, 1)[..., None]; solid = distance_transform_edt(al < .7); k = np.clip((solid - 1.5) / 2., 0, 1)[..., None]; k = np.where((al < .02)[..., None], np.maximum(k, 0), k); own = smooth((al - .12) / .14)[..., None]; return c * own + (near * (1 - k) + SHADE * k) * (1 - own)      # where there is real shadow the pixel keeps its own colour, or a light rim shows
+
+
+def clean(a, hill, lo=.13, hi=.38):
+    """Faint cover goes. On the home page the hill of frosting behind the cake loses a little light (up to 17 percent) and showed as a brown smudge; on a flat page only the last of the noise goes."""
+    al = a[..., 3]; far = distance_transform_edt(al < .9) > 1.5 if (al >= .9).any() else np.ones(al.shape, bool); lo, hi = (lo, hi) if hill else (.004, .03)
+    a = a.copy(); a[..., 3] = np.where(far & (al < hi), al * smooth((al - lo) / (hi - lo)), al); return a
 
 
 def make(name, n, film, pose, fps=8, budget=95, only=None, samples=8, last=None, meta={}, seed=3):
@@ -83,7 +94,7 @@ def pack(name, n, path, fps, meta):
     w, h = Image.open(path(0)).size; os.makedirs(OUT, exist_ok=True); f = f'{OUT}/{name}.mp4'; crf = 20
     while True:
         p = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{2 * w}x{h}', '-framerate', str(fps), '-i', '-', '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-c:v', 'libx264', '-crf', str(crf), '-preset', 'slow', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', '-movflags', '+faststart', f], stdin=subprocess.PIPE)
-        for i in range(n): a = np.asarray(Image.open(path(i)), np.float32) / 255; p.stdin.write((np.concatenate([spread(a), np.repeat(a[..., 3:], 3, 2)], 1) * 255 + .5).clip(0, 255).astype(np.uint8).tobytes())
+        for i in range(n): a = clean(np.asarray(Image.open(path(i)), np.float32) / 255, 'page' in str(meta)); p.stdin.write((np.concatenate([spread(a), np.repeat(a[..., 3:], 3, 2)], 1) * 255 + .5).clip(0, 255).astype(np.uint8).tobytes())
         p.stdin.close(); assert p.wait() == 0
         if os.path.getsize(f) < 340000 or crf > 32: break
         crf += 2

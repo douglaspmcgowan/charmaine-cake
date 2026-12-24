@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Charmaine's Cakes preview</title>
+<meta name="claude:search" content="A working preview of Charmaine's Cakes, a custom cake website drawn in pink frosting or fondant. Switch between the two, change how the page loads, the lettering and how cakes are made, and replay the opening.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#f0a3b1;color:#3d1a10;font:600 14px/1.3 system-ui,sans-serif}
+#site{position:fixed;inset:0 0 48px;width:100%;height:calc(100% - 48px);border:0;display:block;background:#f0a3b1}
+#bar{position:fixed;z-index:2;left:0;right:0;bottom:0;background:#fff7f1}
+#top{display:flex;height:48px}
+#top button{flex:1;min-width:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+#top button[aria-pressed=true]{background:#f6c445}
+#more{position:fixed;left:0;right:0;bottom:48px;background:rgba(255,247,241,.97);display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;padding:12px 14px;max-width:640px;margin:0 auto}
+#more[hidden]{display:none}
+#more label{display:grid;gap:4px;font-weight:500}
+#more select{height:44px;width:100%;font:inherit;font-size:16px;color:inherit;background:#fff;border:1px solid #b98f84;border-radius:8px;padding:0 8px}
+button:focus-visible,select:focus-visible{outline:3px solid #3d1a10;outline-offset:-3px}
+</style>
+</head>
+<body>
+<div id="bar"><div id="more" hidden></div><div id="top"><button data-made="frosting">Frosting</button><button data-made="fondant">Fondant</button><button id="opt" aria-expanded="false" aria-controls="more">Options</button><button id="again">Replay</button></div></div>
+<script type="module">
+import { MADE, LOOKS, OPTIONS } from './web/settings.js'
+const $ = q => document.querySelector(q), NAMES = { load: 'Loading', letters: 'Letters', cake: 'Cake being made', turn: 'Changing page' }
+const SAY = { dollop: 'One dollop', strokes: 'Stroke by stroke', none: 'Off', ball: 'Pressed ball', drape: 'Draped sheet', chunky: 'Chunky piping', loose: 'Loose piping', cutouts: 'Knife-cut capitals', ropes: 'Rolled ropes', scrape: 'Scrape and repaint', smooth: 'Smooth and press', moulded: 'Moulded and dressed', timelapse: 'Stop motion', covered: 'Covered with a sheet' }
+const now = { made: MADE, frosting: { ...LOOKS.frosting }, fondant: { ...LOOKS.fondant } }
+function show() { const old = $('#site'), f = document.createElement('iframe'); f.id = 'site'; f.title = "Charmaine's Cakes"; f.name = '?' + new URLSearchParams({ made: now.made, ...now[now.made] }); f.src = './web/index.html'; old?.remove(); document.body.prepend(f)
+  document.querySelectorAll('[data-made]').forEach(b => b.setAttribute('aria-pressed', b.dataset.made === now.made))
+  $('#more').innerHTML = Object.keys(NAMES).map(k => `<label>${NAMES[k]}<select name="${k}">${(k === 'cake' ? OPTIONS.cake : OPTIONS[now.made][k]).map(o => `<option value="${o}" ${o === now[now.made][k] ? 'selected' : ''}>${SAY[o] || o}</option>`).join('')}</select></label>`).join('') }
+document.querySelectorAll('[data-made]').forEach(b => b.onclick = () => { now.made = b.dataset.made; show() })
+$('#opt').onclick = () => { const m = $('#more'); m.hidden = !m.hidden; $('#opt').setAttribute('aria-expanded', !m.hidden) }
+$('#again').onclick = show; $('#more').onchange = e => { now[now.made][e.target.name] = e.target.value; show() }
+show()
+</script>
+</body>
+</html>

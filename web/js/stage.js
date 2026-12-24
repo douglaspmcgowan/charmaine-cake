@@ -73,10 +73,10 @@ export function makeStage(cv) {
     let busy = false; for (const h of items.hollows) if (toward(h, 'd', h.depth, dt, 16) | toward(h, 'r', h.ring || 0, dt, 22)) { busy = true; stale = true }
     for (const b of items.buttons) if (toward(b, 'z', b.press || 0, dt, b.press ? 30 : 12) | toward(b, 'show', b.start == null ? 0 : clamp((X.time - b.start) / .4), 1, 99)) busy = true
     for (const w of items.words) if (w.dur && w.start != null && X.time < w.start + w.dur + .05) busy = true; else if (w.dur && w.start != null) w.dur = 0
-    for (const c of items.cakes) { if (!c.tex) continue; if (c.start != null) { const e = quiet() ? 1 : clamp((X.time - c.start) / (.62 / SPEED.cake)); if (e < 1) { busy = true; c.drop = (1 - e) ** 3 * 1.5; c.alpha = smooth(0, .28, e) } else if (c.drop !== 0 || c.alpha !== 1) { c.drop = 0; c.alpha = 1; busy = true } } else { c.alpha = 0 }
+    for (const c of items.cakes) { if (!c.tex) continue; if (c.start != null) { const e = quiet() ? 1 : clamp((X.time - c.start) / (.62 / SPEED.cake)); if (e < 1) { busy = true; c.slide = (c.from || 1) * (1 - smooth(0, .72, e) ** .8); c.drop = 1.1 * (1 - smooth(.55, 1, e)); c.alpha = 1 } else if (c.drop !== 0 || c.alpha !== 1) { c.drop = c.slide = 0; c.alpha = 1; busy = true } } else { c.alpha = 0 }
       if (toward(c, 'up', c.lift || .06, dt, 11)) busy = true
       if (c.turner && c.turner.tick(dt)) busy = true
-      if (c.film && c.film.tick()) busy = true }
+      if (c.film) { if (c.film.tick()) busy = true; if (c.film.over && c.film.fade <= 0) { c.film.end_(); c.film = null } } }
     leaving = leaving.filter(c => X.time < c.gone); if (leaving.length) busy = true
     if (X.cakeStart != null) { const e = quiet() ? 1 : clamp((X.time - X.cakeStart) / (.75 / SPEED.cake)); X.cakeIn = e; X.stand = smooth(.35, 1, e); busy = true; if (e >= 1) X.cakeStart = null }
     if (X.film?.tick()) busy = true
@@ -92,22 +92,22 @@ export function makeStage(cv) {
     if (!out.length) return; g.blend('add'); g.swarm(P('press', S.PRESSV, S.PRESSF, ['box', 'how']), { SM }, new Float32Array(out), out.length / 8, 8, hol.f, ...N); g.blend(null)
   }
   const seen = (o, m = 60) => { const y = o.y - (o.fixed ? 0 : view.scroll); return y + o.h > -m && y < view.h + m }
-  function buttons(to, w, h, v) { g.blend('over'); const st = G0.strip; if (!st) return; for (const b of items.buttons) { if (!seen(b) || !b.show) continue; const [x, y] = unit(b.x, b.y); g.draw(P('but', S.BUTV, S.BUTF), { box: [x, y, b.w / view.k, b.h / view.k], src: st.src, cut: [st.cut[0], st.cut[1], st.cut[2], b.x], V: v, SM, C: [w, h], a0: live[0], a1: live[1], pressin: clamp(b.z || 0), show: b.show }, to, w, h) } }
+  function buttons(to, w, h, v) { g.blend('over'); const st = G0.strip; if (!st) return; for (const b of items.buttons) { if (!seen(b) || !b.show) continue; const [bx, by] = unit(b.x, b.y), big = frost() ? 0 : (1 - b.show) ** 2 * .10, x = bx - b.w / view.k * big / 2, y = by - b.h / view.k * big / 2 - big * .4; g.draw(P('but', S.BUTV, S.BUTF), { box: [x, y, b.w / view.k * (1 + big), b.h / view.k * (1 + big)], src: st.src, cut: [st.cut[0], st.cut[1], st.cut[2], b.x], V: v, SM, C: [w, h], a0: live[0], a1: live[1], pressin: clamp(b.z || 0), show: b.show }, to, w, h) } }
   function lettering(to, w, h, v) {
     const sets = new Map(); for (const i of items.words) { if (i.start == null || !seen(i)) continue; if (i.clip && i.clip.w < 4) continue
-      const c = i.cap / view.k, tone = i.tone === 'brown' ? 1 : 0, press = i.button ? 2 + clamp(i.button.z || 0) : 0; for (const l of i.lines) { const [lx, ly] = unit(i.x + l.x, i.y + l.y); for (const p of l.pieces) { let s = sets.get(p.set); if (!s) sets.set(p.set, s = []); const n = l.n || 1, k = l.k || 0, own = p.start; if (own != null) { s.push(lx + p.x * c, ly + p.y * c, p.w * c, p.h * c, ...p.uv, own, X.time < own + .4 ? .3 : 0, 0, 1, tone, press, i.fade ?? 1, 0) } else s.push(lx + p.x * c, ly + p.y * c, p.w * c, p.h * c, ...p.uv, i.start, i.dur, (k + p.t0) / n, (k + p.t1) / n, tone, press, i.fade ?? 1, 0) } } }
-    g.blend('over'); for (const [s, a] of sets) g.swarm(P('word', S.WORDV, S.WORDF, ['box', 'uv', 'when', 'how']), { ink: s.ink, shed: s.cast, V: v, SM, C: [w, h], clock: X.time, setting: words.setting(), a0: live[0], a1: live[1] }, new Float32Array(a), a.length / 16, 16, to, w, h)
+      const c = i.cap / view.k, brown = i.tone === 'brown', press = i.button ? 2 + clamp(i.button.z || 0) : 0; for (const l of i.lines) { const [lx, ly] = unit(i.x + l.x, i.y + l.y); for (const p of l.pieces) { const tone = brown && !p.set.brown ? 1 : 0; let s = sets.get(p.set); if (!s) sets.set(p.set, s = []); const n = l.n || 1, k = l.k || 0, own = p.start; if (own != null) { s.push(lx + p.x * c, ly + p.y * c, p.w * c, p.h * c, ...p.uv, own, X.time < own + .4 ? .3 : 0, 0, 1, tone, press, i.fade ?? 1, p.turn || 0) } else s.push(lx + p.x * c, ly + p.y * c, p.w * c, p.h * c, ...p.uv, i.start, i.dur, (k + p.t0) / n, (k + p.t1) / n, tone, press, i.fade ?? 1, p.turn || 0) } } }
+    g.blend('over'); for (const [s, a] of sets) for (const lay of [0, 1]) g.swarm(P('word', S.WORDV, S.WORDF, ['box', 'uv', 'when', 'how']), { lay, ink: s.ink, shed: s.cast, tone: s.tint || [.35, 1.03], V: v, SM, C: [w, h], clock: X.time, setting: words.setting(), a0: live[0], a1: live[1] }, new Float32Array(a), a.length / 16, 16, to, w, h)
   }
   const WHOLE = [0, 0, 1, 1]
   function cakes(list, v) {
-    const w = cv.width, h = cv.height, C = [w, h]; for (const pass of [0, 1]) for (const c of list) { if (!c.tex || !c.alpha || !(c.V || seen(c, 160))) continue; const [x, y] = c.at || unit(c.x, c.y), k = c.k || view.k; let up = (c.up || 0) + (c.drop || 0), al = c.alpha; if (c.V) { const e = clamp(1 - (c.gone - X.time) / c.dur); up += e * e * 1.7; al *= 1 - smooth(.55, 1, e) }
-      const t = c.turner?.now(), box = [x, y, c.w / k, c.h / k], pose = [up, 1 + up * .16, c.tilt || 0, al], at = { box, pose, C, V: c.V || v, SM, a0: live[0], cake: t?.a || c.tex, part: t?.pa || WHOLE, next: t?.b || c.tex, part2: t?.pb || WHOLE, between: t?.mix || 0, pre: c.premul || t?.premul ? 1 : 0 }
-      if (c.film?.ready && !t) { if (pass) { g.blend('over'); g.draw(P('film', S.FLOATV, S.FILMF), { ...at, film: c.film.tex, big: 1 }, null, w, h) } continue }
+    const w = cv.width, h = cv.height, C = [w, h]; for (const pass of [0, 1]) for (const c of list) { if (!c.tex || !c.alpha || !(c.V || seen(c, 160))) continue; const [x, y] = c.at || unit(c.x, c.y), k = c.k || view.k; let up = (c.up || 0) + (c.drop || 0), slide = c.slide || 0, al = c.alpha; if (c.V) { const e = clamp(1 - (c.gone - X.time) / c.dur); up += smooth(0, .4, e) * 1.1; slide = c.from * smooth(.1, 1, e) ** 1.4 }
+      const far = slide < 0 ? x + c.w / k * 1.4 - (c.V || v)[1] : (c.V || v)[1] + view.w / k + c.w / k * .4 - x, t = c.turner?.now(), box = [x + slide * far, y, c.w / k, c.h / k], pose = [up, 1 + up * .16, c.tilt || 0, al], at = { box, pose, C, V: c.V || v, SM, a0: live[0], cake: t?.a || c.tex, part: t?.pa || WHOLE, next: t?.b || c.tex, part2: t?.pb || WHOLE, between: t?.mix || 0, pre: c.premul || t?.premul ? 1 : 0 }
+      if (c.film && !t && (!c.film.over || c.film.fade > 0)) { if (c.film.over) { c.film.fade -= .12; if (!pass) { g.blend('shade'); g.draw(P('shade', S.FLOATV, S.SHADEF), { ...at, big: 1.6, solid: 1 }, null, w, h) } else { g.blend('over'); g.draw(P('float', S.FLOATV, S.FLOATF), { ...at, big: 1 }, null, w, h) } } if (pass && c.film.ready) { g.blend('over'); g.draw(P('film', S.FLOATV, S.FILMF), { ...at, pose: [0, 1, 0, c.film.over ? Math.max(0, c.film.fade) : 1], film: c.film.tex, big: 1 }, null, w, h) } continue }
       if (!pass) { g.blend('shade'); g.draw(P('shade', S.FLOATV, S.SHADEF), { ...at, big: 1.6, solid: 1 }, null, w, h) } else { g.blend('over'); g.draw(P('float', S.FLOATV, S.FLOATF), { ...at, big: 1 }, null, w, h) } } g.blend(null)
   }
   function ground(to, w, h, v) { g.blend(null); g.draw(P('page', S.VS, S.PAGE), { a0: live[0], a1: live[1], V: v, SM, home: view.home, melt: view.melt, off: view.off, stand: X.stand, rock: [lean.x * .022, lean.y * .014] }, to, w, h) }
   function homeCake(v) {
-    if (!view.home) return; const w = cv.width, h = cv.height, C = [w, h], e = 1 - (1 - X.cakeIn) ** 3, a = smooth(0, .3, X.cakeIn), tilt = [lean.x * .022, lean.y * .014 - (1 - e) * .9, lean.x * .017], s = 1 + (1 - e) * .22; g.blend('over')
+    if (!view.home) return; const w = cv.width, h = cv.height, C = [w, h], e = 1 - (1 - X.cakeIn) ** 3, a = X.cakeIn > 0 ? 1 : 0, over = 1 - smooth(.6, 1, X.cakeIn), tilt = [lean.x * .022 + (1 - smooth(0, .75, X.cakeIn)) * (view.w / view.k + view.ox), lean.y * .014 - over * .30, lean.x * .017], s = 1 + over * .10; g.blend('over')
     if (X.film?.ready) { const f = X.film, b = f.box; g.draw(P('film', S.FLOATV, S.FILMF), { box: [b[0], b[1], b[2] - b[0], b[3] - b[1]], pose: [0, 1, 0, f.fade ?? 1], C, V: v, film: f.tex, big: 1 }, null, w, h); if (!f.over) { g.blend(null); return } }
     if (X.stand > .6) G0.bits.forEach((b, i) => g.draw(P('bit', S.BITV, S.BITF), { a1: live[1], SM, V: v, C, bit: [...b, i], alpha: smooth(.6, 1, X.stand) }, null, w, h))
     const b = G0.box, mx = (b[0] + b[2]) / 2, my = b[3]; if (a > 0) g.draw(P('cake', S.CAKEV, S.CAKEF), { a0: live[0], SM, home: 1, V: v, C, box: [mix(mx, b[0], s), mix(my, b[1], s), mix(mx, b[2], s), mix(my, b[3], s)], tilt, alpha: a }, null, w, h); g.blend(null)
@@ -125,10 +125,10 @@ export function makeStage(cv) {
   let kept = null
   function leave(way, dur, top = 0) {
     const v = V(), v2 = [v[0] * 2, v[1], v[2], cv.height / 2], w = cv.width, h = cv.height, w2 = w >> 1, h2 = h >> 1; if (!kept || kept.w !== w || kept.h !== h) { if (kept) g.drop(kept.old, kept.oldw); kept = { w, h, old: g.target(w, h, { mips: true }), oldw: g.target(w2, h2) } }
-    ground(kept.old.f, w, h, v); buttons(kept.old.f, w, h, v); lettering(kept.old.f, w, h, v); g.blend(null); g.mips(kept.old.t)
+    const st = X.stand; if (view.home) X.stand = 0; ground(kept.old.f, w, h, v); X.stand = st; buttons(kept.old.f, w, h, v); lettering(kept.old.f, w, h, v); g.blend(null); g.mips(kept.old.t)
     g.clear(kept.oldw.f, w2, h2); buttons(kept.oldw.f, w2, h2, v2); lettering(kept.oldw.f, w2, h2, v2); g.blend(null)
-    leaving = items.cakes.filter(c => c.tex && c.alpha && seen(c, 0)).map((c, i) => ({ ...c, turner: null, film: null, V: v, k: view.k, at: unit(c.x, c.y), gone: X.time + .30 + i * .03, dur: .36 }))
-    if (view.home && X.cakeIn > .5) { const b = G0.box; leaving.push({ tex: G.cake, at: [b[0], b[1]], w: b[2] - b[0], h: b[3] - b[1], k: 1, alpha: 1, up: 0, premul: 1, V: v, gone: X.time + .36, dur: .36 }) }
+    leaving = items.cakes.filter(c => c.tex && c.alpha && seen(c, 0)).map((c, i) => ({ ...c, turner: null, film: null, V: v, k: view.k, at: unit(c.x, c.y), from: c.x + c.w / 2 < view.w / 2 ? -1 : 1, gone: X.time + .30 + i * .03, dur: .36 }))
+    if (view.home && X.cakeIn > .5) { const b = G0.box; leaving.push({ tex: G.cake, at: [b[0], b[1]], w: b[2] - b[0], h: b[3] - b[1], k: 1, alpha: 1, up: 0, premul: 1, from: 1, V: v, gone: X.time + .36, dur: .36 }) }
     X.turn = { ...kept, t: 0, dur, way, top: top / 100, seed: Math.random() * 90 }; wake(dur + .2)
   }
   return { g, X, view, items, wake, size, look, pan, clear, away, unit, paint, advance, leave, lean, fin, V, P,

@@ -132,8 +132,8 @@ CUT = dict(high=120, glyphs={
     'S1': (82, "70,100,10 50,118,7 25,112,9 17,88,11 36,68,14 58,48,14 64,22,10 44,2,7 22,5,7 6,26,10"), 'S2': (84, "73,96,10 54,117,7 28,115,9 16,92,11 32,68,14 60,50,14 68,26,11 50,3,7 24,3,7 8,22,10"), 'S3': (80, "68,98,10 46,119,7 24,110,9 18,86,11 38,64,14 58,44,13 62,20,10 42,1,7 20,6,7 6,28,10"), 'S4': (82, "70,102,9 48,118,7 24,114,9 15,92,11 34,70,14 60,46,14 64,18,10 44,2,7 20,4,7 7,24,10"),
     'K1': (88, "11,121,13 13,60,10 11,0,14", "68,121,11 44,88,8 15,56,6", "28,68,8 50,34,11 76,0,14"), 'K2': (86, "12,119,13 12,60,10 13,0,14", "66,120,11 42,86,8 14,58,6", "26,68,8 52,32,11 74,-1,14"),
     'T1': (84, "39,114,11 41,60,10 39,0,13", "3,111,11 38,115,7 76,117,11"), "'1": (30, "13,128,11 12,112,9 4,90,3")}, lines={"Charmaine's": "C1 H1 A1:-6 R1 M1 A2:-4 I1 N1 E1 '1:-4 S1", 'Cakes': "C2 A3:-8 K1 E2 S2", 'See the cakes': "S3 E3 E4 _ T1 H2 E2 _ C3 A4:-6 K2 E1 S4"})
-def cut(text, x=0, y=0, width=None, seed=0):
-    """Pieces of sheet for a line: for each letter, the outlines (n, 2) that make it up, as a knife leaves them, in short straight cuts. (x, y) is its middle."""
+def cut(text, x=0, y=0, width=None, seed=0, size=None):
+    """Pieces of sheet for a line: for each letter, the outlines (n, 2) that make it up, as a knife leaves them, in short straight cuts. (x, y) is its middle. Give its width, or size, the height of its letters."""
     q = np.random.default_rng(seed + 9); at, out, k = 0, [], 0
     for w in CUT['lines'][text].split():
         if w == '_': at += 52; continue
@@ -144,7 +144,7 @@ def cut(text, x=0, y=0, width=None, seed=0):
             for e, g in ((0, -1), (-1, 1)): sl = q.uniform(-.28, .28) * P[e, 2]; a[e] += T[e] * sl; b[e] -= T[e] * sl                  # the knife crosses the end at a slant
             piece.append(np.vstack([a, b[::-1]]))
         c, s = np.cos(turn), np.sin(turn); out.append([((o - (40, 60)) @ np.array([[c, s], [-s, c]]) * z + (40 + at, 60 + up)) for o in piece]); at += adv + 9
-    A = np.vstack([o for p in out for o in p]); lo, hi = A.min(0), A.max(0); z = width / (hi - lo)[0]; return [[(o - ((lo[0] + hi[0]) / 2, 60)) * z + (x, y) for o in p] for p in out]
+    A = np.vstack([o for p in out for o in p]); lo, hi = A.min(0), A.max(0); z = width / (hi - lo)[0] if width else size / 120; return [[(o - ((lo[0] + hi[0]) / 2, 60)) * z + (x, y) for o in p] for p in out]
 def cut_mask(pieces, x0, x1, y0, y1, d, ss=4):
     """How far inside a piece each spot of a grid is (outside is negative), and which letter it belongs to."""
     from PIL import Image, ImageDraw; from scipy.ndimage import distance_transform_edt as edt
@@ -179,7 +179,7 @@ def curve(K, n=36):
 
 def write(hand, text, x=0, y=0, width=None, size=None, seed=0, fat=1., step=.0045):
     """See the top of this file. size is the height of a small letter in page units; or give the width the line should fill. (x, y) is the middle of the line, y halfway up its small letters."""
-    H = HANDS[hand]; G = H['glyphs']; q = np.random.default_rng(seed + 5); at, S, late = 0, [], []; line = H['lines'][text]; chars = [c for c in text if c != ' ']; k = -1; last = None
+    H = HANDS[hand]; G = H['glyphs']; q = np.random.default_rng(seed + 5); at, S, late = 0, [], []; line = H['lines'][text]; even = 99 if text in getattr(H['lines'], 'set', [text]) else 2; chars = [c for c in text if c != ' ']; k = -1; last = None
     def flush(): S.extend(late); late.clear()
     for w in line.split():
         if w == '_': flush(); at += H.get('space', 62); last = None; continue
@@ -199,7 +199,7 @@ def write(hand, text, x=0, y=0, width=None, size=None, seed=0, fat=1., step=.004
         if L[-1] > 12:
             dx, dy = np.gradient(g(X, 3)), np.gradient(g(Y, 3)); T = np.unwrap(np.arctan2(dy, dx)); bend = np.abs(g(np.gradient(T), 4)) / du; v = (1 + bend * 34) ** -.42                                 # hands slow down in bends
             v *= .30 + .70 * np.clip(np.minimum(u, L[-1] - u) / 34, 0, 1) ** .7; v = g(v, 9); v /= np.median(v)
-            down = g(-dy / np.hypot(dx, dy).clip(1e-9), 9); press = 1 + H['contrast'] * down; w = g(q.standard_normal(n), 26); w = w / (w.std() + 1e-9) * .035
+            down = g(-dy / np.hypot(dx, dy).clip(1e-9), 9); press = 1 + H['contrast'] * down; w = g(q.standard_normal(n), 26); w = np.clip(w / (w.std() + 1e-9), -even, even) * .035
             r = W * g(p, 6) * press * np.clip(v, .5, 2) ** (-.5 * H['fast']) * (1 + w)
             k0 = H.get('swell', 1); b0, b1 = q.uniform(.10, .22) * k0, q.uniform(.16, .32) * k0; r *= 1 + b0 * np.exp(-((u - W * .5) / (W * .9)) ** 2) + b1 * np.exp(-((L[-1] - u - W * .9) / (W * .8)) ** 2)                        # squeezed before it moves off, and again as it stops
             if H.get('ends') == 'taper': e = np.minimum(u / (W * q.uniform(1.8, 3)), (L[-1] - u) / (W * q.uniform(1.8, 3))).clip(0, 1); r = W * p * (1 + w) * (.62 + .38 * np.sin(e * np.pi / 2) ** .8)   # rolled thinner towards the ends
@@ -224,6 +224,7 @@ def look(lines, out, w=780, y0=1.75, y1=3.75, ground='#ee9fae', ink='#fff7e8', s
     Image.fromarray(np.clip(im, 0, 255).astype(np.uint8)).save(out)
 WIDE = dict(chunky=(3.55, 1.85), pressed=(3.4, 1.75))                              # how wide each hand writes the two words
 def name(hand, seed=0, w=None, y=(2.98, 2.18)): w = w or WIDE.get(hand, (3.46, 1.70)); a = write(hand, "Charmaine's", 0, y[0], w[0], seed=seed); return a, write(hand, 'Cakes', 0, y[1], w[1], seed=seed + 1)
+import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'web', 'bake')); sys.modules.setdefault('hands', sys.modules[__name__]); import alphabet; alphabet.extend(sys.modules[__name__])   # every other letter, and lines of any text for 'chunky' and cut
 if __name__ == '__main__':
     import sys
     for hand in sys.argv[2:]:

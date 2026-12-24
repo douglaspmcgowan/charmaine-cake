@@ -15,7 +15,7 @@ const home = () => ({ name: 'home', title: "Charmaine's Cakes", html: `<div clas
 const cakes = occasion => {
   const pick = GROUPS.find(o => slug(o) === occasion), list = CAKES.filter(c => !pick || inGroup(c, pick))
   return { name: 'cakes', part: pick || 'All', title: pick ? 'Cakes, ' + pick.toLowerCase() : 'Cakes', html: `${top('cakes')}<h1 tabindex="-1" class="big" data-words="cream">Cakes</h1>
-<ul class="choices" aria-label="Occasion">${['All', ...GROUPS].map(o => { const on = o === (pick || 'All'); return `<li><a class="choice" ${on ? 'data-button aria-current="true"' : 'data-hollow=".045" data-round="22"'} href="#/cakes${o === 'All' ? '' : '/for/' + slug(o)}">${w(o, 'brown', 'data-fit')}</a></li>` }).join('')}</ul>
+<ul class="choices" aria-label="Occasion">${['All', ...GROUPS].map(o => { const on = o === (pick || 'All'); return `<li><a class="choice" ${on ? 'data-button aria-current="true"' : ''} href="#/cakes${o === 'All' ? '' : '/for/' + slug(o)}">${w(o, 'brown', 'data-fit')}</a></li>` }).join('')}</ul>
 <ul class="cakes" data-part>${list.map(c => `<li><a href="#/cakes/${c.slug}"><span class="cake" data-cake="${c.id}" role="img" aria-label="${esc(alt(c))}"></span>${w(c.name, 'brown', 'class="name"')}</a></li>`).join('')}</ul>
 <p class="note">${w('These are renderings of cakes Charmaine made.')}</p>` }
 }
@@ -23,20 +23,20 @@ const cake = s => {
   const i = CAKES.findIndex(c => c.slug === s), c = CAKES[i]; if (!c) return lost(); const n = CAKES.length, p = CAKES[(i + n - 1) % n], x = CAKES[(i + 1) % n]
   return { name: 'cake', title: c.name, html: `${top('cakes')}<div class="one-cake"><h1 tabindex="-1" class="big" data-words="cream">${esc(c.name)}</h1>
 <div class="cake" data-cake="${c.id}" ${TURNS[c.id] ? `data-turns tabindex="0" role="slider" aria-label="${esc(alt(c))}. Turn it with the arrow keys." aria-valuemin="0" aria-valuemax="360" aria-valuenow="0"` : `role="img" aria-label="${esc(alt(c))}"`}></div>
-<div class="about">${c.occasion ? `<p>${w(`${c.occasion}, ${c.year}`)}</p>` : `<p>${w(String(c.year))}</p>`}<ul class="details" aria-label="Details">${c.details.map(d => `<li>${w(d)}</li>`).join('')}</ul>
+<div class="about">${c.occasion ? `<p>${w(`${c.occasion}, ${c.year}`)}</p>` : `<p>${w(String(c.year))}</p>`}<ul class="details" aria-label="Details">${c.details.slice(0, 3).map(d => `<li>${w(d)}</li>`).join('')}</ul>
 ${button('Make one like this', '#/order', `data-like="${c.slug}"`)}</div>
 <nav class="pair" aria-label="More cakes">${quiet('Previous', '#/cakes/' + p.slug, `aria-label="Previous: ${esc(p.name)}"`)}${quiet('Next', '#/cakes/' + x.slug, `aria-label="Next: ${esc(x.name)}"`)}</nav>
 <p class="note">${w('This is a rendering of a cake Charmaine made.')}</p></div>` }
 }
 
 // ---- the order, one thing at a time
-const choice = (name, v, on) => `<li><label class="choice wide" ${on ? 'data-button' : 'data-hollow=".055" data-round="28"'}><input type="radio" name="${name}" value="${esc(v)}" ${on ? 'checked' : ''}>${w(v, 'brown', 'data-fit')}</label></li>`
+const choice = (name, v, on) => `<li><label class="choice wide" ${on ? 'data-button' : ''}><input type="radio" name="${name}" value="${esc(v)}" ${on ? 'checked' : ''}>${w(v, 'brown', 'data-fit')}</label></li>`
 let month = null
 export const turnMonth = d => { month = new Date(month.getFullYear(), month.getMonth() + d, 1) }
 export function calendar() {
   const o = order.get(), now = new Date(), today = iso(now); if (!month) { const d = o.date >= today ? new Date(o.date + 'T12:00') : now; month = new Date(d.getFullYear(), d.getMonth(), 1) } const y = month.getFullYear(), m = month.getMonth(), first = new Date(y, m, 1).getDay(), n = new Date(y, m + 1, 0).getDate(), back = y > now.getFullYear() || m > now.getMonth(), days = Array.from({ length: n }, (_, i) => iso(new Date(y, m, i + 1))), stop = days.includes(o.date) ? o.date : days.find(d => d >= today)
   return `<div class="month"><button type="button" class="quiet" data-month="-1" aria-label="Previous month" ${back ? '' : 'disabled'}>${w('Back', 'brown', 'data-fit')}</button><h2 aria-live="polite" data-words="brown">${month.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</h2><button type="button" class="quiet" data-month="1" aria-label="Next month">${w('Next', 'brown', 'data-fit')}</button></div>
-<div class="days" role="group" aria-label="Day">${['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(d => `<span class="week" aria-hidden="true">${w(d, 'cream')}</span>`).join('')}${days.map((d, i) => `<button type="button" ${i ? '' : `style="grid-column:${first + 1}"`} data-day="${d}" ${d < today ? 'disabled' : d === o.date ? 'data-button aria-pressed="true"' : 'data-hollow=".05" data-round="22" aria-pressed="false"'} tabindex="${d === stop ? 0 : -1}" aria-label="${day(d)}">${w(String(i + 1), 'brown', 'data-fit')}</button>`).join('')}</div>`
+<div class="days" role="group" aria-label="Day">${['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(d => `<span class="week" aria-hidden="true">${w(d, 'cream')}</span>`).join('')}${days.map((d, i) => `<button type="button" ${i ? '' : `style="grid-column:${first + 1}"`} data-day="${d}" ${d < today ? 'disabled' : d === o.date ? 'data-button aria-pressed="true"' : 'aria-pressed="false"'} tabindex="${d === stop ? 0 : -1}" aria-label="${day(d)}">${w(String(i + 1), 'brown', 'data-fit')}</button>`).join('')}</div>`
 }
 const ASK = {
   occasion: o => ['Occasion', `<ul class="stack" role="radiogroup" aria-label="Occasion">${KINDS.map(k => choice('occasion', k, k === o.occasion)).join('')}</ul>`],
