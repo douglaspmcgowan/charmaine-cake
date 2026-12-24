@@ -37,18 +37,22 @@ def fondant():
 
 
 def frosting():
-    """The home page's knife (knife.py) on a board that joins itself: long level sweeps, each one twice right round like a cake on a turntable, so the blade meets its own track and no stroke starts or stops. Laid over each other twice. Calmer than home, because words lie on it."""
+    """The home page's knife (knife.py) on a board that joins itself: long level sweeps, each one twice right round like a cake on a turntable, so the blade meets its own track. Each is done twice, from opposite sides, and each lends the side away from its own start, so no stroke starts or stops anywhere. Laid over each other twice. Calmer than home, because words lie on it."""
     import knife, ctypes; blade = knife.lib(); so = f'{knife.WORK}/plough-{int(os.path.getmtime(knife.HERE + "/plough.c"))}.so'; ctypes.c_int.in_dll(ctypes.CDLL(so), 'WRAP').value = 1
     q = np.random.default_rng(29); h = (.10 + .012 * soft(1.1, 3) + .006 * soft(.4, 4)).astype(np.float32); c = knife.tone(.02 * soft(.9, 5)).astype(np.float32); Z = (.090 + .010 * soft(1.1, 7)).astype(np.float32); line = lambda n, sm: (lambda a: a / a.std())(gaussian_filter(q.standard_normal(n + 400), sm)[200:-200])
     at_ = lambda n, off: [(0, y) for y in (np.arange(n) + off + q.uniform(-.24, .24, n)) * TH / n]; rows = at_(8, 0) + at_(7, .5); order = np.r_[q.permutation(8), 8 + q.permutation(7)]
     for k, r in enumerate(order):
-        layer, y0 = rows[r]; w = q.uniform(1.30, 1.95); way = 1 if k % 2 else -1; L = 2 * TW; x0 = q.uniform(0, TW); M = round(2 * w / (1.6 * D)); u = np.linspace(-1, 1, M); fine = lambda s: line(M, s / (2 * w / M)); nick, other, broad = .6 * fine(.016) + .8 * fine(.045), .6 * fine(.016) + .8 * fine(.045), line(M, M / 7); N = 2 * int(TW / (D * .8)) + 1; R = N // 2 + 1; ring = lambda s: (lambda a: a / a.std())(gaussian_filter(q.standard_normal(R), s, mode='wrap')); wander, turn, jag = ring(90), ring(150), ring(26); ph, am = q.uniform(0, 6.28), q.uniform(.22, .55)
-        A = (.10 * (1 + .25 * broad).clip(.3)).astype(np.float32); B = knife.tone(.05 * broad + .025 * nick).astype(np.float32); prof0 = .006 * broad + .034 * step(.35, 1, np.abs(u)) ** 2; last = None
-        for i in range(N + 1):
-            v = i / N; x = x0 + way * TW * i / R; at = 2 * np.pi * (x - x0) / TW; p = (x, Y[0] + y0 + am * math.sin(at + ph) + .13 * math.sin(2 * at + 2.7 * ph)); th = math.pi / 2 + .10 * way * math.sin(at + ph + 1) + (q0 := .16 * math.sin(k * 2.3)); b_ = (math.cos(th), math.sin(th)); j = i % R
-            prof = (prof0 + .0032 * (nick * math.cos(.6 * turn[j]) + other * math.sin(.6 * turn[j])) + .007 * wander[j]).astype(np.float32)
-            if last: blade(h, c, Z, NX, NY, X[0], Y[0], D, *last[0], *p, *last[1], *b_, w * (1 + .022 * wander[j] + .010 * jag[j]), M, A, B, prof, .03, 2.5 * float(step(0, .22, v) * step(1, .78, v)))
-            last = p, b_
+        layer, y0 = rows[r]; w = q.uniform(1.30, 1.95); way = 1 if k % 2 else -1; L = 2 * TW; x0 = q.uniform(0, TW); M = round(2 * w / (1.6 * D)); u = np.linspace(-1, 1, M); fine = lambda s: line(M, s / (2 * w / M)); nick, other, broad = .6 * fine(.016) + .8 * fine(.045), .6 * fine(.016) + .8 * fine(.045), line(M, M / 7); R = int(TW / (D * .8)); ring = lambda s: (lambda a: a / a.std())(gaussian_filter(q.standard_normal(R), s, mode='wrap')); wander, turn, jag = ring(90), ring(150), ring(26); ph, am = q.uniform(0, 6.28), q.uniform(.10, .28)
+        A0 = (.10 * (1 + .25 * broad).clip(.3)).astype(np.float32); B0 = knife.tone(.05 * broad + .025 * nick).astype(np.float32); prof0 = .006 * broad + .034 * step(.35, 1, np.abs(u)) ** 2; tilt = .16 * math.sin(k * 2.3); done = []
+        for half in (0, R // 2):
+            hh, cc, A, B, last = h.copy(), c.copy(), A0.copy(), B0.copy(), None
+            for i in range(half, half + 2 * R + 1):
+                x = x0 + way * TW * i / R; at = 2 * np.pi * (x - x0) / TW; p = (x, Y[0] + y0 + am * math.sin(at + ph) + .08 * math.sin(2 * at + 2.7 * ph)); th = math.pi / 2 + .10 * way * math.sin(at + ph + 1) + tilt; b_ = (math.cos(th), math.sin(th)); j = i % R
+                prof = (prof0 + .0032 * (nick * math.cos(.6 * turn[j]) + other * math.sin(.6 * turn[j])) + .007 * wander[j]).astype(np.float32)
+                if last: blade(hh, cc, Z, NX, NY, X[0], Y[0], D, *last[0], *p, *last[1], *b_, w * (1 + .022 * wander[j] + .010 * jag[j]), M, A, B, prof, .03, 2.5 * float(step(0, .4, (i - half) / R)))
+                last = p, b_
+            done.append((hh, cc))
+        far = np.abs((X - x0 + TW / 2) % TW - TW / 2) / TW; m = step(.14, .36, far)[None].astype(np.float32); h, c = (done[1][n] + (done[0][n] - done[1][n]) * (m if n == 0 else m[..., None]) for n in (0, 1)); h = h.astype(np.float32); c = c.astype(np.float32)
         for _ in range(2): gy, gx = np.gradient(h, D); a = WG(step(.45, 1.5, WG(np.hypot(gx, gy), .012 / D)), .02 / D); h = (h + (WG(h, .03 / D) - h) * a).astype(np.float32)
     h = WG(h, .007 / D).astype(float); h -= WG(h, 1.2 / D); return h, np.clip(c, 0, 1).astype(float)
 

@@ -48,6 +48,8 @@ Every part below has a name, a frosting form and a fondant form, and the same sm
 | How a hand lifts a cake away and sets one down | `js/turns/hands.js` | | | shared by both page changes |
 | Ways of making | `assets/make/NNN-WAY.mp4` | | | job C, listed by `makes.js` |
 
+**How letters arrive** (`hands()` in `web/js/words.js`, `WORDV`/`WORDF` in `web/js/shaders.js`): knife-cut letters are brought from in front one at a time, small ones in threes, at uneven gaps. Each one's shadow draws in as it comes down, one edge touches first, it is laid flat, and a fingertip presses it twice. Piped lines follow the nozzle's real path (`path` in `index.json`), so the end of the rope is round while it is being piped. The curves are simplified from `assets/words/arrivals.json`.
+
 ### Page changes
 
 A page change module exports `{ name, way, dur, dir(origin, w), hit(ctx, x, y), carry(ctx, item, k), arrive(e, o) }`.

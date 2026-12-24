@@ -29,7 +29,7 @@ function run(text, tone) {
 }
 
 export async function open(gfx, name) {
-  G = gfx; style = name; if (own) { G.drop(own.ink, own.cast); own = null } for (const s of [...Object.values(sets), ...lines.values()]) G.drop(s.ink, s.cast); sets = {}; lines = new Map()
+  G = gfx; style = name; if (own) { G.drop(own.ink, own.cast); own = null } for (const s of [...Object.values(sets), ...lines.values()]) { G.drop(s.ink, s.cast); if (s.when) G.drop(s.when) } sets = {}; lines = new Map()
   try { await document.fonts.load(`800 40px ${FACE}`) } catch { }
   if (HAVE.words?.includes(name)) await load(name)
 }
@@ -43,9 +43,17 @@ async function load(name) {
     const pairs = {}; let gap = 0, m = 0; for (const [p, row] of Object.entries(a.pairs)) { pairs[p] = {}; let sum = 0, n = 0; for (const [q, d] of Object.entries(row)) if (d > 0) { pairs[p][q] = d / 120; if (/[A-Z0-9]/.test(q)) { sum += d / 120; n++ } } if (row[' '] && n) { gap += row[' '] / 120 - sum / n; m++ } glyphs.get(p)?.forEach(g => { g.adv = n ? sum / n : g.w }) } sets[tone] = { ...await pair(t.file, w, h), glyphs, pairs, brown: tone === 'brown', space: m ? gap / m : .42, tint: t.tint }
   }))
   await Promise.all(Object.entries(index[name] || {}).flatMap(([text, e]) => e.big ? [['cream', text, e.big]] : e.brown && text === 'See the cakes' ? [['brown', text, e.brown]] : []).map(async ([tone, text, e]) => {
-    const [w, h] = e.px, c = e.cap, set = { ...await pair(e.file, w, h), tint: e.tint, brown: tone === 'brown', adv: (e.ink[1] - e.ink[0]) / c }, y = 1 - e.baseline[0] / c, x0 = -e.ink[0] / c, P = (l, r, t0, t1) => ({ set, uv: [l, 0, r, 1], x: x0 + l * e.size[0] / c, y, w: (r - l) * e.size[0] / c, h: e.size[1] / c, t0, t1 })
+    const [w, h] = e.px, c = e.cap, set = { ...await pair(e.file, w, h), tint: e.tint, brown: tone === 'brown', caps: e.long && e.long / c, rate: e.long && .115 * c / e.long, adv: (e.ink[1] - e.ink[0]) / c }, y = 1 - e.baseline[0] / c, x0 = -e.ink[0] / c, P = (l, r, t0, t1) => ({ set, uv: [l, 0, r, 1], x: x0 + l * e.size[0] / c, y, w: (r - l) * e.size[0] / c, h: e.size[1] / c, t0, t1 })
+    if (e.path) set.when = timed(e, w, h)
     set.pieces = e.pieces ? e.pieces.map((p, i) => { const L = e.pieces, l = i ? (L[i - 1][3] + p[1]) / 2 / w : 0, r = i < L.length - 1 ? (p[3] + L[i + 1][1]) / 2 / w : 1; return P(l, r, p[0] * .8, p[0] * .8 + .2) }) : [P(0, 1, 0, 1)]; lines.set(tone + spell(text), set)
   }))
+}
+// when each spot of a piped line is covered, from the nozzle's own path: the first moment the round end of the rope reaches it
+function timed(e, w, h) {
+  const W = w >> 1, H = h >> 1, z = e.u / 2, m = new Float32Array(W * H).fill(9), near = m.slice(), put = (t, x, y, r) => { const R = r * 2.4, x0 = Math.max(0, Math.floor(x - R)), x1 = Math.min(W - 1, Math.ceil(x + R)), y0 = Math.max(0, Math.floor(y - R)), y1 = Math.min(H - 1, Math.ceil(y + R)); for (let j = y0; j <= y1; j++) for (let i = x0; i <= x1; i++) { const d = Math.hypot(i + .5 - x, j + .5 - y), q = j * W + i, k = d < r ? 0 : d / r; if (d < R && (k < near[q] || !k && t < m[q])) { m[q] = t; near[q] = k } } }
+  const P = e.path, on = t => !e.strokes || e.strokes.some(s => t >= s[0] - 1e-4 && t <= s[1] + 1e-4); for (let k = 0; k < P.length; k++) { const a = P[k], b = P[k + 1]; put(a[0], a[1] * z, a[2] * z, a[3] * z); if (!b || !on((a[0] + b[0]) / 2)) continue; const n = Math.ceil(Math.hypot(b[1] - a[1], b[2] - a[2]) * z * 3); for (let i = 1; i < n; i++) { const f = i / n; put(...a.map((v, q) => (v + (b[q] - v) * f) * (q ? z : 1))) } }
+  for (let pass = 0; pass < 14; pass++) { const o = m.slice(); for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) if (o[j * W + i] > 2) { let c = 9; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const v = i + a < 0 || i + a >= W ? 9 : o[(j + b) * W + i + a] ?? 9; c = Math.min(c, v) } if (c < 2) m[j * W + i] = c + .0015 } }       // carried on past the edges, for the shade
+  const d = new Float32Array(W * H * 4); for (let i = 0; i < m.length; i++) d[i * 4] = Math.min(m[i], 1); const t = G.texture(W, H, { half: true }); G.gl.bindTexture(G.gl.TEXTURE_2D, t); G.gl.texSubImage2D(G.gl.TEXTURE_2D, 0, 0, 0, W, H, G.gl.RGBA, G.gl.FLOAT, d); return t
 }
 export function measure(text, tone) { const l = lines.get(tone + spell(text)); return l ? l.adv : run(text, tone).w }
 export const stops = text => run(text, 'brown').at                                   // where each letter starts, for the mark that shows where typing goes
@@ -54,6 +62,14 @@ export function pieces(text, tone) {
   // no two letters sit quite alike: a little turned, raised and larger or smaller, the same each time for the same text
   const seed = [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 9973, 7), cut = setting(), [turn, up, size] = cut ? [1.2, .015, .02] : [.8, .012, .015], some = (i, k) => Math.max(-2, Math.min(2, (rnd(seed + i * 3.1 + k) + rnd(seed + i * 5.7 + k + 9) + rnd(seed + i * 7.3 + k + 21) - 1.5) * 2))
   return out.map(([set, g, x, i], k) => { const dot = /[.,]/.test(s[i]), z = 1 + (dot ? 0 : some(i, 40) * size); return { set, turn: dot ? 0 : some(i, 0) * turn / 57.3, uv: g.uv, x: x + g.x + g.w * (1 - z) / 2, y: 1 + (g.y - 1) * z + (dot ? 0 : some(i, 80) * up), w: g.w * z, h: g.h * z, t0: k / n, t1: (k + 1) / n, i } })
+}
+// how a text is put on by hand: when each letter is, and how long it all takes. Sets t0 and t1 (0 to 1 of dur) on the pieces of its rows.
+// Piped: along its length. Knife cut: letters are brought one at a time, small ones three at a time, never evenly, and each is laid and pressed
+export function hands(rows, cap) {
+  const big = cap > 30, all = rows.flatMap(r => r.pieces), chars = rows.reduce((s, r) => s + r.text.length, 0), n = rows.length
+  if (!setting()) { const caps = rows.reduce((s, r) => s + (r.pieces[0]?.set.caps ?? r.text.length * 2.2), 0), dur = big ? Math.min(1.7, .30 + .058 * caps) : Math.min(.9, .2 + .034 * chars); return { dur, step: dur * (big ? .72 : .22) } }
+  const each = big ? 1 : .62, few = big ? 1 : 3; let t = 0; const at = all.map((p, i) => { if (i && i % few === 0) t += (big ? .13 : .05) * (.55 + .9 * rnd(i * 3.3 + chars)); return t + (few > 1 ? (i % few) * .012 : 0) }), k = Math.min(1, (big ? 1.1 : .5) / (t || 1)), dur = t * k + .03 + each
+  let i = 0; rows.forEach((r, j) => { r.pieces = r.pieces.map(p => { const a = at[i] * k; i++; return { ...p, own: rnd(i * 5.1 + chars), t0: a / dur * n - j, t1: (a + each) / dur * n - j } }) }); return { dur, step: big ? t * k * .9 + .1 : dur * .2 }        // stage.js spreads the rows over the time; here they share it
 }
 // break a text into lines no wider than max (capitals 1 high), as even as they can be
 export function wrap(text, max, tone) {
