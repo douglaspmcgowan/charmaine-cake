@@ -1,0 +1,3 @@
+stroke([[.4,6.3],[3.4,6.3]],.7,1);const a=TOUCH.read();const o={};const q=(x,y,k)=>+a[(y*312+x)*4+k].toFixed(4);for(const [n,k] of [['h',0],['a',3]]){o[n]=[];for(let x=90;x<130;x++)o[n].push(q(x,504,k))}o.cross=[];for(let y=484;y<526;y++)o.cross.push(q(120,y,0));
+const N=312,c=.0125;o.fold=[];for(let y=300;y<670&&o.fold.length<6;y++)for(let x=2;x<310;x++){const g=(X,Y,k)=>a[(Y*N+X)*4+k],xx=(g(x+1,y,1)-g(x-1,y,1))/2/c,xy=(g(x+1,y,2)-g(x-1,y,2))/2/c,yx=(g(x,y+1,1)-g(x,y-1,1))/2/c,yy=(g(x,y+1,2)-g(x,y-1,2))/2/c;if((1-xx)*(1-yy)-xy*yx<=0&&o.fold.length<6){o.fold.push([x,y,xx,xy,yx,yy].map(v=>+v.toFixed(2)))}}
+await shot('line');return o
