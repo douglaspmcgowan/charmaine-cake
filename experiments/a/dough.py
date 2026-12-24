@@ -54,7 +54,7 @@ def solid(mid, col, T=T, k=3, size=None, tops=None, mat=None, smooth=.6, name='s
     C = np.dstack([map_coordinates(m[..., c].astype(float), [V, U], order=3, mode='nearest') for c in range(3)]); dv, du = np.gradient(C, v, axis=0), np.gradient(C, u, axis=1); N = np.cross(du, dv); N /= np.linalg.norm(N, axis=-1, keepdims=True) + 1e-9
     d = np.minimum(np.minimum(U, nx - 1 - U) * Lx / (nx - 1), np.minimum(V, ny - 1 - V) * Ly / (ny - 1)); r = np.sqrt(np.clip(1 - np.clip(1 - d / (T / 2), 0, 1) ** 2, 0, 1))[..., None] * T / 2
     top, bot = C + N * r, C - N * r
-    if tops is not None: top = tops(top, U / (nx - 1), V / (ny - 1))
+    if tops is not None: old = top.copy(); top = tops(top, U / (nx - 1), V / (ny - 1)); bot = bot + top - old
     return skins(top, bot, col(top, U / (nx - 1), V / (ny - 1)), mat or scene.icing('fondant'), name)
 def skins(top, bot, c, mat, name='sheet'):
     ny, nx = top.shape[:2]; n = ny * nx; i = np.arange(n).reshape(ny, nx); j = i + n; j[0], j[-1], j[:, 0], j[:, -1] = i[0], i[-1], i[:, 0], i[:, -1]; q = lambda i: np.stack([i[:-1, :-1], i[:-1, 1:], i[1:, 1:], i[1:, :-1]], -1).reshape(-1, 4); F = np.r_[q(i), q(j)[:, ::-1]].astype(np.int32); Q = np.r_[top.reshape(-1, 3), bot.reshape(-1, 3)].astype(f32)
@@ -68,9 +68,19 @@ def pink():
 def board(u):
     """Bare board, running on past the picture so the lamps never see an edge."""
     sheet(u, np.broadcast_to(BOARD, u.shape + (3,)), 'fondant', 5)
-def spray(t, h=None):
-    """How much yellow is on the button after t of the spraying (0 to 1): three light passes to and fro, each a soft cloud."""
-    out = np.zeros(GX.shape); bx, by, hw, hh = BUTTON; d = np.zeros(GX.shape)
-    for k in range(3):
-        p = np.clip(t * 3 - k, 0, 1); way = 1 if k % 2 == 0 else -1; head = bx + way * (-hw - .5 + (2 * hw + 1.0) * p); d += np.clip(.5 + way * (head - GX) / .55, 0, 1) ** 1.5 * (.9 + .35 * soft(.35, 70 + k)) * np.exp(-((GY - by - .10 * (1 - k)) / .42) ** 2) if p > 0 else 0
-    return np.clip(1 - np.exp(-1.6 * d), 0, 1) if t < 1 else np.ones(GX.shape)
+def no_pad(h, grow=.16):
+    """The finished icing as it would lie if nothing were under it where the button goes."""
+    q = h[::4, ::4].copy(); hole = pill(*BUTTON)[::4, ::4] < grow; q[hole] = np.interp(GY[::4, ::4][hole], [-4., -2.3], [-.04, .05]); 
+    for _ in range(4000): m = (np.roll(q, 1, 0) + np.roll(q, -1, 0) + np.roll(q, 1, 1) + np.roll(q, -1, 1)) / 4; q[hole] = m[hole]
+    f = map_coordinates(q, [np.arange(h.shape[0])[:, None] / 4 + 0 * GX, np.arange(h.shape[1])[None] / 4 + 0 * GX], order=1, mode='nearest'); return np.where(pill(*BUTTON) < grow, f, h)
+def button(t, h, col, ground):
+    """A lump of yellow fondant is set on the sheet and pressed out, left end first, until it is the button. t: 0 in the air, .2 landed, 1 finished. The dough is the same amount all through. ground: heights it sits on."""
+    bx, by, hw, hh = BUTTON; e = .05; go = lambda a, b: float(step(a, b, t)); l, r, w = go(.24, .56), go(.52, .90), go(.30, .95); done = go(.80, 1.); up = 1.5 * (1 - np.clip(t / .2, 0, 1) ** 1.6)
+    xl, xr, hy = bx - .60 - (hw + e - .60) * l, bx + .66 + (hw + e - .66) * r, .33 + (hh + e - .33) * w; rho = np.r_[np.linspace(0, .8, 28), 1 - .2 * np.cos(np.linspace(0, np.pi / 2, 22))[1:]]
+    mid, half = (xl + xr) / 2, (xr - xl) / 2; q = np.linspace(0, 1, 361) * (4 * (half - hy) + 2 * np.pi * hy); a, k = half - hy, np.pi * hy                                  # walk round the outline: right end, top, left end, foot
+    right, topside, left = q < k, (q >= k) & (q < k + 2 * a), (q >= k + 2 * a) & (q < 2 * k + 2 * a); u = np.where(right, q / hy - np.pi / 2, np.where(topside, np.pi / 2, np.where(left, (q - 2 * a) / hy - np.pi / 2, 1.5 * np.pi))); axis = mid + np.where(right, a, np.where(topside, a - (q - k), np.where(left, -a, -a + (q - 2 * k - 2 * a)))); c, s = np.cos(u), np.sin(u)
+    lump = 1 + (.03 * np.sin(2 * u + 1) + .02 * np.sin(5 * u)) * (1 - done); R = rho[:, None]; px = mid + (axis - mid) * R + hy * c * R * lump; py = by + hy * s * R * lump
+    side = step(-.35, .35, (px - mid) / half); tall = (.50 * (1 - l) + .20 * l) * (1 - side) + (.50 * (1 - max(r, .25 * l)) + .20 * max(r, .25 * l)) * side; dome = (1 - R ** (2.3 + 5 * w)) .clip(0) ** .5; g = at(ground, px, py); rim = .30 * tall * (1 - done); top = g + rim + (tall - rim) * dome + up; dent = .035 * np.exp(-((px - (xl + .55)) / .35) ** 2 - ((py - by) / .22) ** 2) * l * (1 - go(.6, .9)) + .03 * np.exp(-((px - (xr - .5)) / .33) ** 2 - ((py - by - .03) / .2) ** 2) * r * (1 - done)
+    top = top - dent; end = at(h, px, py) + .003; top = top + (end - top) * done; tuck = 1 - .10 * (1 - done) * R ** 2; low = g + up + rim * R ** 6 - .01 * done; low[-1] = top[-1]; bot = np.dstack([mid + (px - mid) * np.where(R < 1, tuck, 1), by + (py - by) * np.where(R < 1, tuck, 1), low]); y = np.dstack([np.minimum(at(col[..., i], bx + 0 * px, py * 0 + by), 1) for i in range(3)])
+    # a disc drawn as two skins, closed at the rim
+    n = len(rho); top3, bot3 = np.dstack([px, py, top]), bot; P = np.r_[top3, bot3[::-1][1:]]; return mesh(P, np.r_[y, y[::-1][1:]], scene.icing('fondant'), 'button')

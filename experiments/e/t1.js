@@ -1,4 +1,4 @@
-await shot('0rest');
-if(TOUCH.X.kind=='frosting'){stroke([[.4,3.2],[1.6,3.0],[3.4,3.3]],.35);stroke([[.5,6.2],[1.2,6.0],[2,6.3],[3,6.1]],1.4);stroke([[.8,1.0],[1.3,1.9],[1.6,2.4]],.4);stroke([[3.4,5.9],[2.9,5.0],[2.4,4.6]],.6);stroke([[.3,4.0],[.5,5.2],[1.5,5.75],[2.4,5.6]],.7)}
-else{stroke([[.4,6.2],[1.2,6.0],[2,6.3]],1.0);stroke([[.8,2.9],[2.6,2.95]],.5,1)}
-await shot('1five');const s=stats();if(TOUCH.hand)TOUCH.up();wait(13);await shot('2later');return [s,stats()]
+stroke([[.5,6.35],[2.0,6.2],[3.3,6.3]],.6);
+stroke(Array.from({length:30},(_,i)=>{const a=i/29*2.6;return [.75+.35*Math.cos(a*1.1+2.2)+i*.004,3.1+i*.045]}),1.0);
+stroke([[2.75,3.0],[3.55,3.15],[2.95,3.75]],.7);
+await shot('fresh');const s=stats();wait(1.2,1/20);await shot('melt');return s

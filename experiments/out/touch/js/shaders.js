@@ -1,6 +1,6 @@
 // shaders.js: the icing as a material, in page units (one unit is 100 css pixels, y runs down the page).
-// The state is one small picture: r is how high the icing now stands above or below where it was laid, g and b how far the icing
-// here has been carried, a how much of the old surface has been scraped away.
+// The state is one small picture: r is how far the icing has been pressed down, g and b how far it has been carried, and a, for
+// frosting, the soft lip squeezed up beside a stroke, which melts; for fondant, the deepest it has been dented.
 export const VS = `#version 300 es
 in vec2 q;out vec2 v;void main(){v=q*.5+.5;gl_Position=vec4(q,0.,1.);}`
 const HEAD = `#version 300 es
@@ -15,28 +15,22 @@ vec2 out_(vec2 p){float e=.03;vec2 g=vec2(away(p+vec2(e,0.))-away(p-vec2(e,0.)),
 `
 export const STEP = HEAD + `out vec4 o;
 uniform sampler2D s;uniform vec4 seg,tool,extra;uniform float dt,heal,relax;uniform vec4 lean;
-// seg: from, to. tool: half width, depth, pressure (0 when only settling), distance travelled. extra: this stroke's own number, load left, -, -
+// seg: from, to. tool: half width, depth, pressure (0 when only settling), -. extra: depth and half width where this piece starts, -, -
 vec4 S(vec2 p){return texture(s,p/P);}
-float ridge(float u,float along,float id){return .55*n2(vec2(u*5.5+id*13.,along*1.1))+.45*n2(vec2(u*12.+id*31.,along*1.7+9.));}
 void main(){vec2 p=v*P,c1=P/vec2(textureSize(s,0));vec4 c=S(p);float sd=away(p);vec2 n=out_(p);float foot=texture(field,p/P).g;
  if(tool.z>0.){vec2 a=seg.xy,b=seg.zw,d=b-a;float L=length(d);vec2 dir=L>1e-4?d/L:vec2(0.,1.),side=vec2(-dir.y,dir.x);float k=L>1e-4?clamp(dot(p-a,dir)/L,0.,1.):0.;vec2 near=a+d*k,off=p-near;float w=tool.x,on=tool.z;
   if(fr>.5){
-   float run=clamp(dot(p-a,dir)/max(L,1e-3),-4.,1.),deep=mix(extra.z,tool.y,run);w=mix(extra.w,tool.x,run);float r=length(off)/w+.11*n2(p*5.3+extra.x)+.05*n2(p*13.),u=dot(p-a,side)/w;
-   float go=tool.w+dot(p-a,dir),ease=smoothstep(-.05,.30,go),load=extra.y*exp(-max(go,0.)/.16),ri=ridge(u,go,extra.x)*smoothstep(0.,.01,L);
-   // what the blade touches goes with it, more under some hairs of the blade than others
-   float hair=clamp(.5+.75*n2(vec2(u*2.8+extra.x*7.,go*.9))+.40*n2(vec2(u*6.+extra.x*3.,go*1.3)),0.,1.);vec2 pull=d*smoothstep(1.35,.40,r)*mix(.22,.92,hair)*min(1.,.45+on*.55);float room=length(c.gb+pull)/mix(.26,.52,hair);if(dot(pull,c.gb)>0.)pull*=1.-smoothstep(.05,1.,room);
-   float into=max(0.,-dot(pull,n))*smoothstep(.20,.02,sd);pull+=n*into;pull*=smoothstep(-.03,.07,sd);
-   c.gb=S(p-pull).gb+pull;
-   // the blade takes off whatever stands above it, leaving walls as steep as the paste can hold, and fills a little of what lies below
-   float target=-deep*ease*(1.-.45*u*u)*(1.+.14*n1(go*1.4+extra.x*5.))+load*deep*1.25+deep*.20*ri+.0035*ri,wall=target+max(0.,r-.80)*w*.95;
-   float ahead=L>1e-4?smoothstep(-.045,.0,dot(p-a,dir)):1.;if(c.r>wall)c.r=mix(c.r,wall,.97*on*ahead);else c.r=mix(c.r,target,.62*on*ahead*smoothstep(1.0,.75,r));   // only from the blade forward: behind it the work is done
-   float tone=.5+.5*clamp(.8*n2(vec2(u*1.6+extra.x*5.,go*.8))+.5*n2(vec2(u*7.+extra.x*9.,go*1.1)),-1.,1.);c.a=mix(c.a,.7+.3*tone,ahead*smoothstep(1.04,.84,r+.06*ri)*smoothstep(0.,.6,on));
-   // what comes off is squeezed out at the sides. It is laid by the length, so it comes out the same however the stroke is cut up
-   float al=dot(p-a,dir),lay=smoothstep(-.3*w,.3*w,al)-smoothstep(-.3*w,.3*w,al-L),au=abs(u)+.10*n2(p*5.3+extra.x)+.05*n2(p*13.);
-   if(lay>0.){vec2 q=p-side*(u-sign(u)*.5)*w+dir*(1.35*w-al);float dug=clamp(S(q).r+deep,0.,.12)*on*ease;c.r+=lay*dug*.95*exp(-sq((au-1.14)/(au>1.14?.34:.14)))*.72*(1.+.5*n1(go*6.+sign(u)*20.+extra.x))*smoothstep(.12,.03,c.r);}
-   c.r+=into*foot*1.6*smoothstep(.17,.05,c.r);
+   float deep=mix(extra.x,tool.y,k);w=mix(extra.y,tool.x,k)*(1.+.07*n2(p*1.7));float r=length(off)/w;
+   // first the finger smooths whatever is under it, so strokes run together instead of stacking up
+   vec4 av=vec4(0.);for(int i=0;i<8;i++){float t=float(i)*.7854;av+=S(p+vec2(cos(t),sin(t))*(i%2==0?.125:.06));}av*=.125;c=mix(c,av,(1.-exp(-(L/.07+on*.15)))*smoothstep(2.1,.6,r)*smoothstep(-.02,.08,sd));
+   // then it leaves one round hollow. Taking the lower of the two makes the pieces of a stroke one shape, round at both ends
+   float q=clamp(1.-r*r,0.,1.),dug=smoothstep(-.035,-.004,c.r);c.r=min(c.r,-deep*q*sqrt(q));
+   // what it pushes aside stands as a low lip, not where the icing is already pressed down, higher against the foot of the cake
+   float lip=min(.024,deep*.36)*exp(-sq((r-1.20)/.27))*dug*(1.+1.2*foot*smoothstep(.16,.04,sd));c.a=max(c.a*smoothstep(.72,1.12,r),lip);
+   // and the icing goes a little way with it, never far, never into the cake
+   vec2 pull=d*exp(-r*r*.75)*.8;pull+=n*max(0.,-dot(pull,n))*smoothstep(.20,.02,sd);float far=length(c.gb+pull);if(dot(pull,c.gb)>0.)pull*=1.-smoothstep(.03,.10,far);c.gb+=pull*smoothstep(-.03,.07,sd);c.gb*=min(1.,.10/max(length(c.gb),1e-4));
   }else{
-   float r=length(off)/w,dip=-tool.y*exp(-r*r*1.5);c.r=mix(c.r,min(c.r,dip),.30*on);c.a=max(c.a,-c.r);                                  // fondant only dents; the stretch is drawn from where the finger is
+   float r=length(off)/w,dip=-tool.y*exp(-r*r*1.5);c.r=mix(c.r,min(c.r,dip),.30*on);c.a=max(c.a,-c.r);          // fondant only dents; the stretch is drawn from where the finger is
    }
  }
  if(tool.z>0.){o=c;return;}                                                                              // settling looks at the neighbours, so it gets passes of its own
@@ -45,36 +39,33 @@ void main(){vec2 p=v*P,c1=P/vec2(textureSize(s,0));vec4 c=S(p);float sd=away(p);
  float hold=fr>.5?.62:.40;vec4 over=sign(df)*max(abs(df)-hold*c1.x,0.);c.r+=.13*dot(over,vec4(1.));       // too steep to stand: it slides
  float bend=dot(df,vec4(1.)),lim=.012;c.r+=.10*sign(bend)*max(abs(bend)-lim,0.);                         // and too sharp a crease melts
  if(fr<.5){float keep=-min(c.a*.42,.040);c.r=mix(c.r,keep,relax*(1.-exp(-dt*.55)));c.gb*=exp(-dt*1.2);}
- // the carried icing may be stretched, never folded: where it is close to folding it evens out
- vec2 dx=(R.gb-l.gb)/(2.*c1.x),dy=(e.gb-t.gb)/(2.*c1.y);float det=(1.-dx.x)*(1.-dy.y)-dx.y*dy.x,big=dot(dx,dx)+dot(dy,dy);vec2 av=.25*(l.gb+R.gb+t.gb+e.gb);if(det<.3||big>7.)av=.5*av+.125*(S(p+2.5*ex+ey).gb+S(p-2.5*ex-ey).gb+S(p+2.5*ey-ex).gb+S(p-2.5*ey+ex).gb);
- c.gb=mix(c.gb,av,clamp(smoothstep(.26,.06,det)+smoothstep(7.,20.,big),0.,1.)*.7);
- if(heal>0.){float nl=max(texture(field,p/P).b,texture(field,(p-c.gb)/P).b);c.gb*=exp(-dt*heal*nl);c.gb=mix(c.gb,av,.05*nl*heal);}
+ if(fr>.5){c.gb=mix(c.gb,.25*(l.gb+R.gb+t.gb+e.gb),.30);c.a+=.12*dot((vec4(l.a,R.a,t.a,e.a)-c.a)*wall,vec4(1.));c.a*=exp(-dt*2.8);c.r*=exp(-dt*relax);c.gb*=exp(-dt*heal);}
  if(lean.z>0.){float push=dot(n,lean.xy);float band=smoothstep(.16,.03,sd)*smoothstep(-.06,.0,sd)*foot;c.r=mix(c.r,max(c.r,.040*max(push,0.)),band*lean.z*.35);}
- c.r=clamp(c.r,-.40,.17);if(sd<-.05)c=mix(c,vec4(0.,0.,0.,c.a),.0);o=c;}`
+ c.r=clamp(c.r,-.40,.17);o=c;}`
 
 // Everything passing (a finger resting on fondant, the button going in, the cake rocking) is added here and never stored. Out come the slope, the shade and what has been carried.
 export const LIVE = HEAD + `layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;
-uniform sampler2D s;uniform vec4 fin,pull,lean;uniform vec3 press;uniform float wr;uniform vec4 bow;uniform float heap;
+uniform sampler2D s;uniform vec4 fin,pull,lean;uniform vec3 press;uniform float wr;
 // fin: finger x, y, how far it is in, half width. pull: how far it drags the skin (x, y). press: button x, y, how far in. wr: strength of the tension wrinkles
 float pillow(vec2 p,float g){float k=mix(.37,.24,fr);vec2 d=abs(p-press.xy)-mix(vec2(1.31,.37),vec2(1.42,.43),fr)+k;return length(max(d,0.))+min(max(d.x,d.y),0.)-k;}
 float extra(vec2 p,float sd){float h=0.;
- if(heap>.001){vec2 d=p-bow.xy;float r=length(d);float f=dot(d,bow.zw)/max(r,1e-3);h+=heap*exp(-sq((r-.215-.03*n2(p*9.))/.055))*smoothstep(.15,.85,f)*smoothstep(-.02,.06,sd);}
  if(fin.z>0.){vec2 d=p-fin.xy;float r=length(d)/fin.w;float m=length(pull.xy);vec2 f=m>1e-4?pull.xy/m:vec2(0.,1.);float al=dot(d,f),ac=dot(d,vec2(-f.y,f.x));float lop=1.+.25*clamp(al/fin.w,-1.,1.)*min(1.,m*8.);
   h-=fin.z*(exp(-r*r*1.6)*.80+.20*exp(-r*r*.35))*lop;h+=fin.z*.10*exp(-sq((r-1.9)/.55));
-  if(wr>.001){float R=length(vec2(al,ac*.82)),A=al/max(R,1e-3);float x=(R-fin.w*.92)/.15*(1.+.22*n1(ac*4.+al*1.3+7.));float e=smoothstep(.0,1.,x)*exp(-x*.62)*smoothstep(.50,.97,A+.16*n1(ac*5.+3.))*(.65+.6*n2(p*4.+2.))*wr;float ph=x*3.1+1.5*n2(p*3.2)-ac*ac*2.;float cr=.5+.5*sin(ph);h+=e*.055*(cr*cr*cr-.3);
+  if(wr>.001){float R=length(vec2(al,ac*.82)),A=al/max(R,1e-3);float x=(R-fin.w*.92)/.15*(1.+.22*n1(ac*4.+al*1.3+7.));float e=smoothstep(.0,1.,x)*exp(-x*.62)*smoothstep(.50,.97,A+.16*n1(ac*5.+3.))*(.65+.6*n2(p*4.+2.))*wr;float ph=x*3.1+1.5*n2(p*3.2)-ac*ac*2.;float cr=.5+.5*sin(ph);h+=e*.080*(cr*cr*cr-.3);
    float y=(-al-fin.w*.9)/.5;if(y>0.)h+=wr*.010*smoothstep(0.,.5,y)*exp(-y*1.6)*sin(ac*30./(1.+y*.9)+n1(y*2.)*1.5)*exp(-ac*ac*9.);}}
  if(lean.z>.0){vec2 n=out_(p);float f=texture(field,p/P).g;h+=.035*dot(n,lean.xy)*f*exp(-sq((sd-.05)/.07))*lean.z;}
  return h;}
-float sunk(vec2 p){float h=0.;if(press.z>.001){float g=pillow(p,0.);h-=press.z*.060*smoothstep(.10,-.12,g);h+=press.z*.014*exp(-sq((g-.17)/.11));}return h;}
-float H(vec2 p){vec4 c=texture(s,p/P);return c.r+extra(p,away(p))+sunk(p);}
+float sunk(vec2 p){float h=0.;if(press.z>.001){float g=pillow(p,0.);h-=press.z*mix(.095*smoothstep(.10,-.12,g),.045*smoothstep(.16,-.22,g),fr);h+=press.z*(1.-fr)*.014*exp(-sq((g-.17)/.11));}return h;}
+float top(vec2 p){vec4 c=texture(s,p/P);return c.r+c.a*fr;}
+float H(vec2 p){return top(p)+extra(p,away(p))+sunk(p);}
 void main(){vec2 p=v*P;vec2 e=P/vec2(textureSize(s,0));vec4 c=texture(s,v);float h=H(p);
  float a=H(p-vec2(e.x,0.)),b=H(p+vec2(e.x,0.)),t=H(p-vec2(0.,e.y)),d=H(p+vec2(0.,e.y));vec2 g=vec2(b-a,d-t)/(2.*e);
- float hh=h-sunk(p);float oc=0.;for(int i=1;i<7;i++){float x=float(i*i)*.0045+.008;vec2 q=p+vec2(-.6,-.8)*x;oc=max(oc,(texture(s,q/P).r-hh-x*.62)/(.012+x*.30));}
- float ao=0.;for(int i=0;i<6;i++){float w=float(i)*1.047+.3;ao+=max(0.,texture(s,(p+.075*vec2(cos(w),sin(w)))/P).r-hh);}
- float shade=(1.-.42*clamp(oc,0.,1.))*(1.-min(.30,ao*.9));
+ float hh=c.r+c.a*fr;float oc=0.;for(int i=1;i<7;i++){float x=float(i*i)*.0045+.008;vec2 q=p+vec2(-.6,-.8)*x;oc=max(oc,(top(q)-hh-x*.62)/(.012+x*.30));}
+ float ao=0.;for(int i=0;i<6;i++){float w=float(i)*1.047+.3;ao+=max(0.,top(p+.075*vec2(cos(w),sin(w)))-hh);}
+ float shade=(1.-.42*clamp(oc,0.,1.))*(1.-min(.30,ao*.9));if(fin.z>0.){vec2 q=(p-fin.xy)/fin.w;shade*=1.-.9*fin.z*exp(-dot(q,q)*1.1);}
  vec2 D=c.gb;if(fin.z>0.){vec2 q=p-fin.xy;float r=dot(q,q)/(fin.w*fin.w);D+=pull.xy*exp(-r*.32)*smoothstep(-.02,.12,away(p));}
  if(press.z>.001){float g_=smoothstep(.35,-.1,pillow(p,0.));D-=(p-press.xy)*vec2(.014,.04)*press.z*g_;}
- o0=vec4(g,shade,h);o1=vec4(D,c.a,1.);}`
+ o0=vec4(g,shade,h);o1=vec4(D,mix(c.a,smoothstep(.0,.05,-c.r),fr),1.);}`
 
 export const CUBIC = `
 vec4 cub(sampler2D t,vec2 u){vec2 n=vec2(textureSize(t,0)),x=u*n-.5,f=fract(x);x-=f;vec2 f2=f*f,f3=f2*f,w0=(1.-f)*(1.-f)*(1.-f)/6.,w1=(4.-6.*f2+3.*f3)/6.,w3=f3/6.,w2=1.-w0-w1-w3,a=w0+w1,b=w2+w3,p=x-.5+w1/a,q=x+1.5+w3/b;p=(p+.0)/n;q=(q+.0)/n;
@@ -87,16 +78,16 @@ export const PAGE = HEAD + CUBIC + LAMP + `out vec4 o;
 uniform vec4 map;uniform sampler2D a0,a1,low,detail,over,pressed,shadow,slope;uniform float pressin;uniform vec2 rock;
 vec2 fold(vec2 u){return 1.-abs(mod(u,2.)-1.);}
 void main(){vec2 raw=gl_FragCoord.xy*map.xy+map.zw;vec2 u=fold(raw);float in_=step(0.,raw.x)*step(raw.x,1.)*step(0.,raw.y)*step(raw.y,1.);vec2 p=u*P;
- vec4 A=cub(a0,u),B=cub(a1,u);vec2 from=clamp((p-B.xy)/P,.0005,.9995);vec2 jx=dFdx(from),jy=dFdy(from),kx=dFdx(raw),ky=dFdy(raw);float thin=abs(jx.x*jy.y-jx.y*jy.x)/max(abs(kx.x*ky.y-kx.y*ky.x),1e-12);if(in_<.5)thin=1.;
- float worn=smoothstep(0.,.68,B.z)*mix(.0,.94,fr);
- vec3 soft=texture(low,u).rgb;vec3 c=soft*(mix(texture(detail,from).rgb,vec3(.5),worn)+.5)*(1.+worn*(clamp((B.z-.7)/.3,0.,1.)-.5)*vec3(.05,.13,.12));
+ vec4 A=cub(a0,u),B=cub(a1,u);vec2 from=clamp((p-B.xy)/P,.0005,.9995);
+ float worn=B.z*.25*fr;                                                         // the painted knife strokes show through, only softer
+ vec3 soft=texture(low,u).rgb;vec3 c=soft*(mix(texture(detail,from).rgb,vec3(.5),worn)+.5);
  vec4 t=texture(over,from);if(pressin>.001){float y=(from.y-.79)/(287./1688.);if(y>.0&&y<1.)t=mix(t,texture(pressed,vec2(from.x,y)),pressin*smoothstep(0.,.08,y)*smoothstep(1.,.92,y));}
- float gone=length(B.xy);if(fr>.5&&gone>.004){vec4 film=vec4(0.);float j0=.5+.35*n2(p*41.);for(int i=0;i<5;i++)film+=textureLod(over,(p-B.xy*(float(i)+j0)/5.)/P,1.5);t=mix(t,film*.2,smoothstep(.02,.20,gone)*.62);}
- t*=in_*mix(1.,(.18+.82*smoothstep(.02,.40,thin)),fr);c=c*(1.-t.a)+t.rgb;float over_=t.a*smoothstep(.10,.0,length(B.xy))*fr;
- vec2 g0=(texture(slope,u).rg-.5)*4.,g=A.xy*(1.-.62*over_);g/=1.+.35*length(g);vec3 r=lit(g0+g)/lit(g0);
+ t*=in_;c=c*(1.-t.a)+t.rgb*(1.-.07*pressin*smoothstep(.77,.81,from.y));float wetless=t.a*fr;
+ vec2 g0=(texture(slope,u).rg-.5)*4.;g0/=1.+fr*2.2*length(g0);                  // a slope already turned from the lamp must still show a new hollow
+ vec2 g=A.xy*(1.-.45*wetless);g/=1.+.35*length(g);vec3 r=lit(g0+g)/lit(g0);
  float wet=mix(.075,.19,fr);r=pow(clamp(r,vec3(.3),vec3(1.8)),mix(vec3(.55),vec3(.30,.66,.56),step(r,vec3(1.))));
  vec3 sh=mix(vec3(.80,.42,.48),vec3(1.),A.z);
- vec3 e=c*r*sh+max(shine(g0+g)-shine(g0),-.12)*wet*vec3(1.,.97,.95);
+ vec3 e=c*r*sh+max(shine(g0+g)-shine(g0),-.12)*wet*(1.-.85*wetless)*vec3(1.,.97,.95);
  vec2 su=u+(vec2(.55,.7)*A.w*.8-rock*.35)/P;e*=mix(vec3(1.),texture(shadow,su).rgb*1.25,in_);
  e+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.99,78.23)))*43758.5)-.5)/255.;o=vec4(e,1.);}`
 

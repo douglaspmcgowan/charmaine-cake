@@ -32,7 +32,7 @@ def sim():
         base = base + .13 * foot * ease((t - 2.2) / .5) * (1 - ease((t - 2.85) / .5))             # what slid off heaps up at the foot, then sinks into the lip
         fat = (.30 * (1 - up) ** .8 + .048) / DD; under = np.maximum(base, np.where(hit, near + dz, -9)); w = 2 * int(fat) + 1; env = gaussian_filter(maximum_filter(under, w), fat * .8) if w > 1 else under; env = env - (gaussian_filter(maximum_filter(base, w), fat * .8) - base) * (1 - ease((env - base) / .3)); tight = np.maximum(env, np.where(hit, near + dz, -9))      # thick icing bridges the gaps and hides the detail; as it is stretched it shows more
         wet = d > 0 if up < 1 and t < 1.0 else wet
-        obst = np.where(wet, tight + np.where(hit, rim, 0), -9.)
+        obst = np.where(wet & (tight > base + .015), tight + np.where(hit, rim, 0), -9.)
         # the sheet pulls itself flat over what holds it up; where nothing does, it sinks back under its own weight
         for _ in range(46): quiet = (np.roll(quiet, 1, 0) + np.roll(quiet, -1, 0) + np.roll(quiet, 1, 1) + np.roll(quiet, -1, 1)) / 4 * .97 + base * .03; m = (np.roll(h, 1, 0) + np.roll(h, -1, 0) + np.roll(h, 1, 1) + np.roll(h, -1, 1)) / 4; h = np.maximum(m * .97 + base * .03, obst)
         open_ = hit & (d <= 0); h = np.where(open_, np.minimum(h, near + dz - .02 - .5 * s01(-d * 1.5)), h); h = np.maximum(h, base * (1 - .0) - 9 * open_) if t < 3 else h

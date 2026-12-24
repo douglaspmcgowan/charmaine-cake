@@ -69,7 +69,7 @@ class Canvas:
         more = min(end + 12, len(k.sg)); old, oc = o.strip(k, a, more)
         if k.seen: n = min(len(k.seen[0]), len(old)); old[:n], oc[:n] = k.seen[0][:n], k.seen[1][:n]                # just ahead of the blade it uses what it saw before, not the edge of what it has laid
         k.seen = old[end - a:].copy(), oc[end - a:].copy(); old, oc = old[:end - a], oc[:end - a]
-        new, nc = old.copy(), oc.copy(); hid = np.zeros(old.shape, np.float32); uu, w = k.uu, k.w; core = np.abs(uu) < .85; ends = [np.argmin(np.abs(uu + .95)), np.argmin(np.abs(uu - .95))]; edge = [np.abs(uu + .88) < .08, np.abs(uu - .88) < .08]; low = gaussian_filter1d(old, w / DS * .25, axis=1, mode='nearest'); 
+        new, nc = old.copy(), oc.copy(); hid = np.zeros(old.shape, np.float32); uu, w = k.uu, k.w; core = np.abs(uu) < .85; ends = [np.argmin(np.abs(uu + .95)), np.argmin(np.abs(uu - .95))]; edge = [np.abs(uu + .88) < .08, np.abs(uu - .88) < .08]; low = gaussian_filter1d(old, w / DS * .25, axis=1, mode='nearest');
         if k.ref is None: k.ref = np.percentile(old[: int(.5 / DS)][:, core], 55)
         for n in range(end - a):
             i = a + n; s = k.sg[i]; f = old[n]; here = np.percentile(f[core], 55); cap = k.level + .45 * (1 - step(0, .55, s)); k.ref += (min(here, cap) - k.ref) * DS / .22; J = np.clip(1 - np.interp(s, k.s, k.bend) * k.u, .02, 5); q = k.q; v = np.clip(s / k.L, 0, 1); up = step(k.L - .28, k.L - .03, s)
@@ -100,10 +100,10 @@ class Canvas:
             if k.i <= 0 or k.i >= len(k.sg): continue
             W_ = k.near(k.sg[k.i] - .75, k.sg[k.i] + 1.4)
             if not W_: continue
-            s0 = k.sg[k.i]; S, s, u = W_; q = gaussian_filter1d(k.q, .13 * k.w / DS) * (1 + .16 * k.fold[k.i]); size = step(-.10, .25, s0) * step(k.L + .02, k.L - .45, s0) ** .5; A = np.sqrt(np.maximum(q, 0) * k.wave) * size * np.clip(1 - (np.abs(k.uu) / 1.22) ** 4, 0, 1) ** .6; A = gaussian_filter1d(A, 8); B = 1.05 * gaussian_filter1d(A * (1 + .10 * k.lumps[k.i]), 5) + .02
+            s0 = k.sg[k.i]; S, s, u = W_; q = gaussian_filter1d(k.q, .13 * k.w / DS) * (1 + .16 * k.fold[k.i]); size = step(-.10, .25, s0) * step(k.L + .02, k.L - .45, s0) ** .5; A = np.sqrt(np.maximum(q, 0) * k.wave) * size * np.clip(1 - (np.abs(k.uu) / 1.12) ** 4, 0, 1); A = gaussian_filter1d(A, 8); B = 1.05 * gaussian_filter1d(A * (1 + .10 * k.lumps[k.i]), 5) + .02
             m = (s > s0 - .75) & (s < s0 + B.max() + .02) & (np.abs(u) < min(1.35, k.reach) * k.w); x = (u[m] - k.u[0]) / DS; crest = .34 * B + .07 * k.w * gaussian_filter1d(k.fold[k.i], 8); a, b, zb, cr = (np.interp(x, np.arange(len(k.u)), v) for v in (A, B, k.zb, crest)); d = s[m] - s0 - cr; b = np.maximum(b - cr, .02); f = h[S][m]
-            ahead = np.sqrt(np.clip(1 - (np.clip(d, 0, 9) / b) ** 2, 0, 1)); back = 1 - step(0, 1, np.clip(-d, 0, 9) / (.07 + .85 * a)); crease = 1 + .035 * np.sin(d / b * 9 + 3 * np.interp(x, np.arange(len(k.u)), k.fold[k.i])) * step(.05, .4, d / b); top = np.where(d > 0, f * .55 + np.minimum(zb, f + .1) * .45 * ahead + a * ahead * crease + f * .45 * (1 - ahead), f + (a + .45 * np.clip(zb - f, 0, .1)) * back); on = (top > f) & (a > .012) & ((d <= 0) | (ahead > 0)); H = h[S]; lump = np.zeros(H.shape, np.float32); lump[m] = np.where(on, top - f, 0); was = f.copy(); full = H + lump; near = step(.02, .5, gaussian_filter((lump > .015).astype(np.float32), .05 / D)); H[:] = full * (1 - near) + gaussian_filter(full, .045 / D) * near; top = H[m]; f = was; on = top > f + .002  # icing has no corners
-           
+            ahead = np.sqrt(np.clip(1 - (np.clip(d, 0, 9) / b) ** 2, 0, 1)); back = 1 - step(0, 1, np.clip(-d, 0, 9) / (.07 + .85 * a)); crease = 1 + .035 * np.sin(d / b * 9 + 3 * np.interp(x, np.arange(len(k.u)), k.fold[k.i])) * step(.05, .4, d / b); top = np.where(d > 0, f * .55 + np.minimum(zb, f + .1) * .45 * ahead + a * ahead * crease + f * .45 * (1 - ahead), f + (a + .45 * np.clip(zb - f, 0, .1)) * back); on = (top > f) & (a > .035) & ((d <= 0) | (ahead > 0)); H = h[S]; lump = np.zeros(H.shape, np.float32); lump[m] = np.where(on, top - f, 0); was = f.copy(); full = H + lump; near = step(.02, .5, gaussian_filter((lump > .015).astype(np.float32), .05 / D)); H[:] = full * (1 - near) + gaussian_filter(full, .045 / D) * near; top = H[m]; f = was; on = top > f + .002  # icing has no corners
+
             c = np.stack([np.interp(x, np.arange(len(k.u)), k.cq[:, n]) for n in range(3)], -1); Q = col[S]; v = Q[m]; mix = step(.0, .05, top - f)[:, None]; Q[m] = v + (c - v) * mix
         return settle(h, col)
 
@@ -119,7 +119,7 @@ def slump(c, most=1.1, times=30, k=6):
     ny, nx = c.h.shape; a = c.h[::k, ::k].copy(); b = a.copy(); d = D * k
     for _ in range(times):
         for ax in (0, 1): g = np.diff(b, axis=ax); f = .22 * np.sign(g) * np.clip(np.abs(g) - most * d, 0, None); p = [(0, 0), (0, 0)]; p[ax] = (0, 1); q = [(0, 0), (0, 0)]; q[ax] = (1, 0); b += np.pad(f, p) - np.pad(f, q)
-    if np.abs(b - a).max() > 1e-3: yy, xx = np.meshgrid(np.arange(ny) / k, np.arange(nx) / k, indexing='ij'); c.h += map_coordinates(b - a, [yy, xx], order=1, mode='nearest') * step(.14, .30, np.maximum(c.h, map_coordinates(b, [yy, xx], order=1, mode='nearest')))
+    if np.abs(b - a).max() > 1e-3: yy, xx = np.meshgrid(np.arange(ny) / k, np.arange(nx) / k, indexing='ij'); c.h += map_coordinates(b - a, [yy, xx], order=1, mode='nearest') * step(.30, .50, np.maximum(c.h, map_coordinates(b, [yy, xx], order=1, mode='nearest')))
     return c
 
 

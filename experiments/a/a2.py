@@ -1,6 +1,6 @@
 """a2.py: a heavy sheet is lowered on to the board, buckles, and is smoothed outward from the middle by palms. python a2.py sim|try|clip"""
 import sys; from dough import *
-N, FPS = 36, 12
+N, FPS = 40, 12; SIM = 36; LAND = 29.4                                           # frames, frames simulated, when the yellow shows
 h, col, _ = bare('fondant'); U = kept('under3', lambda: [under(h)])[0]; PINK = pink()
 DX = .05; SX, SY = 4.62, 9.3                                                       # what the sheet covers in the end
 def maps(SX=SX, narrow=.985, slack=1.03):
@@ -36,7 +36,7 @@ def sim():
         return g, k
     o = way(0); lo, cr = al * TIGHT, ac * NEAR; s.x[..., 0] = o[0] + lo * ax - cr * ay; s.x[..., 1] = o[1] + lo * ay + cr * ax; s.x[..., 2] = 2.35 + np.interp(al + .5 * ac, ua, rip) - .5 * np.maximum(np.abs(ac) - 1.1, 0) ** 1.3 - .35 * np.cos(np.clip(ac / 1.1, -1, 1) * np.pi / 2)
     out = []; w = np.zeros(A.shape); t = -.5; tick = 1 / FPS / 8; n = 0
-    while len(out) < N:
+    while len(out) < SIM:
         if n % 8 == 0 and t >= -1e-6: out.append(s.x.copy()); W.append(w.copy())
         g, k = arms(max(t, 0)); p = palm(t); w = np.minimum(1, w + p * tick * 9); last = ease(2.3, 2.85, t); w = np.maximum(w, last); s.L[:] = s.L0 * (1 - w) + LF * w
         if t > 1.05: s.kc[:4] = .22, .22, .08, .08; s.p.visc, s.p.mu, s.p.stick = .3, 1.6, 4.
@@ -47,16 +47,20 @@ def sim():
     return out
 W = []
 def make(): o = sim(); return [np.array(o), np.array(W)]
-def draw(i, _):
-    kit.reset(37); P, w = kept('a2sim', make); t = i / FPS
-    if i >= 34: sheet(h, col, 'fondant'); return
-    board(U); fin = ease(2.35, 2.8, t); y = spray(np.clip((t - 2.1) / .65, 0, 1)); C = PINK * (1 - y[..., None]) + col * y[..., None]; wide = lambda a: map_coordinates(w[i], [a[1] * (w.shape[1] - 1), a[0] * (w.shape[2] - 1)], order=1)
-    def tops(q, u, v): e = wide((u, v)) ** 2 * step(2.0, 2.7, t); q[..., 2] += e * (at(h, q[..., 0], q[..., 1]) - q[..., 2]); return q
-    def paint(q, u, v): return np.dstack([at(C[..., c], q[..., 0], q[..., 1]) for c in range(3)]) if t > 1.95 else np.dstack([at(PINK[..., c], (u - .5) * 4.4, (v - .5) * 9) for c in range(3)])
-    solid(P[i], paint, size=(SX, LS), tops=tops, k=2)
+def draw(i, _, sim=lambda: kept('a2sim', make), wide=SX):
+    """The sheet as it was worked out; over the last frames its edges go on out of the picture, the pad's mark is smoothed away, and the button is pressed on."""
+    kit.reset(37); t = i / FPS
+    if i >= 38: sheet(h, col, 'fondant'); return
+    P, w = sim(); j = min(i, SIM - 1); fin = step(2.0, 2.7, t); flat = step(2.0, 2.32, t); on = float(np.clip((i - LAND) / (38 - LAND), 0, 1)); near = 1 - step(.08, .75, pill(*BUTTON)); hp = kept('nopad', lambda: [no_pad(h)])[0]; under_ = hp + (h - hp) * step(.75, 1, on) * step(.0, .06, pill(*BUTTON)); grow = float(step(2.12, 2.44, t)); board(U - .3 * near if i > 26 else U)
+    look = lambda u, v: map_coordinates(w[j], [v * (w.shape[1] - 1), u * (w.shape[2] - 1)], order=1)
+    def tops(q, u, v): q[..., 0] *= 1 + .14 * grow; q[..., 1] *= 1 + .08 * grow; k = at(near, q[..., 0], q[..., 1]); e = look(u, v) ** 2 * (fin + (flat - fin) * k); e = np.maximum(e, grow); q[..., 2] += e * (at(under_, q[..., 0], q[..., 1]) - q[..., 2]); return q
+    def paint(q, u, v): return np.dstack([at(PINK[..., c], (u - .5) * 4.4, (v - .5) * 9) for c in range(3)])
+    solid(P[j], paint, size=(wide, LS), tops=tops, k=2)
+    if i > LAND: button(on, h, col, under_)
 if __name__ == '__main__':
     m = sys.argv[1]
     if m in ('sim', 'look'): t = time.time(); P, w = kept('a2sim', make); print(P.shape, time.time() - t, np.isfinite(P).all(), [(round(float(p[..., 2].max()), 2), round(float(np.abs(p - final).max()), 2)) for p in P[::3]])
     if m == 'look': f = [int(a) for a in sys.argv[2].split(',')]; clip('a2p', N, draw, w=150, samples=4, only=f); contact('a2p', f, f'{WORK}/a2p.png')
     if m == 'try': f = [int(a) for a in sys.argv[2].split(',')]; clip('a2-drape', N, draw, FPS, only=f); contact('a2-drape', f, f'{WORK}/a2.png')
+    if m == 'far': clip('a2-far2', N, draw, only=range(26, 38), budget=95)
     if m == 'clip': clip('a2-drape', N, draw, 10, budget=95)

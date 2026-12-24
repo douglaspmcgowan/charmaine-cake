@@ -43,7 +43,7 @@ void run(const P *p, f *x, f *v, const f *goal, const f *pull, const unsigned ch
       f z = flo(p, a[0], a[1], &gx, &gy) + p->half, d = z - a[2];
       if (d > 0) { f l2 = 1 + gx * gx + gy * gy, e = d / l2, il = 1 / sqrtf(l2); a[0] -= gx * e; a[1] -= gy * e; a[2] += e; f N = d * il; f nx_ = -gx * il, ny_ = -gy * il, nz_ = il;
         f mx = a[0] - q[0], my = a[1] - q[1], mz = a[2] - q[2], dn = mx * nx_ + my * ny_ + mz * nz_; mx -= dn * nx_; my -= dn * ny_; mz -= dn * nz_; f mm = sqrtf(mx * mx + my * my + mz * mz) + 1e-12f, fr = (p->mu * N + p->stick * dt) / mm; if (fr > 1) fr = 1; a[0] -= mx * fr; a[1] -= my * fr; a[2] -= mz * fr; if (dn < 0) for (int c = 0; c < 3; c++) q[c] += dn * (c == 0 ? nx_ : c == 1 ? ny_ : nz_); } }
-    for (int k = 0; k < 3 * n; k++) { f d = x[k] - o[k]; if (!(d < .05f)) d = d >= .05f ? .05f : 0; if (!(d > -.05f)) d = -.05f; x[k] = (hold && hold[k / 3]) ? goal[k] : o[k] + d; }   
+    for (int k = 0; k < 3 * n; k++) { f d = x[k] - o[k]; if (!(d < .05f)) d = d >= .05f ? .05f : 0; if (!(d > -.05f)) d = -.05f; x[k] = (hold && hold[k / 3]) ? goal[k] : o[k] + d; }
     f idt = 1 / dt; for (int k = 0; k < 3 * n; k++) v[k] = (x[k] - o[k]) * idt; }
   free(o); free(t); free(next); free(head); }
 /* A lump that is pressed: height H on a grid, closed at the sides, so no dough is lost. ceil: how low the palm holds it (big where there is no palm). G: how much the dough round the hands gives, which moves it from where there is too much (over T) to where there is too little. vx, vy: how fast the palm drags what it touches. */
