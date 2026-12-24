@@ -23,7 +23,7 @@ export function layout() {
     const key = [text, cap.toFixed(2), room | 0, words.setting()].join('|'); if (m.key !== key || m.gen !== X.gen) { const lines = fit || el.dataset.span !== undefined ? [text] : words.wrap(text, room / cap, el.dataset.words), again = m.text === text && m.gen === X.gen; Object.assign(m, { key, text, cap, gen: X.gen }); m.wide = 0; m.rows = lines.map(t => { const w = words.measure(t, el.dataset.words) * cap; m.wide = Math.max(m.wide, w); return { text: t, w, pieces: words.pieces(t, el.dataset.words) } }); if (!again) { m.start = undefined; m.dur = undefined } }
     const n = m.rows.length || 1; el.style.height = Math.ceil(cap * (1 + (n - 1) * LEAD) + cap * .5) + 'px'; if (fit) el.style.width = Math.ceil(m.wide) + 'px'; m.align = align
   }
-  for (const el of all) if (el.matches('textarea[data-field]')) { const cap = capOf(el), n = flow(el.value, (el.clientWidth - 40) / cap, true).length; el.style.height = Math.max(150, n * cap * LEAD + 50) + 'px' }
+  for (const el of all) if (el.matches('textarea[data-field]')) { const cap = capOf(el), n = flow(el.value, (el.clientWidth - 40) / cap, true).length; el.style.height = Math.max(parseFloat(getComputedStyle(el).minHeight) || 150, n * cap * LEAD + 50) + 'px' }
   // then the places
   const sy = scrollY, place = el => { const r = el.getBoundingClientRect(); return { x: r.left, y: r.top + sy, w: r.width, h: r.height } }, btn = new Map()
   for (const el of all) { const d = el.dataset, m = mem(el), r = place(el)
