@@ -20,11 +20,20 @@ def soft(s, seed=0): a = np.random.default_rng(seed).standard_normal(GX.shape); 
 def pill(cx, cy, hw, hh, r=None): r = r or hh; qx, qy = np.abs(GX - cx) - hw + r, np.abs(GY - cy) - hh + r; return np.hypot(np.maximum(qx, 0), np.maximum(qy, 0)) + np.minimum(np.maximum(qx, qy), 0) - r
 
 
+FOLDS = False
 def fondant(press=0):
     """A sheet lies on the board and is smoothed down by hand. Where something is under it, it stretches over; the rest is held down."""
     base = .030 * soft(.75, 1) + .012 * soft(.30, 2) + .0022 * soft((.05, .16), 3)
-    # folds: spare icing gathered at the top right corner and at the foot, as when a sheet is bigger than the board
-    for (cx, cy), a0, a1, n, amp, r0, r1, sd in [((2.9, 4.9), -2.95, -1.75, 5, .15, .5, 3.6, 5), ((-3.0, -5.0), .15, 1.35, 4, .12, .4, 2.7, 9)]:
+    # What rolled fondant looks like close up: thick and thin from the pin, broad flats left by the smoother with a faint edge where each pass stopped, a few fingertip dimples, pinholes where air was caught.
+    q = np.random.default_rng(77)
+    for i in range(9):
+        cx, cy, t, L, w = q.uniform(-2, 2), -4.2 + i * 1.05 + q.uniform(-.3, .3), q.uniform(-.5, .5) + (.9 if i % 3 == 0 else 0), q.uniform(1.0, 1.9), q.uniform(.40, .62)
+        u, v = (GX - cx) * np.cos(t) + (GY - cy) * np.sin(t), -(GX - cx) * np.sin(t) + (GY - cy) * np.cos(t); v = v + .10 * u * u * q.choice([-1, 1]) + .03 * soft(.5, 80 + i); e = np.maximum(np.abs(u) / L, np.abs(v) / w)
+        base += -.011 * step(1.04, .86, e) + .007 * np.exp(-((e - 1.05) / .07) ** 2) * step(.0, .5, soft(.6, 90 + i) + .6)
+    for i in range(16): cx, cy, r, a = q.uniform(-1.9, 1.9), q.uniform(-4.2, 4.2), q.uniform(.10, .17), q.uniform(.006, .014); base -= a * np.exp(-(((GX - cx) / r) ** 2 + ((GY - cy) / (r * q.uniform(.8, 1.3))) ** 2))
+    # No folds at the corners: Douglas found them weird and unreal. What is left is what palms leave, long and shallow, all going roughly the way she would smooth it, outward from the middle.
+    a = np.arctan2(GY - .4, GX) ; r = np.hypot(GX, GY - .4); base += .016 * np.sin(a * 5 + .9 * soft(1.1, 41) + r * .35) * step(.8, 2.6, r) * (.6 + .4 * soft(1.3, 42))
+    for (cx, cy), a0, a1, n, amp, r0, r1, sd in [((2.9, 4.9), -2.95, -1.75, 5, .15, .5, 3.6, 5), ((-3.0, -5.0), .15, 1.35, 4, .12, .4, 2.7, 9)] if FOLDS else []:
         dx, dy = GX - cx, GY - cy; r = np.hypot(dx, dy); a = np.arctan2(dy, dx) + .10 * soft(.9, sd) * step(.2, 2, r); q = np.random.default_rng(sd)
         for i in range(n):
             t = a0 + (a1 - a0) * (i + .5 + q.uniform(-.22, .22)) / n; w = q.uniform(.045, .075); d = (a - t) * np.maximum(r, .3); s = w * (1.1 + .9 * r / r1); L = r1 * q.uniform(.7, 1.1); fade = step(0, r0, r) * (1 - step(L * .45, L, r)); u = d / s; base += amp * q.uniform(.6, 1.1) * fade * np.where(u > 0, np.exp(-(u / .62) ** 2), np.exp(-(u / 1.7) ** 2))
@@ -32,7 +41,9 @@ def fondant(press=0):
     if press: pad -= .05 * press * np.exp(-((GX - .1) / .55) ** 2 - ((GY - BUTTON[1]) / .28) ** 2) * (d < 0)
     h = np.maximum(base, pad); k = .02
     for _ in range(420): m = (np.roll(h, 1, 0) + np.roll(h, -1, 0) + np.roll(h, 1, 1) + np.roll(h, -1, 1)) / 4; h = np.maximum(m * (1 - k) + base * k, pad)  # the sheet pulls itself flat, but can't pass through what is under it
-    h = gaussian_filter(h, .018 / D); g = lin(GROUND); y = step(.012, -.012, d - .05 + .006 * soft(.25, 8))[..., None]                         # colour is sprayed on, so its edge is soft
+    h = gaussian_filter(h, .018 / D); q = np.random.default_rng(78); pits = np.zeros(h.shape)
+    for _ in range(150): iy, ix = q.integers(0, h.shape[0]), q.integers(0, h.shape[1]); pits[iy, ix] += q.uniform(.3, 1.)
+    r = .011 / D; h = h - .010 * np.minimum(gaussian_filter(pits, r) * 2 * np.pi * r * r, 1.2); g = lin(GROUND); y = step(.012, -.012, d - .05 + .006 * soft(.25, 8))[..., None]                         # colour is sprayed on, so its edge is soft
     tone = 1 + .035 * soft(.8, 10)[..., None]; return h, (g * (1 - y) + lin(ACCENT) * y) * tone, np.clip((H / 2 + BLEED - GY + .12 * soft(.9, 14)) / (H + 2 * BLEED), 0, 1) * .7
 
 
@@ -72,8 +83,8 @@ def icing(kind, c=None):
     m = bpy.data.materials.new(kind); m.use_nodes = True; t = m.node_tree; b = t.nodes['Principled BSDF']; I = b.inputs
     if c: I['Base Color'].default_value = (*lin(c), 1)
     else: n = t.nodes.new('ShaderNodeVertexColor'); n.layer_name = 'col'; t.links.new(n.outputs[0], I['Base Color'])
-    f = kind == 'fondant'; I['Roughness'].default_value = .40 if f else .36; I['Subsurface Weight'].default_value = .32 if f else .5; I['Subsurface Radius'].default_value = (1, .55, .40); I['Subsurface Scale'].default_value = .055 if f else .085; I['Specular IOR Level'].default_value = .38 if f else .5
-    x = t.nodes.new('ShaderNodeTexNoise'); x.inputs['Scale'].default_value = 55 if f else 26; x.inputs['Detail'].default_value = 5; g = t.nodes.new('ShaderNodeTexCoord'); t.links.new(g.outputs['Object'], x.inputs['Vector']); u = t.nodes.new('ShaderNodeBump'); u.inputs['Strength'].default_value = .035 if f else .05; u.inputs['Distance'].default_value = .02; t.links.new(x.outputs[0], u.inputs['Height']); t.links.new(u.outputs[0], I['Normal']); return m
+    f = kind == 'fondant'; I['Roughness'].default_value = .47 if f else .36; I['Subsurface Weight'].default_value = .32 if f else .5; I['Subsurface Radius'].default_value = (1, .55, .40); I['Subsurface Scale'].default_value = .055 if f else .085; I['Specular IOR Level'].default_value = .38 if f else .5
+    x = t.nodes.new('ShaderNodeTexNoise'); x.inputs['Scale'].default_value = 38 if f else 26; x.inputs['Detail'].default_value = 5; g = t.nodes.new('ShaderNodeTexCoord'); t.links.new(g.outputs['Object'], x.inputs['Vector']); u = t.nodes.new('ShaderNodeBump'); u.inputs['Strength'].default_value = .16 if f else .05; u.inputs['Distance'].default_value = .02; t.links.new(x.outputs[0], u.inputs['Height']); t.links.new(u.outputs[0], I['Normal']); return m
 
 
 def pen(text, size, x, y):
