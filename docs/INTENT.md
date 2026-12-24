@@ -40,6 +40,21 @@ Two complete versions share one site in `web/`: **painted frosting** and **fully
 - The icing is laid once per visit. Changing page only reworks the part that changes.
 - However much you rub the icing, near the cake or anywhere else, it still looks like icing.
 
+## Asked for after the first full version, 24 December (evening)
+
+These lead over anything older on this page.
+
+- **Everything must look handmade.** Go through the site part by part and ask, of every still and every movement: whose hand, which tool, pushing which way? If there is no answer, it is wrong. This audit is the main job of round two (`docs/round-2/`).
+- **Frosting opening:** strips of icing must not appear from nowhere. All of it is smeared by one palette knife, in one believable run of strokes, moved in the 3D scene and not faked in the browser. The finished surface is smoother and looks finished.
+- **Fondant opening:** more nuance. It must not look like slime growing outward by itself. It moves only where and when something presses it.
+- **Letters:** each is placed or pressed on by hand. They must not just come in.
+- **No mirrored edges.** On a screen wider than the film the sides were a flipped copy, and it showed. Every shape of screen gets a real picture to its edges.
+- **Cakes:** moulded and dressed is good, but every piece has to look placed by hand. Different cakes are made in different ways: sheet, moulded, stop motion, whichever suits that cake. Choose for each and check that it looks good.
+- **Page changes:** smoother. When something is pressed, things look taken away and set down by someone, or moved as if by magic. Nothing just fades, pops or slides like a web page.
+- **No explaining text** that nobody needs.
+- **Modular:** one set of grounds, openings, letters, buttons and ways of making, in frosting and in fondant, that can be put together and swapped in `web/settings.js`.
+- **Phone and computer** both work well and both look designed.
+
 ## Questions to ask of every part
 
 - What would she have done here, with her hands and her tools?
@@ -60,6 +75,8 @@ Two complete versions share one site in `web/`: **painted frosting** and **fully
 | Components sitting on a sheet of frosting | Reads as pasted on digitally |
 | Text over the surface | Has to be piped into it |
 | A knife the visitor has to work out | Nobody knew when to use it |
+| Icing appearing in strips, dough that spreads by itself | Looks computer made. Something has to push it |
+| Mirroring a picture to fill a wide screen | People see it at once |
 | Outlines round things | Icing has no outline. It makes parts look like stickers |
 | A mark in the middle of her cakes | Hides whose work it is |
 | Sponge cut-outs behind each cake | Busy, looks less handmade, and she never shows cakes that way |
