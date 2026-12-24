@@ -9,20 +9,18 @@ import sys, os, json, re, time, hashlib
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'); sys.path.insert(0, os.path.join(ROOT, 'experiments', 'c')); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from letters import *; import letters, hands, bmesh
 from scipy.ndimage import distance_transform_edt as edt
-DEST = os.path.join(ROOT, 'web', 'assets', 'words'); KIND = dict(chunky='frosting', loose='frosting', cutouts='fondant', ropes='fondant'); INK = dict(cream=CREAM, brown=BROWN); ON = dict(cream=GROUND, brown=GROUND, button=ACCENT)
+REC = os.path.join(ROOT, 'web', 'bake', 'records'); DEST = os.path.join(ROOT, 'web', 'assets', 'words'); KIND = dict(chunky='frosting', loose='frosting', cutouts='fondant', ropes='fondant'); INK = dict(cream=CREAM, brown=BROWN); ON = dict(cream=GROUND, brown=GROUND, button=ACCENT)
 SPP = int(os.environ.get('SPP', 24)); BENCH = 2.6                                                                         # how high up the page a line lies while it is baked: where the name is, so all take the same light
 WIDEST = 3.3                                                                        # a longer line is broken in two
 HOME = {"Charmaine's": 'name', 'Cakes': 'name', 'See the cakes': 'button'}          # these three keep the place and width they have on the home page
-SMALL = """Cakes|All cakes|All|Birthday|Wedding|Baby shower|Christening|Communion|Christmas|Holiday|Other|Home|Order|Back|Next|Previous|Send|Order a cake|Make one like this|Turn it|Date|People|Occasion|Idea|Name|Contact|Phone or email|Summary|Continue|Change|Copy the summary|Start again|Page not found|Thank you""".split('|')      # brown, .20 high: brown reads better than cream on pink when it is small
-HEADS = 'Cakes|All cakes|Order a cake|Thank you|Page not found'.split('|')            # cream, .34 high. Cake names and typed text are set from the alphabet
+HEADS = 'Cakes|All cakes|Order a cake|Thank you|Page not found'.split('|')            # cream, .34 high. Everything else (menu, fields, cake names, typed text) is set from the alphabet
 SIZE = dict(brown=(.20, 300), cream=(.34, 200))
 def everything():
     for st in KIND:
         for t in HOME: yield st, t, 'brown' if t == 'See the cakes' else 'cream', 'home'
     for st in ('chunky', 'cutouts'): yield st, None, 'brown', 'alphabet'; yield st, None, 'cream', 'alphabet'
-    for ink, L in (('cream', HEADS), ('brown', SMALL)):
-        for t in L:
-            for st in ('chunky', 'cutouts'): yield st, t, ink, 'line'
+    for t in HEADS:
+        for st in ('chunky', 'cutouts'): yield st, t, 'cream', 'line'
 def slug(t): return re.sub('[^a-z0-9]+', '-', t.lower().replace("'", '')).strip('-')
 
 
@@ -142,7 +140,7 @@ def pack(s, path, q=88):
     """Colour on top, cover under it, then shade (left) and time (right) at half size."""
     h, w = s['cover'].shape; g = lambda a: np.repeat(a[..., None], 3, 2); half = lambda a: a.reshape(h // 2, 2, w // 2, 2).mean((1, 3)); a = np.vstack([s['colour'], g(s['cover']), np.hstack([g(half(np.clip(s['shade'][..., 1], 0, 1.25)) * .8), g(np.clip(s['when'], 0, 1))])])
     os.makedirs(os.path.dirname(path), exist_ok=True); Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8)).save(path, quality=q, method=6)
-def record(style, ink, name, d): f = f'{WORK}/rec/{style}--{ink}--{name}.json'; os.makedirs(os.path.dirname(f), exist_ok=True); open(f, 'w').write(json.dumps(d))
+def record(style, ink, name, d): f = f'{REC}/{style}--{ink}--{name}.json'; os.makedirs(os.path.dirname(f), exist_ok=True); open(f, 'w').write(json.dumps(d))
 def bake(style, text, ink='brown', kind='line', cap=None, u=None):
     cap, u = cap or SIZE[ink][0], u or (None if kind == 'home' else SIZE[ink][1])
     seed = int(hashlib.md5(f'{text}'.encode()).hexdigest()[:4], 16)
@@ -203,8 +201,8 @@ def alphabet(style, ink, cap, u):
     record(style, ink, 'alphabet', dict(alphabet=True, key=ink, file=f'{style}/{os.path.basename(f)}', px=[2 * w, tall], u=u, cap=cap, glyphs=glyphs, pairs=pairs, tint=tint(S['shade'], S['off'] > 0))); return f
 def index():
     out, abc = {k: {} for k in KIND}, {}
-    for f in sorted(os.listdir(f'{WORK}/rec')):
-        d = json.load(open(f'{WORK}/rec/{f}')); st = f.split('--')[0]
+    for f in sorted(os.listdir(REC)):
+        d = json.load(open(f'{REC}/{f}')); st = f.split('--')[0]
         if d.pop('alphabet', 0): p = d.pop('pairs'); k = d.pop('key'); abc.setdefault(st, {})[k] = d; abc[st]['pairs'] = p; continue
         out[st].setdefault(d.pop('text'), {})[d.pop('key')] = d
     json.dump(out, open(f'{DEST}/index.json', 'w'), separators=(',', ':'), ensure_ascii=False); json.dump(abc, open(f'{DEST}/alphabet.json', 'w'), separators=(',', ':'), ensure_ascii=False); print({k: len(v) for k, v in out.items()}, list(abc))
@@ -216,7 +214,7 @@ if __name__ == '__main__':
         i, n = map(int, part.split('/')); left = 0
         for j, (st, t, ink, kind) in enumerate(everything()):
             name = 'alphabet' if kind == 'alphabet' else slug(t) + ('-big' if kind == 'home' and ink == 'cream' else '') + ('-brown' if ink == 'brown' else '');
-            if j % n != i or os.path.exists(f'{WORK}/rec/{st}--{ink}--{name}.json'): continue
+            if j % n != i or os.path.exists(f'{REC}/{st}--{ink}--{name}.json'): continue
             if time.time() - T0 > 80: left += 1; continue
             SPP = 24 if kind == 'alphabet' else 16
             try: bake(st, t, ink, kind); print(f'{time.time() - T0:.0f}', st, name, flush=True)

@@ -44,7 +44,7 @@ One opaque webp, `w` wide and `2.5 h` tall, plain colour (not premultiplied).
 
 `STYLE -> brown | cream` is a picture of every drawing (same four panels; `px` is the size of the top panel) and `glyphs`: character -> list of `[x, y, w, h, ox, oy, long]`, the box in pixels and the pen's origin inside it, on the baseline. Take the drawings of a letter in turn so repeats differ. `STYLE -> pairs -> A -> B` is the step from A's origin to B's in 120ths of the cap height, and `A -> " "` the step from A's origin to the first letter of the next word. Turn text to capitals first. Time runs 0 to 1 inside each piped letter, and is 0 for cutouts.
 
-Every letter and figure has two to five drawings. To keep repeats from showing, step through them (never the same one twice running; start each line at a different one), and turn and move each letter a hair about the middle of its foot, by the amounts she varies in the big lines:
+Every letter and figure has two to five drawings; some signs (`! " # ( ) / @ + :`) have one. To keep repeats from showing, step through them (never the same one twice running; start each line at a different one), and turn and move each letter a hair about the middle of its foot, by the amounts she varies in the big lines:
 
 | | chunky | cutouts |
 |---|---|---|

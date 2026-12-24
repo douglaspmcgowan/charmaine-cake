@@ -13,6 +13,32 @@
   "box": "the box of site/assets/cakes/005.webp"
  },
  {
+  "file": "009-timelapse.mp4",
+  "w": 480,
+  "h": 480,
+  "fps": 8,
+  "seconds": 3.875,
+  "layout": "colour left, cover right",
+  "shadow": "in the cover",
+  "premultiplied": false,
+  "id": "009",
+  "way": "timelapse",
+  "box": "the box of site/assets/cakes/009.webp"
+ },
+ {
+  "file": "021-timelapse.mp4",
+  "w": 480,
+  "h": 480,
+  "fps": 8,
+  "seconds": 3.875,
+  "layout": "colour left, cover right",
+  "shadow": "in the cover",
+  "premultiplied": false,
+  "id": "021",
+  "way": "timelapse",
+  "box": "the box of site/assets/cakes/021.webp"
+ },
+ {
   "file": "025-timelapse.mp4",
   "w": 480,
   "h": 480,
@@ -61,6 +87,32 @@
    "top": 217,
    "width": 390,
    "height": 415,
+   "page": "390 x 844"
+  }
+ },
+ {
+  "file": "home-moulded.mp4",
+  "w": 480,
+  "h": 768,
+  "fps": 12,
+  "seconds": 3.833,
+  "layout": "colour left, cover right",
+  "shadow": "in the cover",
+  "premultiplied": false,
+  "id": "036",
+  "way": "moulded",
+  "box": {
+   "x0": -1.95,
+   "y0": -2.05,
+   "x1": 1.95,
+   "y1": 4.22,
+   "unit": "100 css px, middle of the page, y up"
+  },
+  "box_css": {
+   "left": 0,
+   "top": 0,
+   "width": 390,
+   "height": 627,
    "page": "390 x 844"
   }
  },

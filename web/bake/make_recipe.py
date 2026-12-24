@@ -68,8 +68,9 @@ def sort(cake):
     """Flatten the groups, then say what kind of thing each object is."""
     sc = bpy.context.scene; bpy.context.view_layer.update(); L = []
     for o in list(sc.collection.objects):
-        if o.type == 'FONT' or (o.type == 'CURVE' and o.data.dimensions == '3D' and len(o.data.splines) != 1):      # letters become solid so each can be moved
-            p = o.parent; mw = o.matrix_world.copy(); me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); ms = [x.material for x in o.material_slots]; q = bpy.data.objects.new(o.name.split('.')[0], me); o['new'] = q; q['old'] = 1; sc.collection.objects.link(q); q.parent = p; bpy.context.view_layer.update(); q.matrix_world = mw
+        thick = o.type == 'CURVE' and o.data.dimensions == '2D' and min(o.dimensions) > .22 and max(o.dimensions) > 1.2          # a whole cake cut to an outline
+        if o.type == 'FONT' or thick or (o.type == 'CURVE' and o.data.dimensions == '3D' and len(o.data.splines) != 1):      # letters become solid so each can be moved
+            p = o.parent; mw = o.matrix_world.copy(); me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); ms = [x.material for x in o.material_slots]; q = bpy.data.objects.new(o.name.split('.')[0], me); o['new'] = q; q['thick'] = 1 if thick else 0; q['old'] = 1; sc.collection.objects.link(q); q.parent = p; bpy.context.view_layer.update(); q.matrix_world = mw
             if not len(me.materials) and ms: me.materials.append(ms[0])
     bpy.context.view_layer.update()
     for o in list(sc.collection.objects):
@@ -93,6 +94,7 @@ class Cake:
             if a.name in ('text',): a.kind = 'text'; continue
             if a.P is not None: a.kind = 'line' if a.len > .30 else 'small'; continue
             if a.name in ('ball', 'shell', 'ros', 'st') or a.shared: a.kind = 'small' if a.size < 1.0 else 'lump'; continue
+            if a.o.get('thick'): a.kind = 'body'; continue
             if a.type == 'CURVE' or a.name == 'cut': a.kind = 'cut'; continue
             V = a.world(); r_ = np.hypot(V[:, 0] - (0 if abs(a.c[0]) < .1 else a.c[0]), V[:, 1] - (0 if abs(a.c[1]) < .1 else a.c[1])); round_ = abs(a.ext[0] - a.ext[1]) < .12 * wide and wide > .5
             if a.name in ('tier', 'slab') and min(a.ext) > .22 and a.size > .8: a.kind = 'body' if min(a.ext[:2]) > .35 * a.ext[2] else 'cut'
