@@ -12,3 +12,15 @@
 ## Honest state
 
 See the bottom of this file, updated at each push.
+
+## State at the first push (end of this session)
+
+Made: one-letter arrival films in both chosen styles (`web/assets/preview/arrive-cutouts.mp4`, `arrive-chunky.mp4`; 300x336, 20 fps), `arrivals.json` (5 variants each), `web/bake/arrive.py` (draws the films), `web/bake/check/play.py` (reference player), `web/bake/check/strip.py`.
+
+Not made: the large home name re-timed with the new arrival, small parts (`web/assets/parts/`), ropes and loose, letters bending over ridges, neighbours shading each other, flatter crisper small knife-cut letters. The drawing machine was shared and each frame waited for a free core, so these were not reached.
+
+Still looks computer made:
+- Knife-cut: the fingertip press is a soft dish; at page size it is barely seen, and mid-press it can read as a grey smudge. The piece is a rigid plane with no flex, and it is the same letter shape throughout (the film is of an R).
+- The arrival curves (shadow offset, blur, alpha) come from the lamp positions, not fitted to renders; the reference player shows the idea but its shadow is plain.
+- Piping: the tail is a small cone that shrinks; it does not flop over. The start blob appears at once.
+- Both films are a single letter on plain icing, filmed straight down; tilt is only seen in shading and shadow.
