@@ -33,12 +33,18 @@ def mesh(P, col, material, name='sheet'):
     c = np.broadcast_to(np.asarray(col, float), P.shape).reshape(-1, 3); a = me.color_attributes.new('col', 'FLOAT_COLOR', 'POINT'); a.data.foreach_set('color', np.c_[c, np.ones(len(V))].astype(np.float32).ravel()); me.materials.append(material); return kit.link(bpy.data.objects.new(name, me))
 
 
+def gpu(sc):
+    """Draw on the graphics card (only when run through ./far)."""
+    p = bpy.context.preferences.addons['cycles'].preferences; k = os.environ.get('EXP_DEVICE', 'CUDA'); p.compute_device_type = k; p.get_devices()
+    for v in p.devices: v.use = v.type == k
+    sc.cycles.device = 'GPU'; sc.cycles.denoising_use_gpu = False      # its denoiser takes 45 s to load, for every picture
 def shoot(path, w=312, samples=8, crop=None):
     """One picture. crop is x0, y0, x1, y1 from the top left, 0 to 1."""
     sc = bpy.context.scene
     if not sc.camera: scene.lights(w, samples)
     sc.render.resolution_x, sc.render.resolution_y = w, round(w * H / W); sc.cycles.samples = samples; sc.render.use_border = sc.render.use_crop_to_border = bool(crop)
     if crop: sc.render.border_min_x, sc.render.border_max_x, sc.render.border_min_y, sc.render.border_max_y = crop[0], crop[2], 1 - crop[3], 1 - crop[1]
+    if os.environ.get('EXP_GPU'): gpu(sc); sc.cycles.samples = max(samples * 4, 48)
     sc.render.filepath = path + '.part.png'; bpy.ops.render.render(write_still=True); os.replace(path + '.part.png', path)
 def clip(name, n, draw, fps=12, w=312, samples=8, crop=None, budget=70, only=None):
     """A short film, made a bit at a time. draw(i, i / (n - 1)) builds the whole scene for a frame, starting with kit.reset(37).
@@ -49,6 +55,7 @@ def clip(name, n, draw, fps=12, w=312, samples=8, crop=None, budget=70, only=Non
         if time.time() - t0 > budget: print(f'{name}: {sum(os.path.exists(path(j)) for j in range(n))} of {n}, run again', flush=True); return False
         draw(i, i / max(1, n - 1)); shoot(path(i), w, samples, crop)
     if not all(os.path.exists(path(i)) for i in range(n)): return False
+    if os.environ.get('EXP_GPU'): print(f'{name}: all {n} drawn, run it here once to encode', flush=True); return True
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', str(fps), '-i', f'{d}/%03d.png', '-vf', 'pad=ceil(iw/2)*2:ceil(ih/2)*2,format=yuv420p', '-c:v', 'libx264', '-crf', '19', '-preset', 'slow', '-movflags', '+faststart', f'{OUT}/{name}.mp4'], check=True)
     from PIL import Image; Image.open(path(n - 1)).convert('RGB').save(f'{OUT}/{name}.webp', quality=88); print(f'{name}: DONE', flush=True); return True
 def contact(name, frames, out):
