@@ -1,0 +1,118 @@
+// main.js: opens the page, follows the address, hands the visitor's finger to the icing, and keeps the order of the making: icing, words, cake.
+import { MADE, LOOKS, OPTIONS, SPEED } from '../settings.js'
+import { makeStage, clamp, smooth } from './stage.js'
+import * as S from './shaders.js'
+import * as ground from './ground.js'
+import * as words from './words.js'
+import * as art from './cakeart.js'
+import { layout, lay, finish, hold, ring, attach, caretAt } from './layout.js'
+import { pageFor, calendar, turnMonth } from './pages.js'
+import { CAKES, bySlug } from './cakes.js'
+import { order, STEPS, missing, lines, iso } from './order.js'
+const $ = q => document.querySelector(q), main = $('#main'), cv = $('#icing'), html = document.documentElement, calm = matchMedia('(prefers-reduced-motion:reduce)'), ask = new URLSearchParams(location.search)
+const made = ask.get('made') in LOOKS ? ask.get('made') : MADE, look = { ...LOOKS[made] }; for (const k of ['load', 'letters', 'cake', 'turn']) { const v = ask.get(k), all = k === 'cake' ? OPTIONS.cake : OPTIONS[made][k]; if (all.includes(v)) look[k] = v }
+let page = null, stage = null, art_ = null, turning = null, seen = 0
+
+// ---- without WebGL2: the same page, plain
+function plain() { for (const c of main.querySelectorAll('[data-cake]')) c.style.backgroundImage = `url(${new URL(`../assets/cakes/${c.dataset.cake}.webp`, import.meta.url)})`; const c = main.querySelector('.crown'); if (c) c.style.backgroundImage = `url(${new URL('../assets/cakes/036.webp', import.meta.url)})` }
+
+// ---- the size of things
+const homeView = (w, h) => { const wide = w / h > .95; if (wide) { const k = Math.min(h / 5.6, w * .5 / 3.3); return { wide, k, x: w * .735 - 1.95 * k, y: h * .53 - 4.35 * k } } const k = Math.min(w / 3.9, h / 7.5), full = 8.44 * k; return { wide, k, x: w / 2 - 1.95 * k, y: h < full ? -(full - h) * .745 : (h - full) / 2 } }
+function measure() {
+  const w = html.clientWidth, h = innerHeight, tall = Math.max(h, cv.clientHeight || h); stage.size(w, tall); const home = page.name === 'home'
+  if (home) { const v = homeView(w, h); html.classList.toggle('wide', v.wide); for (const [k, x] of [['--k', v.k], ['--x', v.x], ['--y', v.y]]) main.style.setProperty(k, x); stage.look({ k: v.k, ox: -v.x / v.k, oy: -v.y / v.k, home: 1, melt: v.wide ? 1 : 0, scroll: 0, off: [stage.view.off[0], stage.view.off[1], 0, v.k / 100] }) }
+  else { html.classList.remove('wide'); stage.look({ k: 100, ox: 0, oy: 0, home: 0, melt: 0, scroll: scrollY, off: [stage.view.off[0], stage.view.off[1], 0, 1] }) }
+  layout(); art.near(stage, lay)
+}
+
+// ---- going to an address
+const name = h => h.replace(/^#?\/?/, '')
+async function go(first) {
+  const next = pageFor(location.hash), was = page, same = was && was.name === next.name && next.part !== undefined && was.part !== undefined
+  if (!stage) { page = next; main.innerHTML = next.html; document.title = next.title; if (!first) { scrollTo(0, 0); focusOn() } plain(); return }
+  if (next.name === 'home') { const p = ground.home(stage.g, made); if (first || !ground.G0.home) await p }
+  const { X } = stage, way = calm.matches || look.turn === 'none' || first ? null : look.turn, held = same ? main.querySelector('[data-part]')?.getBoundingClientRect().top : 0
+  if (way) { const dur = (way === 'scrape' ? .95 : 1.05) / SPEED.turn, top = same ? clamp(held - 14, 0, stage.view.h * .7) : 0; stage.leave(way === 'scrape' ? 0 : 1, dur, top); const t0 = X.time, bands = 4, span = stage.view.h - top; hold(0); X.done = false
+    X.after = o => { const y = clamp((o.y - scrollY - top + (o.h || 0) / 2) / span, 0, 1); return t0 + dur * (way === 'scrape' ? clamp((Math.floor(y * bands) + 1.75) / (bands + 1), 0, 1) : .30 + .52 * y) } } else { X.after = null }
+  art_?.end(); art_ = null; X.gen = (X.gen || 0) + 1; X.cakesAt = 0; const [ox, oy] = stage.view.off, r = same ? [ox, oy] : [Math.random() * 7.8, Math.random() * 16.88]; if (!first && !calm.matches) { stage.view.off = [...(same ? [Math.random() * 7.8, Math.random() * 16.88] : r), 0, 1] } if (same && held > 14) stage.view.off = [ox, oy, 0, 1]
+  const keep = same && scrollY > 0 ? scrollY : 0; page = next; main.innerHTML = next.html; document.title = next.title === "Charmaine's Cakes" ? next.title : next.title + ", Charmaine's Cakes"; if (!first && !keep) scrollTo(0, 0)
+  X.cakeIn = next.name === 'home' && first ? X.cakeIn : next.name === 'home' ? 0 : 0; X.stand = next.name === 'home' && X.cakeIn ? 1 : 0; X.cakeStart = next.name === 'home' && !first ? (calm.matches ? X.time - 9 : X.time + .7) : X.cakeStart
+  stage.view.home = -1; measure(); if (!first) focusOn(); after()
+}
+const focusOn = () => { const h = main.querySelector('h1'); h?.focus({ preventScroll: true }) }
+function after() {
+  const t = main.querySelector('[data-turns]'); if (t) { const c = stage.items.cakes.find(c => c.el === t); const begin = () => { if (!c.turner) c.turner = art_ = art.turner(stage.g, c.id, () => stage.wake(.2)); return c.turner }; t.begin = begin
+    t.addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); begin().nudge(d * 20); setTimeout(() => t.setAttribute('aria-valuenow', Math.round(art_?.angle || 0)), 500) } }) }
+}
+// small changes inside a page: the pieces that stay are left alone
+function redo(el, inner) { const old = new Map([...el.querySelectorAll('[data-words]')].map(e => [e.textContent + (e.closest('[data-day]') ? 'd' : ''), e])); el.innerHTML = inner; layout(); return old }
+
+// ---- what the visitor does
+addEventListener('hashchange', () => go(false))
+document.addEventListener('click', e => {
+  const t = e.target.closest('a,button'); if (!t) return; const d = t.dataset
+  if (d.like !== undefined) { const c = bySlug(d.like); order.set({ like: c.slug, occasion: order.get().occasion || c.occasion }) }
+  if (d.unlike !== undefined) { order.set({ like: '' }); go(false) }
+  if (d.month) { turnMonth(+d.month); redo($('[data-calendar]'), calendar()); $(`[data-month="${d.month}"]`)?.focus() }
+  if (d.day) { order.set({ date: d.day }); redo($('[data-calendar]'), calendar()); $(`[data-day="${d.day}"]`).focus({ preventScroll: true }); wrong('') }
+  if (d.by) { const i = $('#people'), v = clamp((parseInt(i.value) || 0) + +d.by, 1, 999); i.value = v; order.set({ people: String(v) }); wrong(''); refresh() }
+  if (d.clear !== undefined) { order.clear(); location.hash = '#/order' }
+  if (d.copy !== undefined) copy()
+})
+const refresh = () => { if (stage) layout() }
+function wrong(text) { const p = $('[data-wrong]'); if (!p || p.textContent.trim() === text) return; p.innerHTML = text ? `<span data-words="brown"></span>` : ''; if (text) p.firstChild.textContent = text; refresh() }
+async function copy() { const o = order.get(), text = "Cake order for Charmaine\n\n" + lines(o.like && bySlug(o.like)?.name).map(l => l.join(': ')).join('\n'); let ok = true; try { await navigator.clipboard.writeText(text) } catch { const a = Object.assign(document.createElement('textarea'), { value: text }); a.style.cssText = 'position:fixed;opacity:0'; document.body.append(a); a.select(); ok = document.execCommand('copy'); a.remove() } const p = $('[data-done]'); p.innerHTML = '<span data-words="brown"></span>'; p.firstChild.textContent = ok ? 'Copied.' : 'Copying did not work. Select the text and copy it.'; refresh() }
+document.addEventListener('submit', e => { e.preventDefault(); const s = page.step, m = missing[s](); if (m) { wrong(m); const i = main.querySelector('.field:placeholder-shown,.field') ; (s === 'contact' && order.get().name.trim() ? $('#reach') : i || main.querySelector('input,[data-day][tabindex="0"]'))?.focus(); return } location.hash = '#/order/' + STEPS[STEPS.indexOf(s) + 1] })
+document.addEventListener('change', e => { if (e.target.name !== 'occasion') return; order.set({ occasion: e.target.value }); wrong(''); for (const l of main.querySelectorAll('.choice.wide')) { const on = l.contains(e.target); if (on) { l.dataset.button = ''; delete l.dataset.hollow } else { delete l.dataset.button; l.dataset.hollow = '.055' } } refresh() })
+document.addEventListener('input', e => { const { name: n } = e.target; if (n === 'people') e.target.value = e.target.value.replace(/\D/g, ''); if (n && n !== 'occasion') { order.set({ [n]: e.target.value }); wrong('') } refresh() })
+document.addEventListener('selectionchange', () => document.activeElement?.matches?.('[data-field]') && refresh())
+document.addEventListener('focusin', () => { if (stage) { const f = document.activeElement; if (f?.matches('[data-field]')) refresh(); ring() } }); document.addEventListener('focusout', () => setTimeout(refresh, 0))
+document.addEventListener('keydown', e => { const b = e.target.closest?.('[data-day]'); if (!b) return; const d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key]; if (!d) return; e.preventDefault(); const t = new Date(b.dataset.day + 'T12:00'); t.setDate(t.getDate() + d); if (iso(t) < iso(new Date())) return; let n = $(`[data-day="${iso(t)}"]`); if (!n) { turnMonth(d > 0 ? 1 : -1); redo($('[data-calendar]'), calendar()); n = $(`[data-day="${iso(t)}"]`) } main.querySelectorAll('[data-day]').forEach(x => x.tabIndex = x === n ? 0 : -1); n?.focus({ preventScroll: true }) })
+
+// ---- the finger. Up and down scrolls, as anywhere; sideways, or resting, marks the icing
+function hands() {
+  let wait = null, press = null, spin = null; const at = e => stage.unit(e.clientX, e.clientY + (page.name === 'home' ? 0 : scrollY)), btn = t => stage.items.buttons.find(b => b.el === t), cake = t => stage.items.cakes.find(c => t.contains(c.el)), hol = t => stage.items.hollows.find(h => h.el === t)
+  const set = (t, on) => { const b = btn(t), c = cake(t), h = hol(t); if (b) { b.press = on ? 1 : 0; if (h) h.depth = on ? .06 : 0 } else if (h && h.el.dataset.hollow) h.depth = +(h.el.dataset.hollow) * (on ? 1.8 : 1); if (c) c.lift = on ? .01 : c.over ? .22 : .06; stage.wake(.5) }
+  addEventListener('pointerdown', e => {
+    if (skip()) return; if (e.button || !stage.X.on) return; const turn = e.target.closest('[data-turns]'), t = e.target.closest('a,button,label'); if (turn) { spin = { id: e.pointerId, x: e.clientX, el: turn }; return } if (t) { press = t; set(t, true); return } if (e.target.closest('input,textarea,.try')) return
+    const p = at(e), inCake = page.name === 'home' && stage.away(...p) < 0; if (e.pointerType === 'mouse' || page.name === 'home') stage.down(e.pointerId, p, inCake); else { wait = { id: e.pointerId, x: e.clientX, y: e.clientY, p, t: setTimeout(() => { if (wait) { stage.down(wait.id, wait.p); wait = null } }, 110) } }
+  })
+  addEventListener('pointermove', e => {
+    if (spin?.id === e.pointerId) { const d = e.clientX - spin.x; if (!spin.on && Math.abs(d) < 5) return; if (!spin.on) { spin.on = true; try { spin.el.setPointerCapture(e.pointerId) } catch { } } spin.el.begin().hold(true); const n = art.SIDES[spin.el.dataset.cake].n; art_.push(-d / 420 * n); spin.x = e.clientX; return }
+    if (wait?.id === e.pointerId && Math.abs(e.clientX - wait.x) > 6 && Math.abs(e.clientX - wait.x) > Math.abs(e.clientY - wait.y)) { clearTimeout(wait.t); stage.down(wait.id, wait.p); wait = null } if (stage.hand?.n === e.pointerId) { const c = e.getCoalescedEvents?.() || []; stage.move(e.pointerId, (c.length ? c : [e]).map(at)) }
+    if (e.pointerType === 'mouse') { const t = e.target.closest?.('.cakes a'); for (const c of stage.items.cakes) { const o = !!t && t.contains(c.el); if (o !== !!c.over) { c.over = o; c.lift = o ? .22 : .06; stage.wake(.4) } } }
+  })
+  const up = e => { if (wait) { clearTimeout(wait.t); if (e.type === 'pointerup' && wait.id === e.pointerId) { stage.down(wait.id, wait.p); const id = wait.id; setTimeout(() => stage.up(id), 70) } wait = null } if (press) { const t = press; press = null; setTimeout(() => set(t, false), 90) } if (spin) { if (spin.on) { art_?.hold(false); art_?.nudge(0) } spin = null } stage.up(e.pointerId) }
+  addEventListener('pointerup', up); addEventListener('pointercancel', up)
+  document.addEventListener('click', e => { const f = e.target; if (f.matches?.('[data-field]')) { const i = caretAt(f, e.clientX, e.clientY); if (i != null && f.selectionStart === f.selectionEnd) f.setSelectionRange(i, i) } })
+  document.addEventListener('dragstart', e => e.preventDefault())
+}
+let skipping = null; const skip = () => { if (!skipping) return false; const s = skipping; skipping = null; s(); return true }
+
+// ---- the first time: icing, then words, then the cake, one flowing into the next. A tap finishes it
+async function opening() {
+  const { X, g } = stage, home = page.name === 'home', src = home && !html.classList.contains('wide') ? art.loading(look.load) : null
+  if (calm.matches || look.load === 'none' && look.cake === 'none') { X.done = true; X.cakeIn = X.stand = 1; X.on = true; lay(); stage.wake(.5); return }
+  X.waiting = true; X.cakeIn = X.stand = 0; const cakeFilm = home ? await art.making('home', look.cake) : null, made_ = cakeFilm && art.film(g, cakeFilm.src, { rate: Math.max(1, cakeFilm.seconds / 2.6) * SPEED.cake }); if (made_) { const b = cakeFilm.box; made_.box = b.css || b.page || b; }
+  let icingDone; const iced = new Promise(r => icingDone = r)
+  if (look.load === 'none') icingDone(); else if (src) { const f = art.film(g, src, {}); await new Promise(r => { if (f.v.readyState >= 1) r(); else { f.v.addEventListener('loadedmetadata', r, { once: true }); setTimeout(r, 3000) } }); f.v.playbackRate = Math.max(.5, (f.length || 3) / 2.9) * SPEED.load; f.play = () => f.v.play().catch(() => f.stop()); const rate = f.v.playbackRate; f.play().then(() => { f.v.playbackRate = rate }); let fade = 1
+    X.load = { tick(dt) { f.tick(); if (f.over || f.length && f.time > f.length - .25 * rate) icingDone(); if (f.over) { fade -= dt / .22; if (fade <= 0) { X.load = null; f.end_() } } }, draw(g, P, v, w, h, under) { if (!f.ready) { g.clear(null, w, h, [.95, .93, .90, 1]); return true } under(); g.blend('over'); g.draw(P('load', S.VS, S.LOAD), { film: f.tex, alpha: clamp(fade), V: v }, null, w, h); g.blend(null); return true } }; X.load.end = () => { f.stop(); f.end_(); X.load = null; icingDone() } }
+  else { let t = 0; const dur = 1.5 / SPEED.load; X.load = { tick(dt) { t += Math.min(dt, .05) / dur; if (t > .8) icingDone(); if (t >= 1) X.load = null }, draw(g, P, v, w, h, under) { under(); g.blend('over'); g.draw(P('lay', S.VS, S.LAY), { V: v, C: [w, h], way: made === 'frosting' ? 0 : 1, top: 0, turn: [clamp(t), stage.view.w / 100, stage.view.h / 100, 3.1] }, null, w, h); g.blend(null); return true }, end() { X.load = null; icingDone() } } }
+  skipping = () => { X.load?.end(); X.waiting = false; X.film?.stop(); X.film = null; X.cakeStart = null; X.cakeIn = X.stand = 1; finish() }
+  X.on = true; stage.wake(1); await iced; if (!skipping) return; X.waiting = false; lay(); stage.wake(3); if (!home) { setTimeout(() => skipping = null, 900); return }
+  const start = X.time + .55; X.after = null; const wait = () => new Promise(r => { const t = setInterval(() => { if (X.time >= start || !skipping) { clearInterval(t); r() } }, 30) }); await wait(); if (!skipping) return
+  if (made_) { X.film = made_; made_.play(); X.film.fade = 1; const go_ = made_.tick; made_.tick = () => { const b = go_(), p = made_.length ? made_.time / made_.length : 0; X.stand = 0; if (made_.over) { X.cakeIn = X.stand = 1; X.film = null; skipping = null; setTimeout(() => made_.end_(), 100) } return b }; stage.wake(5) } else { X.cakeStart = X.time; stage.wake(2); setTimeout(() => skipping = null, 900) }
+}
+
+// ---- open
+async function begin() {
+  page = pageFor(location.hash); stage = ask.has('plain') ? null : makeStage(cv); if (!stage) { go(true); return }
+  if (window.CAKE_DPR) stage.X.dpr = window.CAKE_DPR; if (window.CAKE_HOLD) stage.X.hold = true
+  html.classList.add('iced', made); stage.X.kind = made; stage.X.gen = 1; attach(stage, main); ground.blank(stage.g); try { await Promise.all([ground.page(stage.g, made), words.open(stage.g, look.letters)]); await go(true) } catch (e) { console.error(e); html.classList.remove('iced', made); stage = null; go(true); return }
+  hands(); let last = [html.clientWidth, innerHeight]; new ResizeObserver(() => { const n = [html.clientWidth, innerHeight]; if (n[0] !== last[0] || page.name === 'home' && Math.abs(n[1] - last[1]) > 1) { last = n; measure() } }).observe(html); addEventListener('resize', () => { const n = [html.clientWidth, innerHeight]; if (n[0] !== last[0] || Math.abs(n[1] - last[1]) > 90 || page.name === 'home') { last = n; measure() } })
+  addEventListener('scroll', () => { if (page.name === 'home') return; stage.view.scroll = scrollY; stage.wake(.05); art.near(stage, lay); lay() }, { passive: true }); document.addEventListener('visibilitychange', () => stage.wake(.3))
+  cv.addEventListener('webglcontextlost', e => { e.preventDefault(); stage.X.on = false; html.classList.remove('iced', made); stage = null; plain() })
+  await opening(); if (ask.has('try')) (await import('./try.js')).panel({ made, look, stage })
+}
+window.CAKE = { get stage() { return stage }, get page() { return page }, look, layout, steps(n = 1, dt = 1 / 30) { for (let i = 0; i < n; i++) stage.advance(dt); stage.paint() }, skip, get opening() { return !!skipping } }
+begin().finally(() => window.CAKE.open = true)
