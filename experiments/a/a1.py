@@ -41,5 +41,4 @@ if __name__ == '__main__':
     m = sys.argv[1]
     if m in ('sim', 'look'): t0 = time.time(); P, w = kept('a1sim', make); print(P.shape, time.time() - t0, np.isfinite(P).all(), [(round(float(p[..., 2].max()), 2), round(float(np.abs(p - final).max()), 2)) for p in P[::3]])
     if m == 'look': f = [int(a) for a in sys.argv[2].split(',')]; clip('a1p', N, draw, w=150, samples=4, only=f, budget=85); contact('a1p', f, f'{WORK}/a1p.png')
-    if m == 'far': clip('a1-far2', N, draw, only=sorted(range(N), key=lambda i: (i % 3 != 0, i)), budget=95)
     if m == 'clip': clip('a1-rolling-pin', N, draw, 10, budget=95)

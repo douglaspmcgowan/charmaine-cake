@@ -16,30 +16,30 @@ p{margin:0;max-width:62ch}nav{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 
 nav a{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--cream);color:#4a1d10;font-weight:600;text-decoration:none}
 section{padding-top:52px}.row{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,46%),1fr));gap:20px 12px;margin-top:18px}
 @media(min-width:700px){.row{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}}
-figure{margin:0}figure button,figure a.t{display:block;width:100%;padding:0;border:0;background:none;border-radius:14px;overflow:hidden;cursor:pointer;aspect-ratio:312/676}
+figure{margin:0}figure button{display:block;width:100%;padding:0;border:0;background:none;border-radius:14px;overflow:hidden;cursor:pointer;aspect-ratio:312/676}
 video,figure img{display:block;width:100%;height:100%;object-fit:cover}
-figure.wide{grid-column:1/-1}figure.wide button{aspect-ratio:auto}
+
 b{font-weight:600}figcaption{padding-top:8px;font-size:15px;line-height:1.4}figcaption b{display:block;font-size:17px}
 .pick{display:inline-block;background:var(--yellow);color:#4a1d10;border-radius:20px;padding:1px 10px;font-weight:600;font-size:14px;margin-bottom:2px}
 :focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-dialog{border:0;padding:0;background:#000;width:100%;height:100%;max-width:none;max-height:none}dialog video,dialog img{width:100%;height:100%;object-fit:contain}
-dialog button{position:fixed;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));min-width:72px;height:44px;border:0;border-radius:22px;background:var(--cream);color:#4a1d10;font:600 16px Fredoka,system-ui,sans-serif;z-index:1}
+dialog{border:0;padding:0;background:#000;width:100%;height:100%;max-width:none;max-height:none}dialog[open]{display:flex;flex-direction:column}#hold{flex:1;min-height:0}dialog video,dialog img,iframe{display:block;width:100%;height:100%;object-fit:contain;border:0}
+#shut{align-self:flex-end;flex:none;margin:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 8px;min-width:80px;height:44px;border:0;border-radius:22px;background:var(--cream);color:#4a1d10;font:600 16px Fredoka,system-ui,sans-serif;cursor:pointer}
 </style></head><body><main>
 <h1>Cake site experiments</h1>
-<p>Six questions, each with a few tries. Tap any clip to see it full size.</p>
+<p>Six questions, each with a few tries. Tap any clip to see it full size. These are small drafts, so they look a little soft when large.</p>
 <nav aria-label="Experiments"></nav><div id="all"></div>
-</main><dialog id="big" aria-label="Full size clip"><button id="shut">Close</button><div id="hold" style="height:100%"></div></dialog>
-<script src="items.js"></script>
+</main><dialog id="big" aria-label="Full size clip"><button id="shut">Close</button><div id="hold"></div></dialog>
+<script src="page/items.js"></script>
 <script>{
 const all=document.getElementById('all'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const vid=(n,a='')=>`<video muted playsinline preload="metadata" poster="out/${n}.webp" src="out/${n}.mp4" ${a}></video>`;
 document.querySelector('nav').innerHTML=EXPERIMENTS.map(e=>`<a href="#${e.id}" aria-label="${e.id.toUpperCase()}: ${e.name}">${e.id.toUpperCase()}</a>`).join('');
-all.innerHTML=EXPERIMENTS.map(e=>`<section id="${e.id}"><h2>${e.id.toUpperCase()}. ${e.name}</h2><p>${e.ask}</p><div class="row">${e.items.map(i=>`<figure class="${i.wide?'wide':''}">${i.link?`<a class="t" href="${i.link}"><img alt="" src="${i.img}"></a>`:`<button data-n="${i.file}" data-k="${i.still?'img':'vid'}" aria-label="See ${i.name} full size">${i.still?`<img alt="" src="out/${i.file}.webp">`:vid(i.file)}</button>`}<figcaption>${i.pick?'<span class="pick">My pick</span>':''}<b>${i.name}</b>${i.note}</figcaption></figure>`).join('')}</div></section>`).join('');
+all.innerHTML=EXPERIMENTS.map(e=>`<section id="${e.id}"><h2>${e.id.toUpperCase()}. ${e.name}</h2><p>${e.ask}</p><div class="row">${e.items.map(i=>`<figure>${i.touch?`<button data-t="${i.touch}" aria-label="Try touching the ${i.touch}"><img alt="" src="${i.img}"></button>`:`<button data-n="${i.file}" data-k="${i.still?'img':'vid'}" aria-label="See ${i.name} full size">${i.still?`<img alt="" src="out/${i.file}.webp">`:vid(i.file)}</button>`}<figcaption>${i.pick?'<span class="pick">My pick</span>':''}<b>${i.name}</b>${i.note}</figcaption></figure>`).join('')}</div></section>`).join('');
 // a clip plays while it is on screen, rests on its last picture, then plays again
 const again=v=>v.addEventListener('ended',()=>setTimeout(()=>{if(v.isConnected&&v.dataset.on){v.currentTime=0;v.play().catch(()=>{})}},1800));
 const seen=new IntersectionObserver(l=>l.forEach(({target:v,isIntersecting:on})=>{v.dataset.on=on?'1':'';if(on&&!still)v.play().catch(()=>{});else v.pause()}),{threshold:.35});
 all.querySelectorAll('video').forEach(v=>{again(v);seen.observe(v)});
 const big=document.getElementById('big'),hold=document.getElementById('hold');
-all.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;hold.innerHTML=b.dataset.k==='img'?`<img alt="" src="out/${b.dataset.n}.webp">`:vid(b.dataset.n);big.showModal();const v=hold.querySelector('video');if(v){v.dataset.on='1';again(v);v.onclick=()=>{v.currentTime=0;v.play()};v.play().catch(()=>{})}});
-document.getElementById('shut').onclick=()=>big.close();big.onclose=()=>{hold.innerHTML=''};
+all.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;hold.innerHTML=b.dataset.t?`<iframe title="Touch, ${b.dataset.t}" src="out/touch/index.html#${b.dataset.t}"></iframe>`:b.dataset.k==='img'?`<img alt="" src="out/${b.dataset.n}.webp">`:vid(b.dataset.n);big.showModal();const v=hold.querySelector('video');if(v){v.dataset.on='1';again(v);v.onclick=()=>{v.currentTime=0;v.play()};v.play().catch(()=>{})}});
+document.getElementById('shut').onclick=()=>{hold.innerHTML='';big.close()};big.onclose=()=>{hold.innerHTML=''};
 }</script></body></html>

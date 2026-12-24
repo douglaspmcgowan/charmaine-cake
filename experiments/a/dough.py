@@ -70,7 +70,7 @@ def board(u):
     sheet(u, np.broadcast_to(BOARD, u.shape + (3,)), 'fondant', 5)
 def no_pad(h, grow=.16):
     """The finished icing as it would lie if nothing were under it where the button goes."""
-    q = h[::4, ::4].copy(); hole = pill(*BUTTON)[::4, ::4] < grow; q[hole] = np.interp(GY[::4, ::4][hole], [-4., -2.3], [-.04, .05]); 
+    q = h[::4, ::4].copy(); hole = pill(*BUTTON)[::4, ::4] < grow; q[hole] = np.interp(GY[::4, ::4][hole], [-4., -2.3], [-.04, .05]);
     for _ in range(4000): m = (np.roll(q, 1, 0) + np.roll(q, -1, 0) + np.roll(q, 1, 1) + np.roll(q, -1, 1)) / 4; q[hole] = m[hole]
     f = map_coordinates(q, [np.arange(h.shape[0])[:, None] / 4 + 0 * GX, np.arange(h.shape[1])[None] / 4 + 0 * GX], order=1, mode='nearest'); return np.where(pill(*BUTTON) < grow, f, h)
 def button(t, h, col, ground):

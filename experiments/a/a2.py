@@ -51,9 +51,9 @@ def draw(i, _, sim=lambda: kept('a2sim', make), wide=SX):
     """The sheet as it was worked out; over the last frames its edges go on out of the picture, the pad's mark is smoothed away, and the button is pressed on."""
     kit.reset(37); t = i / FPS
     if i >= 38: sheet(h, col, 'fondant'); return
-    P, w = sim(); j = min(i, SIM - 1); fin = step(2.0, 2.7, t); flat = step(2.0, 2.32, t); on = float(np.clip((i - LAND) / (38 - LAND), 0, 1)); near = 1 - step(.08, .75, pill(*BUTTON)); hp = kept('nopad', lambda: [no_pad(h)])[0]; under_ = hp + (h - hp) * step(.75, 1, on) * step(.0, .06, pill(*BUTTON)); grow = float(step(2.12, 2.44, t)); board(U - .3 * near if i > 26 else U)
+    P, w = sim(); j = min(i, SIM - 1); fin = step(2.0, 2.7, t); flat = step(2.24, 2.415, t); on = float(np.clip((i - LAND) / (38 - LAND), 0, 1)); near = 1 - step(.08, .75, pill(*BUTTON)); hp = kept('nopad', lambda: [no_pad(h)])[0]; under_ = hp + (h - hp) * step(.75, 1, on) * step(.0, .06, pill(*BUTTON)); out, grow = float(step(2.18, 2.44, t)), float(step(2.335, 2.415, t)); board(U - .3 * near if i > 26 else U)
     look = lambda u, v: map_coordinates(w[j], [v * (w.shape[1] - 1), u * (w.shape[2] - 1)], order=1)
-    def tops(q, u, v): q[..., 0] *= 1 + .14 * grow; q[..., 1] *= 1 + .08 * grow; k = at(near, q[..., 0], q[..., 1]); e = look(u, v) ** 2 * (fin + (flat - fin) * k); e = np.maximum(e, grow); q[..., 2] += e * (at(under_, q[..., 0], q[..., 1]) - q[..., 2]); return q
+    def tops(q, u, v): q[..., 0] *= 1 + .14 * out; q[..., 1] *= 1 + .08 * out; k = at(near, q[..., 0], q[..., 1]); e = look(u, v) ** 2 * (fin + (flat - fin) * k); e = np.maximum(e, grow); q[..., 2] += e * (at(under_, q[..., 0], q[..., 1]) - q[..., 2]); return q
     def paint(q, u, v): return np.dstack([at(PINK[..., c], (u - .5) * 4.4, (v - .5) * 9) for c in range(3)])
     solid(P[j], paint, size=(wide, LS), tops=tops, k=2)
     if i > LAND: button(on, h, col, under_)
@@ -62,5 +62,4 @@ if __name__ == '__main__':
     if m in ('sim', 'look'): t = time.time(); P, w = kept('a2sim', make); print(P.shape, time.time() - t, np.isfinite(P).all(), [(round(float(p[..., 2].max()), 2), round(float(np.abs(p - final).max()), 2)) for p in P[::3]])
     if m == 'look': f = [int(a) for a in sys.argv[2].split(',')]; clip('a2p', N, draw, w=150, samples=4, only=f); contact('a2p', f, f'{WORK}/a2p.png')
     if m == 'try': f = [int(a) for a in sys.argv[2].split(',')]; clip('a2-drape', N, draw, FPS, only=f); contact('a2-drape', f, f'{WORK}/a2.png')
-    if m == 'far': clip('a2-far2', N, draw, only=range(26, 38), budget=95)
-    if m == 'clip': clip('a2-drape', N, draw, 10, budget=95)
+    if m == 'clip': clip('a2-drape', N, draw, 10, samples=32, budget=80)
