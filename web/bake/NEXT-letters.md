@@ -12,6 +12,8 @@ The file format and the way to set text are in `web/assets/words/README.md`.
 - Four clips with their last frames: `web/assets/preview/letters-{chunky,loose,cutouts,ropes}.mp4` and `.webp`.
 - All of `web/assets/words` is about 1 MB.
 
+**Update, same day:** items 1 and 2 below are done and in the site.
+
 ## Left
 
 1. **Cutouts cream alphabet.** Without it, a cake name can't be a large cream heading in fondant. Eleven rows; the last rows of the brown one took about a minute each on a busy machine. Every run keeps the rows it finished, so run it until it prints the file name:

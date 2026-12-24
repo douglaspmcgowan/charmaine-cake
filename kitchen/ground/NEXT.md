@@ -2,7 +2,7 @@
 
 Stopped 24 December 2026, part way. No film exists yet.
 
-**Update, same day:** the red specks are out of all three frosting and home files (steps 3's stopgap and 4 were run and looked at). The calmer frosting page is still to be drawn. `work/page-v1/` is left out of git.
+**Update, same day:** the red specks are out of all three frosting and home files (steps 3's stopgap and 4 were run and looked at). The dollop and ball films are drawn, checked and in the site (steps 1 and 2 are done; palm marks can no longer go through to the board). The calmer frosting page is still to be drawn, then strokes and drape. `work/page-v1/` is left out of git.
 
 ## Finished files
 

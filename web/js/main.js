@@ -14,7 +14,7 @@ const made = ask.get('made') in LOOKS ? ask.get('made') : MADE, look = { ...LOOK
 let page = null, stage = null, art_ = null, turning = null, seen = 0
 
 // ---- without WebGL2: the same page, plain
-function plain() { for (const c of main.querySelectorAll('[data-cake]')) c.style.backgroundImage = `url(${new URL(`../assets/cakes/${c.dataset.cake}.webp`, import.meta.url)})`; const c = main.querySelector('.crown'); if (c) c.style.backgroundImage = `url(${new URL('../assets/cakes/036.webp', import.meta.url)})` }
+function plain() { html.classList.add('drawn'); for (const c of main.querySelectorAll('[data-cake]')) c.style.backgroundImage = `url(${new URL(`../assets/cakes/${c.dataset.cake}.webp`, import.meta.url)})`; const c = main.querySelector('.crown'); if (c) c.style.backgroundImage = `url(${new URL('../assets/cakes/036.webp', import.meta.url)})` }
 
 // ---- the size of things
 const homeView = (w, h) => { const wide = w / h > .95; if (wide) { const k = Math.min(h / 5.6, w * .5 / 3.3); return { wide, k, x: w * .735 - 1.95 * k, y: h * .53 - 4.35 * k } } const k = Math.min(w / 3.9, h / 7.5), full = 8.44 * k; return { wide, k, x: w / 2 - 1.95 * k, y: h < full ? -(full - h) * .745 : (h - full) / 2 } }
@@ -92,16 +92,18 @@ function hands() {
 let skipping = null; const skip = () => { if (!skipping) return false; const s = skipping; skipping = null; s(); return true }
 
 // ---- the first time: icing, then words, then the cake, one flowing into the next. A tap finishes it
+const shown = () => requestAnimationFrame(() => requestAnimationFrame(() => html.classList.add('drawn')))   // the canvas is seen only once something is drawn on it
 async function opening() {
   const { X, g } = stage, home = page.name === 'home', src = home && !html.classList.contains('wide') ? art.loading(look.load) : null
-  if (calm.matches || look.load === 'none' && look.cake === 'none') { X.done = true; X.waiting = false; X.cakeIn = X.stand = 1; X.on = true; lay(); stage.wake(.5); return }
+  if (calm.matches || look.load === 'none' && look.cake === 'none') { X.done = true; X.waiting = false; X.cakeIn = X.stand = 1; X.on = true; lay(); stage.wake(.5); shown(); return }
   X.waiting = true; X.cakeIn = X.stand = 0; const cakeFilm = home ? await art.making('home', look.cake) : null, made_ = cakeFilm && art.film(g, cakeFilm.src, { rate: Math.max(1, cakeFilm.seconds / 2.6) * SPEED.cake }); if (made_) made_.box = cakeFilm.box
   let icingDone; const iced = new Promise(r => icingDone = r)
   if (look.load === 'none') icingDone(); else if (src) { const f = art.film(g, src, {}); await new Promise(r => { if (f.v.readyState >= 1) r(); else { f.v.addEventListener('loadedmetadata', r, { once: true }); setTimeout(r, 3000) } }); f.v.playbackRate = Math.max(.5, (f.length || 3) / 2.9) * SPEED.load; f.play = () => f.v.play().catch(() => f.stop()); const rate = f.v.playbackRate; f.play().then(() => { f.v.playbackRate = rate }); let fade = 1
     X.load = { tick(dt) { f.tick(); if (f.over || f.length && f.time > f.length - .25 * rate) icingDone(); if (f.over) { fade -= dt / .22; if (fade <= 0) { X.load = null; f.end_() } } }, draw(g, P, v, w, h, under) { if (!f.ready) { g.clear(null, w, h, [.95, .93, .90, 1]); return true } under(); g.blend('over'); g.draw(P('load', S.VS, S.LOAD), { film: f.tex, alpha: clamp(fade), V: v }, null, w, h); g.blend(null); return true } }; X.load.end = () => { f.stop(); f.end_(); X.load = null; icingDone() } }
   else { let t = 0; const dur = 1.5 / SPEED.load; X.load = { tick(dt) { t += Math.min(dt, .05) / dur; if (t > .8) icingDone(); if (t >= 1) X.load = null }, draw(g, P, v, w, h, under) { under(); g.blend('over'); g.draw(P('lay', S.VS, S.LAY), { V: v, C: [w, h], way: made === 'frosting' ? 0 : 1, top: 0, turn: [clamp(t), stage.view.w / 100, stage.view.h / 100, 3.1] }, null, w, h); g.blend(null); return true }, end() { X.load = null; icingDone() } } }
   skipping = () => { X.load?.end(); X.waiting = false; X.film?.stop(); X.film = null; for (const c of stage.items.cakes) c.film?.stop(); X.cakeStart = null; X.cakeIn = X.stand = 1; finish() }
-  X.on = true; stage.wake(1); await iced; if (!skipping) return; X.waiting = false; lay(); stage.wake(3); if (!home) { setTimeout(() => skipping = null, 900); return }
+  X.on = true; stage.wake(1); shown(); await iced; if (src) for (const b of stage.items.buttons) { b.start = X.time - 99; b.show = 1 }   // the loading film has laid the button already
+  if (!skipping) return; X.waiting = false; lay(); stage.wake(3); if (!home) { setTimeout(() => skipping = null, 900); return }
   const start = X.time + .55; X.after = null; const wait = () => new Promise(r => { const t = setInterval(() => { if (X.time >= start || !skipping) { clearInterval(t); r() } }, 30) }); await wait(); if (!skipping) return
   if (made_) { X.film = made_; made_.play(); X.film.fade = 1; const go_ = made_.tick; made_.tick = () => { const b = go_(), p = made_.length ? made_.time / made_.length : 0; X.stand = 0; if (made_.over) { X.cakeIn = X.stand = 1; X.film = null; skipping = null; setTimeout(() => made_.end_(), 100) } return b }; stage.wake(5) } else { X.cakeStart = X.time; stage.wake(2); setTimeout(() => skipping = null, 900) }
 }

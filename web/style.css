@@ -1,7 +1,7 @@
 /* style.css: places only. What things look like is icing, drawn on the canvas from these places. Without WebGL2 the same page is read as plain text on pink. */
 @font-face{font-family:Playpen;src:url(../site/assets/fonts/playpen.woff2) format('woff2');font-weight:100 800;font-display:block}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{background:#f0a3b1;color:#4e1f10;font:700 18px/1.5 Playpen,"Trebuchet MS",sans-serif;-webkit-text-size-adjust:100%;overflow-x:clip}
+html{background:#f2ede6;color:#4e1f10;font:700 18px/1.5 Playpen,"Trebuchet MS",sans-serif;-webkit-text-size-adjust:100%;overflow-x:clip}
 body{margin:0;min-height:100svh;touch-action:pan-y pinch-zoom;overflow-x:clip}
 h1,h2,p,ul,dl,dd,dt{margin:0;padding:0;font:inherit}ul{list-style:none}
 a{color:inherit;text-decoration:none;-webkit-touch-callout:none;-webkit-user-drag:none}
@@ -9,7 +9,7 @@ button,input,textarea{font:inherit;color:inherit;background:none;border:0;border
 #icing{position:fixed;inset:0;width:100%;height:100vh;height:100lvh;display:none;pointer-events:none}
 main{position:relative;max-width:1180px;margin:0 auto;padding:0 20px 56px;min-height:100svh}
 [data-words]{display:block}[data-fit]{white-space:nowrap}
-.iced #icing{display:block}
+.drawn{background:#f0a3b1}.iced #icing{display:block}.iced:not(.drawn) #icing{visibility:hidden}
 .iced main{color:transparent;-webkit-user-select:none;user-select:none}.iced [data-words]{overflow:hidden;line-height:1.1}
 .iced :focus,.iced :focus-visible{outline:none}
 .iced input,.iced textarea{color:transparent;caret-color:transparent;-webkit-text-fill-color:transparent;-webkit-user-select:text;user-select:text}.iced ::selection{background:rgb(78 31 16/.16);color:transparent}

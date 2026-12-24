@@ -44,7 +44,7 @@ def marks(t, H):
         if down > 0:
             c = C[-1]; w = C[-1] - path(P, max(0, s ** 1.6 - .1)); w = w / (np.hypot(*w) + 1e-6); al, ac = (gx - c[0]) * w[0] + (gy - c[1]) * w[1], -(gx - c[0]) * w[1] + (gy - c[1]) * w[0]; al, ac = al / wide, ac / wide
             heel = np.exp(-((np.maximum(al, 0) / .62) ** 2 + (np.minimum(al, 0) / 1.05) ** 2 + (ac / .92) ** 2) ** 1.3); bank = np.exp(-((np.hypot(al, ac * .8) - 1.15) / .30) ** 2) * step(-.1, .8, al); m += down * (-.21 * heel + .14 * bank)
-    return m * thick
+    m = m * thick; most = .68 * H + 1e-6; return np.where(m < 0, -most * np.tanh(-m / most), m)                                 # a palm never goes through to the board
 def ball(t):
     """Set down from above, a little squat already, then pressed."""
     e = half(t); a = squashed(e) if t > SET else 0; e = R0 if t <= SET else e; z = Z0 + 3.6 * (1 - np.clip(t / SET, 0, 1) ** 1.5) * (t < SET); th = np.linspace(0, 2 * np.pi, 361); f = np.linspace(-np.pi / 2, np.pi / 2, 90); rho = np.r_[np.linspace(1e-3, a, 40)[:-1] if a > .01 else [], a + e * np.cos(f[::-1])]; zz = np.r_[np.full(39, 2 * e) if a > .01 else [], e + e * np.sin(f[::-1])]
