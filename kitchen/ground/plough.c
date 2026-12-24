@@ -5,6 +5,7 @@
 #include <math.h>
 #include <stdlib.h>
 typedef float F;
+int WRAP = 0;                                                                                     /* 1: the board joins itself on all four sides (the page tile) */
 static F mn(F a, F b) { return a < b ? a : b; }
 /* one little step of the blade, from (x0,y0) to (x1,y1). (ax,ay), (bx,by): along the blade before and after. w: half its length. M bits. lift: per bit, how much higher than z. */
 double step_blade(F *h, F *c, const F *z, int nx, int ny, double X0, double Y0, double D, double x0, double y0, double x1, double y1, double ax, double ay, double bx, double by, double w, int M, F *A, F *B, const F *lift, double thick, double spill) {
@@ -12,13 +13,13 @@ double step_blade(F *h, F *c, const F *z, int nx, int ny, double X0, double Y0, 
   double mxx = -ay, myy = ax; if (mxx * dx + myy * dy < 0) { mxx = -mxx; myy = -myy; }
   double adv = nxx * dx + nyy * dy, seg = 2 * w / M, cell = D * D, R = w + .16, moved = 0; if (adv < 1e-9) return 0;
   int i0 = (int)floor((mn(x0, x1) - fabs(bx) * R - .02 - X0) / D), i1 = (int)ceil((fmax(x0, x1) + fabs(bx) * R + .02 - X0) / D), j0 = (int)floor((mn(y0, y1) - fabs(by) * R - .02 - Y0) / D), j1 = (int)ceil((fmax(y0, y1) + fabs(by) * R + .02 - Y0) / D);
-  if (i0 < 0) i0 = 0; if (j0 < 0) j0 = 0; if (i1 > nx - 1) i1 = nx - 1; if (j1 > ny - 1) j1 = ny - 1;
+  if (!WRAP) { if (i0 < 0) i0 = 0; if (j0 < 0) j0 = 0; if (i1 > nx - 1) i1 = nx - 1; if (j1 > ny - 1) j1 = ny - 1; }
   /* what runs out at the ends in this step */
   F out[2] = {0, 0}, oc[2][3]; for (int e = 0; e < 2; e++) { int m = e ? M - 1 : 0, q = e ? -1 : 1; for (int k = 0; k < 3; k++) oc[e][k] = B[3 * m + k]; for (int n = 0; n < 5 && n < M; n++) { int g = m + q * n; F s = A[g] * (F)mn(.5, spill * ds) ; A[g] -= s; out[e] += s * seg; } }
   double lost = 0; double ridge = .055; double per = adv * ridge * 1.77 * .5;                           /* area the ridge covers in one step, for a half bell */
   for (int j = j0; j <= j1; j++) for (int i = i0; i <= i1; i++) {
     double px = X0 + i * D - x0, py = Y0 + j * D - y0, s = px * mxx + py * myy; if (s <= 0 || (px - dx) * nxx + (py - dy) * nyy > 0) continue;
-    double u = (px - dx * s / adv) * bx + (py - dy * s / adv) * by; int q = j * nx + i; 
+    double u = (px - dx * s / adv) * bx + (py - dy * s / adv) * by; int q = WRAP ? ((j % ny + ny) % ny) * nx + (i % nx + nx) % nx : j * nx + i;
     if (fabs(u) > w) { int e = u > 0; double t = (fabs(u) - w) / ridge; if (t > 2.6 || out[e] <= 0) continue; double add = out[e] / per * exp(-t * t); F a = add / (h[q] + add + 1e-6); a = mn(1, a * 2.); for (int k = 0; k < 3; k++) c[3 * q + k] += (oc[e][k] - c[3 * q + k]) * a; h[q] += add; continue; }
     double f = (u + w) / seg - .5; int m = (int)floor(f); double t = f - m; int m1 = m + 1; if (m < 0) m = 0; if (m1 > M - 1) m1 = M - 1; if (m > M - 1) m = M - 1; if (m1 < 0) m1 = 0;
     double want = z[q] + lift[m] * (1 - t) + lift[m1] * t; F *a = A + (t < .5 ? m : m1), *b = B + 3 * (t < .5 ? m : m1);
