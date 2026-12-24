@@ -5,7 +5,7 @@ import * as S from './shaders.js'
 import { relief } from './relief.js'
 const HP = [3.9, 8.44], cache = new Map()
 export async function unpack(url) {
-  const r = await fetch(url); if (!r.ok) throw new Error(url + ' ' + r.status); const a = await r.arrayBuffer(), n = new DataView(a).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(a, 4, n))), pic = {}
+  const r = await (window.PRELOAD?.[url] || fetch(url)); if (!r.ok) throw new Error(url + ' ' + r.status); const a = await r.arrayBuffer(), n = new DataView(a).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(a, 4, n))), pic = {}
   await Promise.all(Object.entries(head.files).map(async ([f, [at, len]]) => { pic[f] = await picture(URL.createObjectURL(new Blob([new Uint8Array(a, 4 + n + at, len)], { type: 'image/webp' })), true) })); return { head, pic }
 }
 export async function picture(src, once) { const i = new Image(); i.src = src; await i.decode(); if (once) URL.revokeObjectURL(src); return i }

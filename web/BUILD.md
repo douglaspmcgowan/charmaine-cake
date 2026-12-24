@@ -33,3 +33,40 @@ One unit is 100 css pixels, y down the page in the browser, up in Blender. Every
 - Don't commit; the site's builder does. Stay in your own files, and say in your report what else needs changing.
 - Judge every result cold, at full size, against `docs/INTENT.md`. Say what still looks fake.
 - No borders, trims, outlines, patterns, sponge, hands or invented facts. Text that people read: headings are topic nouns, buttons are verbs, no dashes, no selling.
+
+## The kit: parts that drop in
+
+Every part below has a name, a frosting form and a fondant form, and the same small set of calls: **still** (how it rests), **arrive** (how it comes), **leave** (how it goes) and **press** (how it gives). `settings.js` says which form each look uses; `web/makes.js` says which way of making each cake uses. A new part is one file and one line.
+
+| Part | Where | Frosting | Fondant | Add one |
+|---|---|---|---|---|
+| Ground | `assets/ground/KIND-PLACE.bin` | frosting-home, frosting-page | fondant-home, fondant-page | put the file there (`tools/have.sh` lists what is present) |
+| Opening | `assets/load/NAME.mp4` + `.webp` | dollop, strokes | ball, drape | put both files there, name it in `OPTIONS.load`. Without a film that plays, the drawn opening and the still picture are used |
+| Letters | `assets/words/STYLE/` | chunky, loose | cutouts, ropes | bake into a new folder, name it in `OPTIONS.letters` |
+| Buttons and fields | `js/shaders.js` (`TOOL`, `LAY`) | piped yellow | pressed yellow | a new form is one shader branch chosen by `made` |
+| Page changes | `js/turns/NAME.js` | scrape | smooth | add the file, add one line to `js/turns/index.js`, name it in `OPTIONS.turn` |
+| Ways of making | `assets/make/NNN-WAY.mp4` | | | job C, listed by `makes.js` |
+
+### Page changes
+
+A page change module exports `{ name, way, dur, dir(origin, w), hit(ctx, x, y), carry(ctx, item, k), arrive(e, o) }`.
+
+- `dir` picks the side the tool starts from, from where the finger pressed.
+- `hit` says when the tool reaches a point of the page (0 to 1 of `dur`). The old words and pictures are taken at that moment, and the new ones are laid after it.
+- `carry` says where an old cake is while the tool pushes or lifts it. `arrive` says how a new cake is set down.
+- `way` is the shader branch that draws the tool (0 knife, 1 palms). `dur` is under .7 s.
+- `ctx` is `{ w, h, ox, oy, dir, t0, dur, top }`, the page size, the place pressed, the direction, the start time, the length, and the height of the menu.
+
+What does not change between two pages (the menu, a heading that is the same) is kept in place and never baked into the old picture. A cake opened from the list is the same cake: it is picked up, carried over and set down in its new place, never swapped for another picture. Previous and next carry the cake off to one side while the next is set down from the other. Pressing again during a change goes straight on. With reduced motion everything is simply there.
+
+### Wide screens
+
+`html.wide` is on when the window is wider than tall. The hill melts into the repeating page ground; no picture is ever mirrored (the checks look for it in the shaders). Pictures that are too narrow are cropped to fill. The layout scales with `--z` in `style.css` (1.2 from 1100 px, 1.45 from 1500, 1.8 from 2000), the cakes go five across and then six, a pointer lifts a cake slightly, and keyboard focus shows as a pressed dent.
+
+### Preview
+
+`web/tools/preview.sh DIR` gathers a self-contained copy (about 11 MB). Serve it with `cd DIR && python3 -m http.server 8000` and open `http://localhost:8000/`. The options bar at the top switches looks. It does not need the rest of the repository.
+
+### Speed and failure
+
+The icing files start downloading from the page itself (`window.PRELOAD` in `index.html`) before the code is read. Films stop when the page is hidden. If a film will not play, or there is no WebGL2, or the file is missing, the page still arrives by the drawn opening and a short placing, with real pictures.

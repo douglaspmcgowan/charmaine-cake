@@ -24,12 +24,13 @@ export function turner(g, id, wake) {
 }
 
 // a film drawn as a picture that changes. rate: how much faster than it was made
+export const films_ = new Set()                                                      // every film that exists, so all can be paused when the page is out of sight
 export function film(g, src, { rate = 1, wrap } = {}) {
   const v = Object.assign(document.createElement('video'), { src, muted: true, playsInline: true, preload: 'auto' }); v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); let tex = null, at = -1, over = false, done, bad; const end = new Promise(r => done = r), f = { v, end, get tex() { return tex }, get ready() { return !!tex }, get over() { return over }, get time() { return v.currentTime }, get length() { return v.duration || 0 },
     async play() { v.playbackRate = rate; const guard = setTimeout(() => f.stop(), 2500); f.guard = guard; try { await v.play(); clearTimeout(guard) } catch { clearTimeout(guard); f.stop() } },
     tick() { if (over && at === 1e9) return false; if (v.readyState >= 2 && v.currentTime !== at) { at = v.currentTime; const { gl } = g; if (!tex) tex = g.texture(1, 1); gl.bindTexture(gl.TEXTURE_2D, tex); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.BROWSER_DEFAULT_WEBGL); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, v) } if (v.ended && !over) { over = true; done() } return true },
-    stop() { over = true; at = 1e9; v.pause(); done() }, end_() { v.pause(); v.removeAttribute('src'); v.load(); if (tex) g.drop(tex); tex = null } }
-  v.addEventListener('error', () => f.stop()); return f
+    stop() { over = true; at = 1e9; v.pause(); done() }, end_() { films_.delete(f); v.pause(); v.removeAttribute('src'); v.load(); if (tex) g.drop(tex); tex = null } }
+  v.addEventListener('error', () => f.stop()); films_.add(f); return f
 }
 export async function making(id, way) {                                              // the film of a cake being made; the timelapse stands in where the chosen way was not baked
   if (way === 'none') return null; const l = await films(), all = Array.isArray(l) ? l : [], f = all.find(x => x.file === `${id}-${way}.mp4`) || all.find(x => x.file === `${id}-timelapse.mp4`); if (!f || !HAVE.make.includes(f.file.replace('.mp4', ''))) return null
