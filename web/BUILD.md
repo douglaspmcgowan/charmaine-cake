@@ -41,10 +41,11 @@ Every part below has a name, a frosting form and a fondant form, and the same sm
 | Part | Where | Frosting | Fondant | Add one |
 |---|---|---|---|---|
 | Ground | `assets/ground/KIND-PLACE.bin` | frosting-home, frosting-page | fondant-home, fondant-page | put the file there (`tools/have.sh` lists what is present) |
-| Opening | `assets/load/NAME.mp4` + `.webp` | dollop, strokes | ball, drape | put both files there, name it in `OPTIONS.load`. Without a film that plays, the drawn opening and the still picture are used |
+| Opening | `assets/load/NAME.mp4` + `.webp` | dollop, strokes | ball, drape | put both files there, name it in `OPTIONS.load`. A wide window uses `NAME-wide`. Where no film fits, or none plays, the page starts with the icing already there |
 | Letters | `assets/words/STYLE/` | chunky, loose | cutouts, ropes | bake into a new folder, name it in `OPTIONS.letters` |
-| Buttons and fields | `js/shaders.js` (`TOOL`, `LAY`) | piped yellow | pressed yellow | a new form is one shader branch chosen by `made` |
+| Buttons and fields | `js/shaders.js` (`BUTF`) | piped yellow | pressed yellow | a new form is one shader branch chosen by `made` |
 | Page changes | `js/turns/NAME.js` | scrape | smooth | add the file, add one line to `js/turns/index.js`, name it in `OPTIONS.turn` |
+| How a hand lifts a cake away and sets one down | `js/turns/hands.js` | | | shared by both page changes |
 | Ways of making | `assets/make/NNN-WAY.mp4` | | | job C, listed by `makes.js` |
 
 ### Page changes
