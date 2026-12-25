@@ -18,6 +18,12 @@ const FAULTS = [
   ['a broken page stays blank', 'web/js/main.js', 'window.TELL(); broken() }', 'window.TELL() }', 'd'],
   ['problems are not told', 'web/js/main.js', "navigator.sendBeacon?.(url", 'void (url', 'd'],
   ['less movement is ignored', 'web/js/calm.js', 'asked.matches || calm.slow', 'false', 'pages'],
+  ['an occasion chosen by hand is lost to the next cake', 'web/js/main.js', 'o.picked && o.occasion', 'false', 'b'],
+  ['the angle is told before the cake is at rest', 'web/js/main.js', 'if (c.turner?.still)', 'if (c.turner)', 'b'],
+  ['the angle is told too early after a drag', 'web/js/main.js', 'spin.el.rest()', "setTimeout(e => e.setAttribute('aria-valuenow', Math.round(art_.angle)), 700, spin.el)", 'b'],
+  ['a cake turned by key swings back by itself', 'web/js/main.js', '&& !t.used', '', 'b'],
+  ['a slow device flips to and fro', 'web/js/stage.js', '&& !spared', '', 'd'],
+  ['a slow device is made to leap too far', 'web/js/stage.js', 'advance(3)', 'advance(30)', 'd'],
   ['the opening cannot be skipped', 'web/js/main.js', "if (skip()) return; if (e.button", 'if (e.button', 'pages'],
 ]
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'faults-')), missed = []; let n = 0
@@ -29,7 +35,7 @@ try {
     const at = path.join(tmp, file), was = fs.readFileSync(at, 'utf8'), now = was.replace(from, () => to); n++
     if (now === was) { missed.push(name); console.log(`FAIL ${name}: nothing to break, bring faults.mjs up to date`); continue }
     fs.writeFileSync(at, now); const r = spawnSync(process.execPath, ['web/test/all.mjs', part], { cwd: tmp, env: { ...process.env, ONCE: '1' }, encoding: 'utf8', timeout: 400000 }), out = r.stdout + r.stderr, said = /^FAIL .*/m.exec(out)?.[0] || /Error: .*/.exec(out)?.[0] || ''
-    const caught = r.status !== 0 && /^Failed: (?!.*Build)/m.test(out); if (!caught) { missed.push(name); console.log(`FAIL not noticed: ${name}${r.status ? '\n' + out.slice(-600) : ''}`) } else console.log(`noticed: ${name}. ${said.slice(0, 140)}`)
+    const caught = r.status !== 0 && !/SyntaxError/.test(out) && /^Failed: (?!.*Build)/m.test(out); if (!caught) { missed.push(name); console.log(`FAIL not noticed: ${name}${r.status ? '\n' + out.slice(-600) : ''}`) } else console.log(`noticed: ${name}. ${said.slice(0, 140)}`)
   }
 } finally { fs.rmSync(tmp, { recursive: true, force: true }) }
 console.log(`${n - missed.length} of ${n} faults noticed`); process.exit(missed.length ? 1 : 0)

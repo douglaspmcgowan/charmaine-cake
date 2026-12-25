@@ -18,7 +18,7 @@ export function turner(g, id, wake) {
   const s = SIDES[id]; let a = 0, v = 0, held = false, sheet = null, dep = null, over = false, mode = '', t0 = 0
   const ready = Promise.all([picture(`${root}assets/turn/${id}.webp`), picture(`${root}assets/turn/${id}.d.webp`)]).then(([i, d]) => { if (over) return; sheet = g.texture(0, 0, { from: i }); dep = g.texture(0, 0, { from: d }); wake(); return true }).catch(() => false)
   const part = i => [(i % 4) / 4, (i >> 2) / 4, .25, .25], go = m => { mode = m; t0 = 0; wake() }
-  return { ready, get angle() { return ((a * 360 / VIEWS) % 360 + 360) % 360 }, hold(on) { held = on; mode = ''; if (on) v = 0 }, push(d) { a += d; v = v * .5 + d * 30; wake() }, nudge(d) { mode = ''; v += d; wake() },
+  return { ready, get still() { return !held && !mode.match(/show|round|home/) && !v && a === Math.round(a) }, get angle() { return ((a * 360 / VIEWS) % 360 + 360) % 360 }, hold(on) { held = on; mode = ''; if (on) v = 0 }, push(d) { a += d; v = v * .5 + d * 30; wake() }, nudge(d) { mode = ''; v += d; wake() },
     show() { go('show') }, round() { go('round') }, home() { a = ((a + VIEWS / 2) % VIEWS + VIEWS) % VIEWS - VIEWS / 2; go('home') },                      // show: a look to one side and the other. round: round and round, while the mouse is on it. home: back to the front
     tick(dt) { if (!sheet) return false; t0 += dt; if (held) { v *= .8; return false }
       if (mode === 'show') { const e = Math.min(1, t0 / 4.6), q = e * e * (3 - 2 * e); a = 2.1 * Math.sin(q * Math.PI * 2); if (e >= 1) { a = 0; mode = '' } return true }

@@ -86,7 +86,7 @@ An order from a cake, by keyboard alone at 1440x900 in frosting: a March date, 4
 
 ## Held-back tests, 25 December
 
-Thirty-three tests written from the spec by a tester that had not seen the code or the checks. Each fault below was first added to `npm test` and seen to fail there.
+Thirty-three tests written from the spec by a tester that had not seen the code or the checks. Each fault below now has a check in `npm test`; most were written first and seen to fail.
 
 | Found | Now |
 |---|---|
@@ -106,3 +106,18 @@ Not a fault: Undo after Start again ends when the page is loaded again. The answ
 Run again on the repaired site, 30 of the 33 pass. The other three are not faults of the site: one asks for an order without scripts, which the spec now rules out; one counts the cakes of an occasion before the new page has come (counted by hand, all 32 are there); one does not expect the look in the address after a link.
 
 The check that movement keeps real time failed on GitHub, which draws slowly. The clock was right and the check was not: it looked one frame late and lost the last frame. It now compares every frame with the time since the one before, and still fails when the old fault is put back.
+
+## A reader of the repairs, 25 December
+
+A reader without edit tools read the repairs above against the spec. What it found was first made to fail in `npm test`, then repaired:
+
+| Found | Now |
+|---|---|
+| After a drag the angle was read out .7 s later, while the cake still coasted: 232 degrees told, 270 at rest | Told once, at rest, for keys and drags alike |
+| An occasion pressed by hand was lost to the next cake when it agreed with the first one, and one that came from a cake stayed after that cake was removed | The order remembers whether the occasion was picked by hand |
+| The Home key did not stop the cake's own look round | It does |
+| A slow device could go to and fro between moving and still | It gets its movement back once at most |
+| The length of the leap given to a crawling device was not checked | It is, with a clock of the check's own |
+| The planted faults did not cover the new rules, and a check that could not run at all counted as noticing one | Six more faults, 22 in all; a check that cannot run counts as a miss |
+
+The spec was changed twice today to say what the site does, not the other way round: an order needs scripts (R10), and Undo ends when the page is loaded again (R13). Douglas has not yet been asked about either.

@@ -14,7 +14,7 @@ export function makeStage(cv) {
   const { gl, G } = g, prog = {}, P = (n, vs, fs, attrs) => prog[n] ||= g.program(vs, fs, attrs)
   const X = { kind: 'frosting', time: 0, awake: 0, touched: -99, owed: 0, on: false, hold: false, dpr: null, load: null, turn: null, stand: 1, cakeIn: 1, frames: 0 }
   const view = { k: 100, ox: 0, oy: 0, scroll: 0, w: 1, h: 1, dpr: 1, home: 0, gap: [0, 0], off: [0, 0, 0, 1] }, items = { words: [], buttons: [], hollows: [], cakes: [] }
-  let sim, live, liveF, hol, N = [1, 1], cell = .0125, SM = [0, 0, 1, 1], stale = true, raf = 0, last = 0, drawing = false, crawl = 0, brisk = 0, leaving = []
+  let sim, live, liveF, hol, N = [1, 1], cell = .0125, SM = [0, 0, 1, 1], stale = true, raf = 0, last = 0, drawing = false, crawl = 0, brisk = 0, spared = false, leaving = []
   const frost = () => X.kind === 'frosting', quiet = () => calm.matches
   const wake = (s = .05) => { X.awake = Math.max(X.awake, X.time + s); if (!raf && !drawing && !X.hold && X.on) { last = 0; raf = requestAnimationFrame(tick) } }
 
@@ -123,7 +123,7 @@ export function makeStage(cv) {
     if (X.turn) { g.blend('over'); const t = X.turn; g.draw(P('turn', S.VS, S.TURN), { ...t.list, old: t.old.t, oldw: t.oldw.t, C: [w, h], V: v, way: t.way, top: t.top, org: t.org, turn: [t.t, view.w / 100, view.h / 100 - t.top, t.seed] }, null, w, h) }
     buttons(null, w, h, v); lettering(null, w, h, v); homeCake(v); cakes(items.cakes, v); if (leaving.length) cakes(leaving, v)
   }
-  function tick(ms) { raf = 0; if (X.hold || !X.on) return; const dt = clamp((ms - (last || ms - 16)) / 1000, .004, 1); if (last) { crawl = dt > .25 && !X.waiting && !X.film ? crawl + 1 : 0; brisk = dt < .05 ? brisk + 1 : 0; if (brisk > 40) calm.slow = false; late = Math.max(0, late + (dt > .042 ? 1 : -.5)); if (late > 7 && soft > .5) { soft *= .75; late = 0 } } last = ms; moving = true; grain(); drawing = true; try { advance(dt); if (crawl > 4 && !calm.slow) { calm.slow = true; advance(3) } paint() } finally { drawing = false } if (!raf && X.time < X.awake && !document.hidden) raf = requestAnimationFrame(tick); if (!raf) { moving = false; if (grain()) paint() } }
+  function tick(ms) { raf = 0; if (X.hold || !X.on) return; const dt = clamp((ms - (last || ms - 16)) / 1000, .004, 1); if (last) { crawl = dt > .25 && !X.waiting && !X.film ? crawl + 1 : 0; brisk = dt < .05 ? brisk + 1 : 0; if (brisk > 40 && calm.slow && !spared) { calm.slow = false; spared = true } late = Math.max(0, late + (dt > .042 ? 1 : -.5)); if (late > 7 && soft > .5) { soft *= .75; late = 0 } } last = ms; moving = true; grain(); drawing = true; try { advance(dt); if (crawl > 4 && !calm.slow) { calm.slow = true; advance(3) } paint() } finally { drawing = false } if (!raf && X.time < X.awake && !document.hidden) raf = requestAnimationFrame(tick); if (!raf) { moving = false; if (grain()) paint() } }
 
   // ---- taking the old page away: keep a picture of it, and of its words alone, for the knife to carry off
   let kept = null; const NONE = { 'rowOf[0]': new Float32Array(28), 'run[0]': new Float32Array(28), count: 0 }

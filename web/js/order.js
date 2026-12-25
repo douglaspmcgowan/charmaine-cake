@@ -1,6 +1,6 @@
 // order.js: the answers of an order, kept in this browser only, what each step asks, and how the finished order leaves the page.
 import { ORDER } from '../settings.js'
-const KEY = 'cake-order-2', fresh = { occasion: '', date: '', people: '', idea: '', like: '', name: '', reach: '', seen: '' }          // seen: the summary has been reached, so a changed step goes back to it
+const KEY = 'cake-order-2', fresh = { occasion: '', date: '', people: '', idea: '', like: '', name: '', reach: '', seen: '', picked: '' }          // picked: the occasion was chosen by hand, not taken from a cake. seen: the summary has been reached, so a changed step goes back to it
 let o; try { o = { ...fresh, ...JSON.parse(localStorage.getItem(KEY) || '{}') } } catch { o = { ...fresh } }
 let last = null                                                                      // what Start again cleared, until the page is closed or something new is answered
 export const order = { get: () => o, set(p) { last = null; Object.assign(o, p); try { localStorage.setItem(KEY, JSON.stringify(o)) } catch { } }, last: () => last, undo() { if (last) order.set({ ...last }) }, clear() { last = o; o = { ...fresh }; try { localStorage.removeItem(KEY) } catch { } } }
