@@ -663,6 +663,19 @@
   "box": "the box of site/assets/cakes/053.webp"
  },
  {
+  "file": "054-covered.mp4",
+  "w": 480,
+  "h": 480,
+  "fps": 8,
+  "seconds": 1.75,
+  "layout": "colour left, cover right",
+  "shadow": "in the cover",
+  "premultiplied": false,
+  "id": "054",
+  "way": "covered",
+  "box": "the box of site/assets/cakes/054.webp"
+ },
+ {
   "file": "055-piped.mp4",
   "w": 480,
   "h": 480,
