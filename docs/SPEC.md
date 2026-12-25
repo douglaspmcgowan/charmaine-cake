@@ -12,7 +12,7 @@ What the site has to do. The last column is the check that covers it: `site` is 
 | F4 | start an order from a cake, which fills in the occasion; one already chosen by hand is kept | live b |
 | F5 | answer the order one question at a time, by touch or keyboard alone | site |
 | F6 | see every answer on one page, change any of them and come back to it | live b |
-| F7 | send the order with up to four example pictures, and see that it was sent; or copy or share it | site, live b, live f |
+| F7 | send the order with up to four example pictures, and see its number and answers once it is sent; or copy or share it | site, live b, live f |
 
 | | Whoever has the key can | Check |
 |---|---|---|

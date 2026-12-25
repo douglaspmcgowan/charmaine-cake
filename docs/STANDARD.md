@@ -1,6 +1,6 @@
 # How the site meets the app standard
 
-The standard is `app-standard` of the harness, with the profile in `.agents/app-profile.json`. 139 items: 99 met, 10 partly, 9 exceptions, 21 that do not apply. `site`, `live` and `parts` are the checks in `web/test`.
+The standard is `app-standard` of the harness, with the profile in `.agents/app-profile.json`. 139 items: 101 met, 8 partly, 9 exceptions, 21 that do not apply. `site`, `live` and `parts` are the checks in `web/test`.
 
 ## Exceptions
 
@@ -23,13 +23,11 @@ The standard is `app-standard` of the harness, with the profile in `.agents/app-
 | B1.2 | A fresh judge finds the app does what PRODUCT.md, SPEC.md and Douglas's asks say. | Checked by the builder against docs/INTENT.md and by a separate reader of the code, whose findings are fixed. Douglas has yet to judge https://charmaines-cakes.vercel.app |
 | B12.4 | Each core flow has had a task-based usability pass with the time taken and the steps where the tester hesitated or erred, and each of those steps is fixed or logged. | A tester that had not seen the site or its code tried five tasks at phone size in fondant; a second began the same at computer size in frosting, and the builder finished its keyboard order (`docs/round-2/AUDIT.md`). What stopped them is fixed. Still to do: a person |
 | EN1.5 | A bug fix first states the weakness it showed as a spec, and lands with a test of that spec that fails on the code before the fix and passes after it. | Since December 25, and asked for in `AGENTS.md` |
-| EN1.14 | Each spec keeps only the tests that each catch a break the others miss: a test that catches nothing new when its spec's code is broken on purpose is merged into another or cut, and a spec row added to justify a test names the ruling or user-visible behaviour it protects. | Forty-six rules are broken on purpose by `web/test/faults.mjs`; checks that overlap have not been cut |
+| EN1.14 | Each spec keeps only the tests that each catch a break the others miss: a test that catches nothing new when its spec's code is broken on purpose is merged into another or cut, and a spec row added to justify a test names the ruling or user-visible behaviour it protects. | Forty-nine rules are broken on purpose by `web/test/faults.mjs`; checks that overlap have not been cut |
 | EN6.1 | When an agent builds a change, the tests that define it are committed, and seen failing, before the implementation, and the implementing agent's brief marks those test paths read-only. | Checks were written with the code, not before it |
 | EN6.2 | The implementing agent cannot edit or delete a committed test without an explicit allow: a hook or deny rule blocks writes to test paths during the build. | No hook in this repository |
 | EN6.3 | Every change to an existing test carries one line saying whether the test or the code was wrong, and why. | Said in the commit, and asked for in `AGENTS.md` |
 | EN6.9 | Before a change is called done, the agent uses the running product as a user would (runs the CLI, calls the API, drives the page) and turns each bug it finds into a failing test. | Both looks used at phone and computer sizes, and in Safari in the iPhone simulator (`web/test/iphone.mjs`), which found a fault that is now a check |
-| B5.3 | Stored data has a restore that has been tested. | Every order is in the store and, once email is set up, in the mailbox as well. Putting orders back from there has not been tried |
-| FF3.3 | The confirmation gives a reference the person can keep and repeats the answers that were sent. | The page says the order was sent and where the answer will go. It gives no number and does not repeat the answers |
 
 ## Met
 
@@ -58,6 +56,7 @@ The standard is `app-standard` of the harness, with the profile in `.agents/app-
 | B4.4 | Every error dialog or notice offers a way out, such as dismiss or cancel, so the reader can continue without reloading. | Mistakes are in the page and clear themselves; a page that fails links to the cakes |
 | B5.1 | Nothing typed is lost on reload, back or crash. | `live b`: answers are kept as they are typed |
 | B5.2 | Reversible actions can be undone; only irreversible ones ask to confirm. | Start again can be undone. `live b` |
+| B5.3 | Stored data has a restore that has been tested. | `web/tools/orders.mjs` saves every order with its pictures and puts them back. Done on the live store on December 25 with a sample; `live f` |
 | B6.1 | The user always knows where they are and how to get back. | The menu, the count on each step and each cake, and Back |
 | B6.2 | Each view has its own URL and a unique title. | `live a`: 65 addresses, each with its own title |
 | B6.4 | On every page the navigation marks the current place, and a 404 inside a section keeps the app's navigation and links back into that section. | Pressed in and `aria-current`; the 404 page has the menu |
@@ -122,6 +121,7 @@ The standard is `app-standard` of the harness, with the profile in `.agents/app-
 | FF2.6 | An error appears no earlier than when the person leaves the field or submits, and it clears once the field is valid. | On Continue, and cleared when put right |
 | FF3.1 | The review step lists every answer once, and each Change link returns to the review at the same place. | `live b` |
 | FF3.2 | The submit control sends one request, and it is disabled with a busy state until that request finishes. | `live f` sends one twice and finds it once |
+| FF3.3 | The confirmation gives a reference the person can keep and repeats the answers that were sent. | `live f` |
 | FF3.5 | A form time limit warns the person before it ends and offers more time, or the form sets no limit. | No limit |
 | FF3.6 | A value the person already gave in this form is filled in, not asked for again, unless it must be confirmed. | A cake chosen earlier fills in the occasion |
 | FF4.2 | A focused field is never hidden behind a sticky header, footer or fixed bar. | Nothing is fixed over the page |

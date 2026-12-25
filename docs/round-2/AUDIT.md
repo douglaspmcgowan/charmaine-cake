@@ -172,5 +172,7 @@ A second look at the same frames and at the order pages:
 - Found and repaired on the way: the browser kept customers' pictures for ten minutes, also after an order was deleted or whoever read it had signed out. It now keeps none (`live f`, `faults`).
 - Copies by email are written and tested as far as the mail service. The service has no key yet, so none have been sent.
 - Safari in the iPhone simulator, on the live site, both looks: 67 of 67.
-- 46 planted faults, all noticed. Two had gone stale, because the lines they break had been rewritten; they were brought up to date and run again.
+- The page after sending now gives a number and repeats the answers, and whoever reads the order sees the same number.
+- Orders can be saved to a folder and put back (`web/tools/orders.mjs`). On the live store a sample with a picture was sent, saved, deleted and put back, and came back the same.
+- 49 planted faults, each noticed when last run. Two had gone stale, because the lines they break had been rewritten; they were brought up to date and run again.
 - `experiments/trinidad/mock.py` draws two ideas for a Trinidad theme: a chaconia in sugar on the home page, and the occasions as the notes of a steelpan. Neither is on the site.
