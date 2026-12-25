@@ -46,7 +46,7 @@ try {
     fs.rmSync(path.join(tmp, 'web'), { recursive: true, force: true }); fs.cpSync(root + 'web', path.join(tmp, 'web'), { recursive: true, filter: f => !f.startsWith(root + 'web/assets/') }); fs.rmSync(path.join(tmp, 'web/assets'), { recursive: true, force: true }); fs.symlinkSync(root + 'web/assets', path.join(tmp, 'web/assets'))
     const at = path.join(tmp, file), was = fs.readFileSync(at, 'utf8'), now = was.replace(from, () => to); n++
     if (now === was) { missed.push(name); console.log(`FAIL ${name}: nothing to break, bring faults.mjs up to date`); continue }
-    fs.writeFileSync(at, now); const r = spawnSync(process.execPath, ['web/test/all.mjs', part], { cwd: tmp, env: { ...process.env, ONCE: '1' }, encoding: 'utf8', timeout: 400000 }), out = r.stdout + r.stderr, said = /^FAIL .*/m.exec(out)?.[0] || /Error: .*/.exec(out)?.[0] || ''
+    fs.writeFileSync(at, now); const r = spawnSync(process.execPath, ['web/test/all.mjs', part], { cwd: tmp, env: { ...process.env, ONCE: '1' }, encoding: 'utf8', timeout: 400000 }), out = r.stdout + r.stderr, said = /^FAIL .*/m.exec(out)?.[0] || /Error: .*/.exec(out)?.[0] || /waiting for .*/.exec(out)?.[0] || ''
     const caught = r.status !== 0 && !/SyntaxError/.test(out) && /^Failed: (?!.*Build)/m.test(out); if (!caught) { missed.push(name); console.log(`FAIL not noticed: ${name}${r.status ? '\n' + out.slice(-600) : ''}`) } else console.log(`noticed: ${name}. ${said.slice(0, 140)}`)
   }
 } finally { fs.rmSync(tmp, { recursive: true, force: true }) }
