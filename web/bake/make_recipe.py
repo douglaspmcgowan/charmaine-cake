@@ -140,7 +140,7 @@ class Cake:
             if runs and runs[-1][0] == key: runs[-1][1].append(u)
             else: runs.append((key, [u]))
         w = [min(len(q) * (.12 + .5 * max(np.linalg.norm(np.max([a.hi for a in u], 0) - np.min([a.lo for a in u], 0)) for u in q) / s.big), 2.6) if len(q) > 1 else max(.22 + .9 * min(1, np.linalg.norm(np.max([a.hi for a in q[0]], 0) - np.min([a.lo for a in q[0]], 0)) / s.big), min(.7 + .012 * len(q[0]), 3.6) if len(q[0]) > 12 and np.linalg.norm(np.max([a.hi for a in q[0]], 0) - np.min([a.lo for a in q[0]], 0)) > .45 * s.big else 0) for _, q in runs]      # a whole cake of ruffles is made over many pictures, not in two
-        gold = [a for a in s.A if ((a.kind != 'board' and a.size < .95 * s.big) or (a.kind == 'board' and isgold(a.mat) and a.hi[2] - a.lo[2] > .03)) and (isgold(a.mat) or (a.type != 'CURVE' and pictured(a.mat)))]; s.painting = 3.4 if gold else 0; end = N - 3.2 - s.painting * .55; k = (end - s.start) / max(sum(w), .01); t = s.start
+        gold = [a for a in s.A if ((a.kind != 'board' and a.size < .95 * s.big) or (a.kind == 'board' and isgold(a.mat) and a.hi[2] - a.lo[2] > .12)) and (isgold(a.mat) or (a.type != 'CURVE' and pictured(a.mat)))]; s.painting = 3.4 if gold else 0; end = N - 3.2 - s.painting * .55; k = (end - s.start) / max(sum(w), .01); t = s.start
         for (key, q), wi in zip(runs, w):
             for j, u in enumerate(q):
                 if len(u) > 4 and any(a.kind == 'petal' for a in u): u.sort(key=lambda a: (a.kind != 'petal', a.n) if len(u) < 24 else (a.kind != 'petal', round(a.c[2] / (.07 * s.big)), math.atan2(a.c[1], a.c[0]) % TAU))       # rows from the bottom up, each row round the cake
@@ -186,6 +186,7 @@ class Cake:
         for a in s.A:
             age = i - a.t; on = age >= 0 or done; a.o.hide_render = not on
             if not on: continue
+            if a.paint is None and a.kind == 'board' and isgold(a.mat): a.o['paint'] = 1.       # a gold board was bought gold; only what is made is painted
             if a.paint is not None: a.o['paint'] = 1. if done else float(np.clip((i - a.paint + .5) / 2.1, 0, 1)); a.o.update_tag()
             M = Matrix(); T = lambda d, rot, about: Matrix.Translation(Vector(d)) @ Matrix.Translation(Vector(about)) @ rot @ Matrix.Translation(-Vector(about)); q = a.off
             if a.kind == 'board' and not done:

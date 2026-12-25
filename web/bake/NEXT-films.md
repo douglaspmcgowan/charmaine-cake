@@ -70,7 +70,7 @@ Home halves are 480 wide and as tall as their box needs. Each has its own box: u
 
 ## Cakes the recipe handles badly
 
-- 030 crashes: no part counts as a body, so an outline curve is picked, and `world()` in `make_recipe.py` needs a mesh. In `sort()`, turn that curve solid as is done for `thick` ones. 054 had the same crash and now plans, but has not been drawn.
+- 030 and 051 are put together from made parts (`pieces`); 053 is one lump again. Every cake but 043 and 050 now has a way that was looked at in a rough strip.
 - 002: about half the film goes on tiny ruffles on the topper. Give many small things in one place less time (the weights `w` in `Cake`).
 - 007: the cover arrives after the pages.
 - 004: a dark slit in the skull while it is a lump. A fix is in `relaxed()` (seams joined) but 004 has not been looked at since. The same goes for the board under 003.
