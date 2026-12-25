@@ -39,6 +39,8 @@ const FAULTS = [
   ['a box of no width breaks its words into letters', 'web/js/words.js', 'if (!(max > 0)) return [word];', '', 'd'],
   ['the drawing leaves the page when the keyboard opens', 'web/js/main.js', 'const down = () => scrollY + cv.getBoundingClientRect().top', 'const down = () => scrollY', 'e'],
   ['the opening cannot be skipped', 'web/js/main.js', "if (skip()) return; if (e.button", 'if (e.button', 'pages'],
+  ['the menu lies on the old page after scrolling', 'web/js/main.js', 'still = Math.abs(scrollY - there) < 4', 'still = true', 'pages'],
+  ['a page is taken away before the drawing has caught up', 'web/js/stage.js', '    fresh(); const { dur, top: tp }', '    const { dur, top: tp }', 'pages']
 ]
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'faults-')), missed = []; let n = 0
 try {

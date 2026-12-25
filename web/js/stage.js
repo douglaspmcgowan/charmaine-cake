@@ -116,9 +116,11 @@ export function makeStage(cv) {
     if (X.stand > .6) G0.bits.forEach((b, i) => g.draw(P('bit', S.BITV, S.BITF), { a1: live[1], SM, V: v, C, bit: [...b, i], alpha: smooth(.6, 1, X.stand) }, null, w, h))
     const b = G0.box, mx = (b[0] + b[2]) / 2, my = b[3]; if (a > 0) g.draw(P('cake', S.CAKEV, S.CAKEF), { a0: live[0], SM, home: 1, V: v, C, box: [mix(mx, b[0], s), mix(my, b[1], s), mix(mx, b[2], s), mix(my, b[3], s)], tilt, alpha: a }, null, w, h); g.blend(null)
   }
+  function fresh() {                                                               // the icing as it is now, where the page is now
+    follow(); if (!stale) return; const v = V(), m = Math.hypot(fin.px, fin.py); G.fr = frost() ? 1 : 0; G.home = view.home; hollows(); g.draw(P('live', S.VS, S.LIVE), { s: sim[0].t, hol: hol.t, SM, V: v, fin: [fin.x, fin.y, fin.z, .27], pull: [fin.px, fin.py, 0, 0], wr: smooth(.02, .11, m) * smooth(.01, .06, fin.z), lean: [lean.x, lean.y, X.leaning ? 1 : 0, 0] }, liveF, ...N); stale = false
+  }
   function paint() {
-    X.frames++; follow(); const v = V(), w = cv.width, h = cv.height, m = Math.hypot(fin.px, fin.py); G.fr = frost() ? 1 : 0; G.home = view.home
-    if (stale) { hollows(); g.draw(P('live', S.VS, S.LIVE), { s: sim[0].t, hol: hol.t, SM, V: v, fin: [fin.x, fin.y, fin.z, .27], pull: [fin.px, fin.py, 0, 0], wr: smooth(.02, .11, m) * smooth(.01, .06, fin.z), lean: [lean.x, lean.y, X.leaning ? 1 : 0, 0] }, liveF, ...N); stale = false }
+    X.frames++; fresh(); const v = V(), w = cv.width, h = cv.height; G.fr = frost() ? 1 : 0; G.home = view.home
     if (X.load && X.load.draw(g, P, v, w, h, () => ground(null, w, h, v))) { } else ground(null, w, h, v)
     if (X.turn) { g.blend('over'); const t = X.turn; g.draw(P('turn', S.VS, S.TURN), { ...t.list, old: t.old.t, oldw: t.oldw.t, C: [w, h], V: v, way: t.way, top: t.top, org: t.org, turn: [t.t, view.w / 100, view.h / 100 - t.top, t.seed] }, null, w, h) }
     buttons(null, w, h, v); lettering(null, w, h, v); homeCake(v); cakes(items.cakes, v); if (leaving.length) cakes(leaving, v)
@@ -128,7 +130,7 @@ export function makeStage(cv) {
   // ---- taking the old page away: keep a picture of it, and of its words alone, for the knife to carry off
   let kept = null; const NONE = { 'rowOf[0]': new Float32Array(28), 'run[0]': new Float32Array(28), count: 0 }
   function leave(T, ctx, keepId) {
-    const { dur, top: tp } = ctx, top = tp, v = V(), v2 = [v[0] * 2, v[1], v[2], cv.height / 2], w = cv.width, h = cv.height, w2 = w >> 1, h2 = h >> 1; if (!kept || kept.w !== w || kept.h !== h) { if (kept) g.drop(kept.old, kept.oldw); kept = { w, h, old: g.target(w, h, { mips: true }), oldw: g.target(w2, h2) } }
+    fresh(); const { dur, top: tp } = ctx, top = tp, v = V(), v2 = [v[0] * 2, v[1], v[2], cv.height / 2], w = cv.width, h = cv.height, w2 = w >> 1, h2 = h >> 1; if (!kept || kept.w !== w || kept.h !== h) { if (kept) g.drop(kept.old, kept.oldw); kept = { w, h, old: g.target(w, h, { mips: true }), oldw: g.target(w2, h2) } }
     const st = X.stand; if (view.home) X.stand = 0; ground(kept.old.f, w, h, v); X.stand = st; buttons(kept.old.f, w, h, v, 1); lettering(kept.old.f, w, h, v, 1); g.blend(null); g.mips(kept.old.t)
     g.clear(kept.oldw.f, w2, h2); buttons(kept.oldw.f, w2, h2, v2, 1); lettering(kept.oldw.f, w2, h2, v2, 1); g.blend(null)
     const gone = X.time + dur + .05                                               // what the tool carries off: each cake goes when the tool reaches it, in the tool's own way

@@ -235,10 +235,10 @@ void main(){vec2 u=vec2(gl_FragCoord.x/C.x,gl_FragCoord.y/C.y);vec2 s=vec2(u.x*t
    vec2 g=vec2(-dir*slope*.60,along*-.55);vec3 r=lit(g)/lit(vec2(0.));float turnd=asin(e)*1.2+a*0.+turn.x*9.;float vein=n1(s.y*4.+turnd*1.3)+.6*n1(s.y*11.-turnd*2.1);
    vec3 pink=textureLod(old,u+px*dir*(W+.3),6.).rgb;pink=mix(vec3(.945,.62,.665),pink,.5);vec3 col=mix(pink,gather.rgb/max(gather.a,.01),clamp(gather.a*1.5,0.,1.)*smoothstep(-.25,.8,vein)*.85);
    col*=pow(clamp(r,vec3(.35),vec3(1.5)),mix(vec3(.6),vec3(.45,.9,.8),step(r,vec3(1.))));col+=max(shine(g)-shine(vec2(0.)),0.)*.17;
-   vec4 under=done>.5?vec4(vec3(.62,.28,.36),1.)*shade*.34:vec4(texture(old,u).rgb*mix(vec3(1.),vec3(.76,.58,.63),shade*.95),1.);o=vec4(col,1.)*in_+under*(1.-in_);}
+   vec4 under=done>.5?vec4(vec3(.62,.28,.36),1.)*shade*.47:vec4(texture(old,u).rgb*mix(vec3(1.),vec3(.76,.58,.63),shade*.64),1.);o=vec4(col,1.)*in_+under*(1.-in_);}
   else if(done>.5){float streak=.5+.5*n1(s.y*13.+k0*5.)*(.6+.4*n1(s.y*41.));float g=exp(a*1.9)*gather.a*(.14+.45*streak*streak);o=vec4(gather.rgb/max(gather.a,.01)*g,g);
-   float fresh=exp(a*.55),edge=.20*smoothstep(-.07,0.,a)+lip*fresh*.11*(yl>0.?1.:.4)*(.55+.45*n1(s.x*1.9+k0*5.));o=o*(1.-edge)+vec4(vec3(.66,.30,.38)*edge,edge);o.rgb+=(1.-smoothstep(.0,.15,abs(abs(yl)-.80)))*fresh*.07*max(0.,.5+.9*n1(s.x*1.7+k0*3.));float d=shade*.34;o=o*(1.-d)+vec4(vec3(.62,.28,.36)*d,d);}      // a thin ridge is left at the side of a stroke; it settles as the next page is laid
-  else o=vec4(texture(old,u).rgb*mix(vec3(1.),vec3(.76,.58,.63),shade*.95),1.);
+   float fresh=exp(a*.55),edge=.20*smoothstep(-.07,0.,a)+lip*fresh*.11*(yl>0.?1.:.4)*(.55+.45*n1(s.x*1.9+k0*5.));o=o*(1.-edge)+vec4(vec3(.66,.30,.38)*edge,edge);o.rgb+=(1.-smoothstep(.0,.15,abs(abs(yl)-.80)))*fresh*.07*max(0.,.5+.9*n1(s.x*1.7+k0*3.));float d=shade*.47;o=o*(1.-d)+vec4(vec3(.62,.28,.36)*d,d);}      // a thin ridge is left at the side of a stroke; it settles as the next page is laid
+  else o=vec4(texture(old,u).rgb*mix(vec3(1.),vec3(.76,.58,.63),shade*.64),1.);
  }else{vec4 k=palms(s);float m=k.x;vec4 c=textureLod(old,u,m*4.5);float a=1.-smoothstep(.45,1.,m);vec3 r=lit(k.zw*2.6)/lit(vec2(0.));o=vec4(c.rgb*a,a);float d=1.-min(r.g,1.),l=max(r.g-1.,0.);o=o*(1.-d*.75)+vec4(vec3(.55,.22,.30)*d*.75,d*.75);o.rgb+=l*.35*vec3(1.,.93,.92)*o.a+l*.18;}
 }`
 export const COPY = V3 + PREC + `in vec2 v;uniform sampler2D c;out vec4 o;void main(){o=texture(c,v);}`

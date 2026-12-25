@@ -63,7 +63,7 @@ It also thought a reload lost the answers. It does not (`live b`); a new private
 
 ## What still looks computer made
 
-- The knife starts at the side of the screen, not at the press, and its strokes meet in straight lines for a moment.
+- The knife's strokes meet in straight lines for a moment.
 - Letters soften into view over the first few hundredths of a second.
 - The order pages are plain: words, dents and one button.
 - Not tried on a real phone or in Firefox. Safari was tried in the iPhone simulator (last section).
@@ -154,3 +154,9 @@ When a browser refuses to save, an order is kept only until the page is closed, 
 - Found and repaired: when the keyboard opened, what was drawn moved twice as far as the page, so the box being typed in was hidden above the screen. Safari takes a fixed drawing along with the page then, and the code moved it as well. It is now placed by where it is. `live e` moves the drawing the same way, and `faults` breaks the repair.
 - Not the site: the first tap or two after Safari starts in the simulator arrive as a touch without a click, on any version of the page. The run taps until one is heard and says how many it took.
 - The simulator has no phone's graphics chip, so it says nothing of speed, sound or feel on a real phone.
+
+The films, read frame by frame, showed three more faults in how one page becomes the next. All are repaired, and the first and last are now checks in `site` and faults in `faults`.
+
+- Leaving a scrolled page, the new menu appeared at once on top of the old page. It now comes behind the tool like everything else.
+- The knife's shadow ended in a straight line where the scraped part began.
+- A page left in the very moment it was scrolled could be carried off with a dent from its top showing at its foot.
