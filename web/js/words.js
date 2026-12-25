@@ -74,7 +74,9 @@ export function hands(rows, cap) {
   let i = 0; rows.forEach((r, j) => { r.pieces = r.pieces.map(p => { const a = at[i] * k; return { ...p, own: own[i++], t0: a / dur * n - j, t1: (a + each) / dur * n - j } }) }); return { dur, step: big ? t * k * .9 + .1 : dur * .2 }        // stage.js spreads the rows over the time; here they share it
 }
 // break a text into lines no wider than max (capitals 1 high), as even as they can be
+// a word longer than the line is cut where the line ends
+function chop(word, max, tone) { const out = []; while (word.length > 1 && measure(word, tone) > max) { let n = 1; while (n < word.length - 1 && measure(word.slice(0, n + 1), tone) <= max) n++; out.push(word.slice(0, n)); word = word.slice(n) } return [...out, word] }
 export function wrap(text, max, tone) {
-  return text.split(/\n/).flatMap(p => { const ws = p.split(/\s+/).filter(Boolean), lens = ws.map(x => measure(x, tone)), sp = of(tone)?.space ?? .42, fit = m => { const out = []; let cur = [], w = 0; ws.forEach((word, i) => { if (cur.length && w + sp + lens[i] > m) { out.push(cur.join(' ')); cur = []; w = 0 } w += (cur.length ? sp : 0) + lens[i]; cur.push(word) }); if (cur.length) out.push(cur.join(' ')); return out }
+  return text.split(/\n/).flatMap(p => { const ws = p.split(/\s+/).filter(Boolean).flatMap(x => chop(x, max, tone)), lens = ws.map(x => measure(x, tone)), sp = of(tone)?.space ?? .42, fit = m => { const out = []; let cur = [], w = 0; ws.forEach((word, i) => { if (cur.length && w + sp + lens[i] > m) { out.push(cur.join(' ')); cur = []; w = 0 } w += (cur.length ? sp : 0) + lens[i]; cur.push(word) }); if (cur.length) out.push(cur.join(' ')); return out }
     const first = fit(max); if (first.length < 2) return first; let lo = Math.max(...lens), hi = max; for (let i = 0; i < 12; i++) { const m = (lo + hi) / 2; if (fit(m).length > first.length) lo = m; else hi = m } return fit(hi) })
 }

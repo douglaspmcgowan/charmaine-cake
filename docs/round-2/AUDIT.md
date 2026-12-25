@@ -83,3 +83,24 @@ The tester ran on a machine with no graphics chip and could not finish, which wa
 | After scrolling down the first step, the next opened with its heading out of sight | A step kept the place of the one before | It keeps it only while the heading is in view |
 
 An order from a cake, by keyboard alone at 1440x900 in frosting: a March date, 40 people, a name and an email, two fields left empty and recovered from, then Change people from the summary. Focus was in view at each stop that was looked at.
+
+## Held-back tests, 25 December
+
+Thirty-three tests written from the spec by a tester that had not seen the code or the checks. Each fault below was first added to `npm test` and seen to fail there.
+
+| Found | Now |
+|---|---|
+| A word longer than the page ran off the side of the summary and took the Change links with it | It is broken where the line ends, in icing and without |
+| "Make one like this" ran 11 pixels off a phone 320 wide | The letters shrink to fit |
+| An order begun from a second cake kept the occasion of the first | It takes the new cake's, unless the visitor chose one by hand |
+| Without scripts the order form could not be used and did not say so | It says that ordering needs JavaScript |
+| Undo start again stayed on the page after a new answer, and did nothing | It goes |
+| The idea box cut a long text at 600 letters without a word | It holds 1500 |
+| The angle of a cake turned by keys was read out before it had moved, when its pictures came late | It is told once the cake is at rest |
+| A cake being turned by the arrow keys could swing back once | The look round it makes by itself stops when a key is pressed |
+
+Seen while repairing these: without scripts the first cakes of the list were drawn twice, one far too large, the home page had no cake, and the page was cream. All three are fixed.
+
+Not a fault: Undo after Start again ends when the page is loaded again. The answers are really gone then, and the spec now says so.
+
+Run again on the repaired site: what still fails there is a wrong pattern or a moment too early in the test itself, or asks for an order without scripts, which the spec now rules out.

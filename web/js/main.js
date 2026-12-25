@@ -55,7 +55,7 @@ function broken() { html.classList.remove('iced', made, 'wide'); if (stage) { st
 let latest = 0
 async function change(first) {
   const mine = ++latest
-  const next = pageFor(here()), was = page, same = was && was.name === next.name && next.part !== undefined && was.part !== undefined && (!stage || (main.querySelector('h1')?.getBoundingClientRect().top ?? -1) >= 0)          // with its heading scrolled away, a step opens from the top like any page
+  const next = pageFor(here()), was = page, same = was && was.name === next.name && next.part !== undefined && was.part !== undefined && (!stage || (main.querySelector('h1')?.getBoundingClientRect().top ?? -99) > -8)          // with its heading scrolled away, a step opens from the top like any page
 
   if (!stage) { page = next; main.innerHTML = link(next.html); document.title = titled(next.title); if (!first) { scrollTo(0, place()?.y || 0); focusOn() } if (next.step === 'summary') order.set({ seen: '1' }); plain(); return }
   if (next.name === 'home') { ground.across(innerWidth / innerHeight > .95); const p = ground.home(stage.g, made); if (first || !ground.G0.home) { await p; if (mine !== latest || !stage) return } }
@@ -78,8 +78,8 @@ const madeOnce = new Set(), shownOnce = new Set()
 function after() {
   if (page.name === 'parts') for (const c of stage.items.cakes) if (c.el.dataset.state === 'turned' && art.turns(c.id)) { c.turner = art.turner(stage.g, c.id, () => stage?.wake(.2)); c.turner.ready.then(() => { c.turner.push(3); c.turner.hold(true) }) }
   if (page.name === 'cake' && !calm.matches) { const c = stage.items.cakes[0], pg = page; if (c && !madeOnce.has(c.id)) art.making(c.id, look.cake).then(m => { if (!m || !stage || page !== pg || c.film) return; madeOnce.add(c.id); const f = c.film = art.film(stage.g, m.src, { rate: Math.max(1, m.seconds / 4) * SPEED.cake }); f.fade = 1; c.start = -99; setTimeout(() => { if (stage && page === pg) { f.play(); stage.wake(4) } }, 450) }) }
-  const t = main.querySelector('[data-turns]'); if (t) { const c = stage.items.cakes.find(c => c.el === t), say = () => { const n = Math.round(art_?.angle || 0) % 360; t.setAttribute('aria-valuenow', n); t.setAttribute('aria-valuetext', n + ' degrees') }, begin = () => { if (!c.turner) c.turner = art_ = art.turner(stage.g, c.id, () => stage.wake(.2)); return c.turner }, pg = page; t.begin = begin; t.say = say
-    t.addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowRight: 1, ArrowDown: -1, ArrowUp: 1 }[e.key]; if (d) { e.preventDefault(); begin().nudge(d * 5.2); setTimeout(say, 900) } if (e.key === 'Home') { e.preventDefault(); begin().home(); setTimeout(say, 900) } })
+  const t = main.querySelector('[data-turns]'); if (t) { const c = stage.items.cakes.find(c => c.el === t), say = () => { const n = Math.round(art_?.angle || 0) % 360; t.setAttribute('aria-valuenow', n); t.setAttribute('aria-valuetext', n + ' degrees') }, begin = () => { if (!c.turner) c.turner = art_ = art.turner(stage.g, c.id, () => stage.wake(.2)); return c.turner }, pg = page, rest = () => begin().ready.then(() => { clearInterval(t.resting); let was, same = 0; t.resting = setInterval(() => { if (page !== pg) return clearInterval(t.resting); const a = c.turner?.angle; same = a === was ? same + 1 : 0; was = a; if (same > 2) { clearInterval(t.resting); say() } }, 250) }); t.begin = begin; t.say = say          // the angle is told once the cake has come to rest
+    t.addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowRight: 1, ArrowDown: -1, ArrowUp: 1 }[e.key]; if (d) { e.preventDefault(); t.used = 1; begin().nudge(d * 5.2); rest() } if (e.key === 'Home') { e.preventDefault(); begin().home(); rest() } })
     // once the cake is standing it is turned a little to each side, so it is plain that it can be
     const wait = setInterval(async () => { if (page !== pg || !stage) return clearInterval(wait); if (c.film || c.start == null || stage.X.time < c.start + 1.3 || document.hidden) return; clearInterval(wait); if (navigator.connection?.saveData) return; if (await begin().ready && page === pg && !calm.matches && !t.used && !shownOnce.has(c.id)) { shownOnce.add(c.id); c.turner.show() } }, 300) }
 }
@@ -89,7 +89,7 @@ function redo(el, inner) { const old = new Map([...el.querySelectorAll('[data-wo
 // ---- what the visitor does
 document.addEventListener('click', e => {
   const t = e.target.closest('a,button'); if (!t) return; const d = t.dataset
-  if (d.like !== undefined) { const c = bySlug(d.like); order.set({ like: c.slug, occasion: order.get().occasion || (c.occasion in KINDS ? c.occasion : '') }) }
+  if (d.like !== undefined) { const c = bySlug(d.like); const o = order.get(), was = bySlug(o.like)?.occasion; order.set({ like: c.slug, occasion: o.occasion && o.occasion !== was ? o.occasion : c.occasion in KINDS ? c.occasion : '' }) }
   if (d.unlike !== undefined) { order.set({ like: '' }); go(false) }
   if (d.month) { turnMonth(+d.month); redo($('[data-calendar]'), calendar()); $(`[data-month="${d.month}"]`)?.focus() }
   if (d.day) { order.set({ date: d.day }); redo($('[data-calendar]'), calendar()); $(`[data-day="${d.day}"]`).focus({ preventScroll: true }); wrong() }
@@ -110,7 +110,7 @@ async function send(way) {
   let ok = true; try { await navigator.clipboard.writeText(body) } catch { const a = Object.assign(document.createElement('textarea'), { value: body }); a.style.cssText = 'position:fixed;opacity:0'; document.body.append(a); a.select(); ok = document.execCommand('copy'); a.remove() } say(ok ? 'Copied.' : 'Copying did not work. Try again.')
 }
 document.addEventListener('submit', e => { e.preventDefault(); const s = page.step; if (!s || s === 'summary') return; const m = missing[s](); if (m.length) { wrong(m); ({ occasion: main.querySelector('[name=occasion]'), date: main.querySelector('[data-day][tabindex="0"]') }[m[0][0]] || $('#' + m[0][0]))?.focus(); return } visit('#/order/' + next(s)) })
-document.addEventListener('change', e => { if (e.target.name !== 'occasion') return; order.set({ occasion: e.target.value }); wrong(); for (const l of main.querySelectorAll('.kind .choice')) { const on = l.parentNode.contains(e.target); if (on) l.dataset.button = ''; else delete l.dataset.button } refresh() })
+document.addEventListener('change', e => { if (e.target.name !== 'occasion') return; order.set({ occasion: e.target.value }); $('[data-undo]')?.remove(); wrong(); for (const l of main.querySelectorAll('.kind .choice')) { const on = l.parentNode.contains(e.target); if (on) l.dataset.button = ''; else delete l.dataset.button } refresh() })
 document.addEventListener('input', e => { const { name: n } = e.target; if (n === 'people') e.target.value = e.target.value.replace(/\D/g, ''); if (n && n !== 'occasion') { order.set({ [n]: e.target.value }); wrong(amiss.filter(([id]) => id !== n)) } refresh() })
 document.addEventListener('keyup', e => /^(Arrow|Home|End)/.test(e.key) && e.target.matches?.('[data-field]') && refresh())                     // not every browser says when the place in a field moves
 document.addEventListener('selectionchange', () => document.activeElement?.matches?.('[data-field]') && refresh())

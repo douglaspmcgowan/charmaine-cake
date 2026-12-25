@@ -1,6 +1,6 @@
 # How the site meets the app standard
 
-The standard is `app-standard` of the harness, with the profile in `.agents/app-profile.json`. 139 items: 93 met, 13 partly, 9 exceptions, 24 that do not apply. `site`, `live` and `parts` are the checks in `web/test`.
+The standard is `app-standard` of the harness, with the profile in `.agents/app-profile.json`. 139 items: 97 met, 9 partly, 9 exceptions, 24 that do not apply. `site`, `live` and `parts` are the checks in `web/test`.
 
 ## Exceptions
 
@@ -22,22 +22,22 @@ The standard is `app-standard` of the harness, with the profile in `.agents/app-
 |---|---|---|
 | B1.2 | A fresh judge finds the app does what PRODUCT.md, SPEC.md and Douglas's asks say. | Checked by the builder against docs/INTENT.md and by a separate reader of the code, whose findings are fixed. Douglas has yet to judge https://charmaines-cakes.vercel.app |
 | B12.4 | Each core flow has had a task-based usability pass with the time taken and the steps where the tester hesitated or erred, and each of those steps is fixed or logged. | A tester that had not seen the site or its code tried five tasks at phone size in fondant; a second began the same at computer size in frosting, and the builder finished its keyboard order (`docs/round-2/AUDIT.md`). What stopped them is fixed. Still to do: a person |
-| EN1.5 | A bug fix first states the weakness it showed as a spec, and lands with a test of that spec that fails on the code before the fix and passes after it. | Since December 25 |
+| EN1.5 | A bug fix first states the weakness it showed as a spec, and lands with a test of that spec that fails on the code before the fix and passes after it. | Since December 25, and asked for in `AGENTS.md` |
 | EN1.14 | Each spec keeps only the tests that each catch a break the others miss: a test that catches nothing new when its spec's code is broken on purpose is merged into another or cut, and a spec row added to justify a test names the ruling or user-visible behaviour it protects. | Sixteen rules are broken on purpose by `web/test/faults.mjs`; checks that overlap have not been cut |
-| EN2.1 | Every change is reviewed before it merges, by a person or a separate reviewing agent, and approved when it improves the code's health. | Two separate readers checked the code, the second on December 25; what they found is fixed, with checks |
 | EN6.1 | When an agent builds a change, the tests that define it are committed, and seen failing, before the implementation, and the implementing agent's brief marks those test paths read-only. | Checks were written with the code, not before it |
 | EN6.2 | The implementing agent cannot edit or delete a committed test without an explicit allow: a hook or deny rule blocks writes to test paths during the build. | No hook in this repository |
-| EN6.3 | Every change to an existing test carries one line saying whether the test or the code was wrong, and why. | Said in the commit |
-| EN6.4 | The agent's brief gives it a way to stop and flag the task for a person when the tests and the spec disagree, instead of making the tests pass. | The spec settles it, else ask |
-| EN6.5 | Some acceptance tests are held back from the building agent and run after it stops; their result is reported beside the visible tests. | None held back |
+| EN6.3 | Every change to an existing test carries one line saying whether the test or the code was wrong, and why. | Said in the commit, and asked for in `AGENTS.md` |
 | EN6.7 | An agent's claim that the tests pass carries the command it ran and that command's output, on the final head. | In the pull request |
-| EN6.8 | A reviewer that did not build the change, with no edit tools, checks the diff against the spec and flags every edit the change did not need. | See EN2.1 |
 | EN6.9 | Before a change is called done, the agent uses the running product as a user would (runs the CLI, calls the API, drives the page) and turns each bug it finds into a failing test. | Both looks used at phone and computer sizes |
 
 ## Met
 
 | Item | Asks | Here |
 |---|---|---|
+| EN2.1 | Every change is reviewed before it merges, by a person or a separate reviewing agent, and approved when it improves the code's health. | Every change since December 24 has been read by a separate reader; what they found is fixed, with checks |
+| EN6.4 | The agent's brief gives it a way to stop and flag the task for a person when the tests and the spec disagree, instead of making the tests pass. | `AGENTS.md`, Changing code: stop and ask Douglas |
+| EN6.5 | Some acceptance tests are held back from the building agent and run after it stops; their result is reported beside the visible tests. | Thirty-three acceptance tests were written from the spec alone by a tester that had not seen the code or its checks, and run after the builder had stopped. They found eight faults that `npm test` had missed (`docs/round-2/AUDIT.md`, Held-back tests) |
+| EN6.8 | A reviewer that did not build the change, with no edit tools, checks the diff against the spec and flags every edit the change did not need. | A reader without edit tools checked the last two changes against the spec; the findings are fixed |
 | EN1.6 | No test sleeps for a fixed time: it waits on a condition, and code that reads the time takes an injected or fake clock. | The checks wait for what they need to see (`web/test/wait.mjs`), with a deadline. `look` and `speed` are tools for a person, not checks |
 | EN1.9 | Each change runs the tests it reaches, with a fallback that runs everything when selection cannot tell, and that run finishes within 5 minutes on the developer machine; the full suite runs on a schedule. | `npm test` runs everything in about two minutes; `quick` runs less. `.github/workflows/checks.yml` runs everything on each pull request, and weekly once it is on the main branch |
 | EN3.2 | A dependency-update tool and a known-vulnerability scan run on a schedule or before each merge, and each alert is fixed or dismissed with a recorded reason. | `npm audit` runs on each pull request, and weekly once on the main branch; Dependabot proposes updates from then too |
