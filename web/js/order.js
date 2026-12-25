@@ -18,6 +18,7 @@ export const missing = {
   summary: () => []
 }
 const reachable = s => /^\S+@\S+\.\S{2,}$/.test(s.trim()) || /^[\d\s()+.-]+$/.test(s.trim()) && s.replace(/\D/g, '').length >= 7
+export const unanswered = () => STEPS.slice(0, -1).find(s => missing[s]().length)                                     // the first step still to do
 export const after = step => o.seen ? STEPS.slice(0, -1).find(s => s !== step && missing[s]().length) || 'summary' : STEPS[STEPS.indexOf(step) + 1]
 export const rows = name => [['Occasion', o.occasion, 'occasion'], ['Date', missing.date().length ? '' : day(o.date), 'date'], ['People', o.people, 'people'], ...o.like ? [['Similar to', name, 'idea']] : [], ...o.idea.trim() || !o.like ? [['Idea', o.idea.trim(), 'idea']] : [], ['Name', o.name.trim(), 'contact'], ['Contact', o.reach.trim(), 'contact']]
 export const text = name => 'Cake order for Charmaine\n\n' + rows(name).filter(r => r[1]).map(r => r[0] + ': ' + r[1]).join('\n')

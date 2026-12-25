@@ -20,7 +20,9 @@ export function makeStage(cv) {
   // ---- where the page is
   const V = () => [1 / (view.k * view.dpr), view.ox, view.oy + view.scroll / view.k, cv.height]
   const unit = (x, y) => [x / view.k + view.ox, y / view.k + view.oy], span = () => [view.w / view.k, view.h / view.k]
-  function size(w, h, now) { const dpr = X.dpr || Math.min(devicePixelRatio || 1, 2); if (!now && w === view.w && h === view.h && dpr === view.dpr) return; view.w = w; view.h = h; view.dpr = dpr; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); wake(.1) }
+  let soft = 1, late = 0, moving = false                                             // a device that cannot keep up draws fewer pixels while things move, and all of them once they rest
+  const fine = () => (X.dpr || Math.min(devicePixelRatio || 1, 2)) * (moving ? soft : 1), grain = () => { const d = fine(); if (d === view.dpr) return false; view.dpr = d; cv.width = Math.round(view.w * d); cv.height = Math.round(view.h * d); return true }
+  function size(w, h, now) { const dpr = fine(); if (!now && w === view.w && h === view.h && dpr === view.dpr) return; view.w = w; view.h = h; view.dpr = dpr; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); wake(.1) }
   function look(v) { const was = JSON.stringify([view.k, view.ox, view.home]); Object.assign(view, v); if (!sim || JSON.stringify([view.k, view.ox, view.home]) !== was || Math.abs(SM[2] - span()[0]) > .02 || SM[3] < span()[1] + .3) pan(); wake(.1) }
   function pan() {                                                                 // a fresh, unmarked state the size of the screen and a bit
     const [sw, sh] = span(), room = sh + (view.home ? .2 : 1.6), dens = Math.min(80, Math.sqrt(760000 / (sw * room))); cell = 1 / dens; const n = [Math.round(sw * dens), Math.round(room * dens)]
@@ -120,7 +122,7 @@ export function makeStage(cv) {
     if (X.turn) { g.blend('over'); const t = X.turn; g.draw(P('turn', S.VS, S.TURN), { ...t.list, old: t.old.t, oldw: t.oldw.t, C: [w, h], V: v, way: t.way, top: t.top, org: t.org, turn: [t.t, view.w / 100, view.h / 100 - t.top, t.seed] }, null, w, h) }
     buttons(null, w, h, v); lettering(null, w, h, v); homeCake(v); cakes(items.cakes, v); if (leaving.length) cakes(leaving, v)
   }
-  function tick(ms) { raf = 0; if (X.hold || !X.on) return; const dt = clamp((ms - (last || ms - 16)) / 1000, .004, .12); last = ms; advance(dt); paint(); if (!raf && X.time < X.awake && !document.hidden) raf = requestAnimationFrame(tick) }
+  function tick(ms) { raf = 0; if (X.hold || !X.on) return; const dt = clamp((ms - (last || ms - 16)) / 1000, .004, .3); if (last) { late = Math.max(0, late + (dt > .042 ? 1 : -.5)); if (late > 7 && soft > .5) { soft *= .75; late = 0 } } last = ms; moving = true; grain(); advance(dt); paint(); if (!raf && X.time < X.awake && !document.hidden) raf = requestAnimationFrame(tick); if (!raf) { moving = false; if (grain()) paint() } }
 
   // ---- taking the old page away: keep a picture of it, and of its words alone, for the knife to carry off
   let kept = null; const NONE = { 'rowOf[0]': new Float32Array(28), 'run[0]': new Float32Array(28), count: 0 }

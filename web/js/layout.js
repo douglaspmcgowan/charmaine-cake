@@ -50,8 +50,9 @@ function typed(el, m, r, out) {
 export function caretAt(el, x, y) { const m = known.get(el), f = m?.rowsAt; if (!f) return null; const r = el.getBoundingClientRect(), k = f.many ? clamp(Math.floor((y - r.top - 25 + f.cap * .3) / (f.cap * LEAD)), 0, f.rows.length - 1) : 0, l = f.rows[k], s = words.stops(l.text), at = (x - r.left - f.pad) / f.cap + f.slide; let b = 0; s.forEach((v, i) => { if (Math.abs(v - at) < Math.abs(s[b] - at)) b = i }); return l.from + b }
 
 // the ring pressed round whatever the keyboard is on
+const seenFocus = el => { try { return el.matches(':focus-visible') } catch { return true } }                    // Safari before 15.4 does not know the word
 export function ring() {
-  const el = document.activeElement, on = el && el !== document.body && root.contains(el) && el.matches(':focus-visible') && !el.matches('h1,h2'), { hollows } = st.items; if (focusRing) focusRing.ring = 0
+  const el = document.activeElement, on = el && el !== document.body && root.contains(el) && seenFocus(el) && !el.matches('h1,h2'), { hollows } = st.items; if (focusRing) focusRing.ring = 0
   for (const h of hollows) h.ring = h.held || 0; if (!on) { st.wake(.1); return } const t = el.dataset.ring ? el.querySelector(el.dataset.ring) || el : el.closest('[data-hollow],[data-button],[data-field]') || el, h = known.get(t)?.h
   if (t.matches('[data-field]')) return st.wake(.1); if (h && hollows.includes(h)) h.ring = 1; else { const r = t.getBoundingClientRect(); focusRing ||= { d: 0, depth: 0, r: 0 }; Object.assign(focusRing, { x: r.left - 2, y: r.top + scrollY, w: r.width + 4, h: r.height, round: .2, ring: 1, r: 0 }); if (!hollows.includes(focusRing)) hollows.push(focusRing) } st.stale(); st.wake(.3)
 }
