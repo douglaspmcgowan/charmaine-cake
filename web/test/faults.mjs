@@ -25,6 +25,10 @@ const FAULTS = [
   ['a slow device flips to and fro', 'web/js/stage.js', '&& !spared', '', 'd'],
   ['a slow device is made to leap too far', 'web/js/stage.js', 'advance(3)', 'advance(30)', 'd'],
   ['a cake is said to turn where it cannot', 'web/js/main.js', 't => canTurn(t, false)', '() => { }', 'b'],
+  ['a press after the drawing is lost is an error', 'web/js/main.js', 'if (!stage) return void (wait = press = spin = null);', '', 'b'],
+  ['a cake that cannot turn loses the keyboard', 'web/js/main.js', 'if (here) t.tabIndex = -1, t.focus({ preventScroll: true })', '', 'b'],
+  ['a cake without its pictures from round it is still said to turn', 'web/js/main.js', 'if (!on && page === pg) canTurn(t, false)', '', 'b'],
+  ['the drawing lost during the opening is an error', 'web/js/main.js', 'if (!stage) return; skipping = null;', '', 'b'],
   ['a box of no width breaks its words into letters', 'web/js/words.js', 'if (!(max > 0)) return [word];', '', 'd'],
   ['the opening cannot be skipped', 'web/js/main.js', "if (skip()) return; if (e.button", 'if (e.button', 'pages'],
 ]

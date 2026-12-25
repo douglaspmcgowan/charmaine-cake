@@ -120,6 +120,8 @@ A reader without edit tools read the repairs above against the spec. What it fou
 | The length of the leap given to a crawling device was not checked | It is, with a clock of the check's own |
 | Without scripts or without the icing a cake was announced as something to turn, and did not turn | It is announced as a picture there |
 | A box squeezed to no width could break its words into single letters | Its words stay whole |
-| The planted faults did not cover the new rules, and a check that could not run at all counted as noticing one | Eight more faults, 24 in all; a check that cannot run counts as a miss |
+| When a device dropped the drawing, every press after it raised an error and the keyboard lost its place, and during the opening the opening itself failed | None of this happens |
+| A cake whose pictures from round it did not come was still said to turn | It is said to be a picture |
+| The planted faults did not cover the new rules, and a check that could not run at all counted as noticing one | Twelve more faults, 28 in all; a check that cannot run counts as a miss |
 
 The spec was changed twice today to say what the site does, not the other way round: an order needs scripts (R10), and Undo ends when the page is loaded again (R13). Douglas has not yet been asked about either.
