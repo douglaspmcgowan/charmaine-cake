@@ -4,12 +4,12 @@ const root = fileURLToPath(new URL('../../', import.meta.url)), only = process.a
 // name, file, what stands there, what it becomes, which checks should notice
 const FAULTS = [
   ['a button made by hand', 'web/js/pages.js', /$/, "\nexport const stray = '<button>x</button>'\n", 'parts'],
-  ['typing is lost when the icing comes', 'web/js/main.js', "if (first && set === location.href) set = null; else main", 'main', 'b'],
+  ['typing is lost when the icing comes', 'web/js/main.js', "if (first && set === location.href && ", 'if (false && ', 'b'],
   ['an older answer wins over what was just typed', 'web/js/main.js', 'else if (i.value !== v) {', 'else if (!i.value) {', 'b'],
   ['movement runs by frames, not by time', 'web/js/stage.js', '!raf && !drawing && !X.hold', '!raf && !X.hold', 'd'],
   ['going back forgets the place', 'web/js/address.js', /scrolled = \(y/, 'scrolled = (_, y = 0', 'b'],
   ['an unfinished order can be sent', 'web/js/order.js', "STEPS.slice(0, -1).find(s => missing[s]().length)                ", 'undefined                ', 'b'],
-  ['Start again keeps the old order', 'web/js/main.js', 'order.clear(); visit', 'visit', 'b'],
+  ['Start again keeps the old order', 'web/js/main.js', 'order.clear(); pictures.clear(); visit', 'visit', 'b'],
   ['a mistake does not lead to its field', 'web/js/main.js', "$('#' + m[0][0]))?.focus()", 'null)?.focus()', 'b'],
   ['an order from a cake forgets its occasion', 'web/js/main.js', "c.occasion in KINDS ? c.occasion : ''", "''", 'b'],
   ['a lost drawing is not noticed', 'web/js/main.js', "addEventListener('webglcontextlost'", "addEventListener('never'", 'b'],

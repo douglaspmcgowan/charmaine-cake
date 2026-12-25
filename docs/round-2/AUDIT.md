@@ -165,3 +165,12 @@ A second look at the same frames and at the order pages:
 - The knife cut words and the button like scissors where a stroke began or passed beside them. It now draws the old icing out from where it is put down, and drags what lies along its edge.
 - On a phone the chosen cake was missing from Idea and Contact. It now stands above both (`live d`, `faults`).
 - On a laptop the first step's button was below the screen. The seven cakes stand in one row there (`live d`, `faults`).
+
+## Orders and script lettering, 25 December
+
+- A sample order was placed on the live site as a visitor would, with a picture, read at `/orders` with the key, and deleted (`web/test/walk.mjs`). The store was empty afterwards.
+- Found and repaired on the way: the browser kept customers' pictures for ten minutes, also after an order was deleted or whoever read it had signed out. It now keeps none (`live f`, `faults`).
+- Copies by email are written and tested as far as the mail service. The service has no key yet, so none have been sent.
+- Safari in the iPhone simulator, on the live site, both looks: 67 of 67.
+- 46 planted faults, all noticed. Two had gone stale, because the lines they break had been rewritten; they were brought up to date and run again.
+- `experiments/trinidad/mock.py` draws two ideas for a Trinidad theme: a chaconia in sugar on the home page, and the occasions as the notes of a steelpan. Neither is on the site.
