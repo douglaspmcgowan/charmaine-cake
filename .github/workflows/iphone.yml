@@ -23,8 +23,8 @@ jobs:
           node-version: 22
       - name: iPhone
         run: |
-          xcodebuild -version; open -a Simulator || open "$(xcode-select -p)/Applications/Simulator.app"          # the Xcode that comes chosen: Safari's driver does not find the simulator of another
-          sudo safaridriver --enable
+          x=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1); if [ -n "$x" ]; then sudo xcode-select -s "$x"; fi; xcodebuild -version
+          npm install -g appium@3 && appium driver install xcuitest
           node web/test/iphone.mjs
         env:
           SITE: ${{ inputs.site || 'https://charmaines-cakes.vercel.app' }}
