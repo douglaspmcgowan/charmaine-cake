@@ -103,4 +103,6 @@ Seen while repairing these: without scripts the first cakes of the list were dra
 
 Not a fault: Undo after Start again ends when the page is loaded again. The answers are really gone then, and the spec now says so.
 
-Run again on the repaired site: what still fails there is a wrong pattern or a moment too early in the test itself, or asks for an order without scripts, which the spec now rules out.
+Run again on the repaired site, 30 of the 33 pass. The other three are not faults of the site: one asks for an order without scripts, which the spec now rules out; one counts the cakes of an occasion before the new page has come (counted by hand, all 32 are there); one does not expect the look in the address after a link.
+
+The check that movement keeps real time failed on GitHub, which draws slowly. The clock was right and the check was not: it looked one frame late and lost the last frame. It now compares every frame with the time since the one before, and still fails when the old fault is put back.
