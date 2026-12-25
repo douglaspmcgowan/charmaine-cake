@@ -64,3 +64,12 @@ Orders are kept in a private Vercel Blob store and read at `/orders` with a key.
 | `ORDER_FROM` | optional, the address they come from |
 
 `ORDERS_KEY=… node web/test/walk.mjs` places a sample order on the live site as a visitor would, reads it with the key and deletes it.
+
+A copy of every order, with its pictures, and the way back (orders already on the site are left alone):
+
+```
+ORDERS_KEY=… node web/tools/orders.mjs save FOLDER
+ORDERS_KEY=… node web/tools/orders.mjs restore FOLDER
+```
+
+The folder holds names, phone numbers and emails, so it has to be outside this repository.

@@ -47,8 +47,11 @@ const FAULTS = [
   ['a rolled word lands whole', 'web/js/words.js', 'strand: 1', 'strand: 0', 'f'],
   ['orders are open to everyone', 'web/deploy/api/orders.js', 'if (!may(req)) return req.query', 'if (false) return req.query', 'f'],
   ['the browser keeps a copy of the pictures sent', 'web/deploy/api/orders.js', "'image/jpeg'); res.setHeader('Cache-Control', 'no-store')", "'image/jpeg'); res.setHeader('Cache-Control', 'private, max-age=600')", 'f'],
-  ['an order can be deleted without the key', 'web/deploy/api/orders.js', "if (!may(req)) return say(res, 401, { wrong: 'key' }); if", 'if', 'f'],
-  ['orders without end are taken', 'web/deploy/api/order.js', '>= HOUR', '>= 1e9', 'f']
+  ['an order can be deleted without the key', 'web/deploy/api/orders.js', "if (!may(req)) return say(res, 401, { wrong: 'key' })\n", '\n', 'f'],
+  ['a saved order comes back as a new one', 'web/deploy/api/orders.js', 'at: new Date(at).toISOString()', 'at: new Date().toISOString()', 'f'],
+  ['a sent order has no number', 'web/js/order.js', 'number: number(id) })', "number: '' })", 'f'],
+  ['the answers of a sent order are forgotten', 'web/js/order.js', 'answers = rows(name)', 'answers = [].concat([])', 'f'],
+  ['orders without end are taken', 'web/deploy/api/order.js', 'late.length >= HOUR', 'late.length >= 1e9', 'f']
 ]
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'faults-')), missed = []; let n = 0
 try {
