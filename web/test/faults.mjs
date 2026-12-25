@@ -6,6 +6,7 @@ const FAULTS = [
   ['a button made by hand', 'web/js/pages.js', /$/, "\nexport const stray = '<button>x</button>'\n", 'parts'],
   ['typing is lost when the icing comes', 'web/js/main.js', "if (first && set === location.href) set = null; else main", 'main', 'b'],
   ['an older answer wins over what was just typed', 'web/js/main.js', 'else if (i.value !== v) {', 'else if (!i.value) {', 'b'],
+  ['movement runs by frames, not by time', 'web/js/stage.js', '!raf && !drawing && !X.hold', '!raf && !X.hold', 'd'],
   ['going back forgets the place', 'web/js/address.js', /scrolled = \(y/, 'scrolled = (_, y = 0', 'b'],
   ['an unfinished order can be sent', 'web/js/order.js', "STEPS.slice(0, -1).find(s => missing[s]().length)                ", 'undefined                ', 'b'],
   ['Start again keeps the old order', 'web/js/main.js', 'order.clear(); visit', 'visit', 'b'],
@@ -16,7 +17,7 @@ const FAULTS = [
   ['a page too wide for a small phone', 'web/style.css', /$/, '\nmain{min-width:700px}\n', 'c'],
   ['a broken page stays blank', 'web/js/main.js', 'window.TELL(); broken() }', 'window.TELL() }', 'd'],
   ['problems are not told', 'web/js/main.js', "navigator.sendBeacon?.(url", 'void (url', 'd'],
-  ['less movement is ignored', 'web/js/main.js', "calm = matchMedia('(prefers-reduced-motion:reduce)')", 'calm = { matches: false }', 'pages'],
+  ['less movement is ignored', 'web/js/calm.js', 'asked.matches || calm.slow', 'false', 'pages'],
   ['the opening cannot be skipped', 'web/js/main.js', "if (skip()) return; if (e.button", 'if (e.button', 'pages'],
 ]
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'faults-')), missed = []; let n = 0

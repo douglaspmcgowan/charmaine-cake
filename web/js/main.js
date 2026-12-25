@@ -11,7 +11,8 @@ import { TURNS } from './turns/index.js'
 import { CAKES, bySlug } from './cakes.js'
 import { order, KINDS, missing, after as next, text, mail, sms, iso } from './order.js'
 import { here, link, visit, watch, place, scrolled } from './address.js'
-const $ = q => document.querySelector(q), main = $('#main'), cv = $('#icing'), html = document.documentElement, calm = matchMedia('(prefers-reduced-motion:reduce)'), ask = new URLSearchParams(location.search)
+import { calm } from './calm.js'
+const $ = q => document.querySelector(q), main = $('#main'), cv = $('#icing'), html = document.documentElement, ask = new URLSearchParams(location.search)
 const made = ask.get('made') in LOOKS ? ask.get('made') : MADE, look = { ...LOOKS[made] }; for (const k of ['load', 'letters', 'cake', 'turn']) { const v = ask.get(k), all = k === 'cake' ? OPTIONS.cake : OPTIONS[made][k]; if (all.includes(v)) look[k] = v }
 let page = null, stage = null, art_ = null, turning = null, seen = 0, stays = null, press = null, carrying = null, pairHint = null
 
@@ -54,7 +55,8 @@ function broken() { html.classList.remove('iced', made, 'wide'); if (stage) { st
 let latest = 0
 async function change(first) {
   const mine = ++latest
-  const next = pageFor(here()), was = page, same = was && was.name === next.name && next.part !== undefined && was.part !== undefined
+  const next = pageFor(here()), was = page, same = was && was.name === next.name && next.part !== undefined && was.part !== undefined && (!stage || (main.querySelector('h1')?.getBoundingClientRect().top ?? -1) >= 0)          // with its heading scrolled away, a step opens from the top like any page
+
   if (!stage) { page = next; main.innerHTML = link(next.html); document.title = titled(next.title); if (!first) { scrollTo(0, place()?.y || 0); focusOn() } if (next.step === 'summary') order.set({ seen: '1' }); plain(); return }
   if (next.name === 'home') { ground.across(innerWidth / innerHeight > .95); const p = ground.home(stage.g, made); if (first || !ground.G0.home) { await p; if (mine !== latest || !stage) return } }
   const now_ = performance.now(), carried = carrying && now_ - carrying.t < 1500 && next.name === 'cake' ? carrying : null, hintDir = pairHint && now_ - pairHint.t < 1500 && next.name === 'cake' && was?.name === 'cake' ? pairHint.dir : 0; carrying = null; pairHint = null

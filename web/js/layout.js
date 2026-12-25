@@ -5,7 +5,8 @@
 import * as words from './words.js'
 import { clamp } from './stage.js'
 import { SPEED } from '../settings.js'
-const CAP = .78, LEAD = 1.62, known = new WeakMap(), calm = matchMedia('(prefers-reduced-motion:reduce)')
+import { calm } from './calm.js'
+const CAP = .78, LEAD = 1.62, known = new WeakMap()
 let st, root, focusRing = null
 export const attach = (stage, el) => { st = stage; root = el }
 export const capOf = el => parseFloat(getComputedStyle(el).fontSize) * CAP

@@ -71,3 +71,15 @@ It also thought a reload lost the answers. It does not (`live b`); a new private
 ## Pictures
 
 Contact sheets, frosting and fondant at each size: `a-frosting-390.png`, `a-frosting-820.png`, `a-frosting-1440.png` and the same for `fondant` (scratch folder of this job; they predate the text cuts, so they still show the lines that were removed).
+
+## Second visitor, 25 December: computer size, keyboard, frosting
+
+The tester ran on a machine with no graphics chip and could not finish, which was the finding. The builder then did the rest.
+
+| Found | Cause | Now |
+|---|---|---|
+| A page change stayed half drawn for more than two minutes on a machine without a graphics chip | A thing in motion asked for the next frame in the middle of a frame, which reset the clock: every frame counted as a sixtieth of a second, however long it took. The step that draws fewer pixels on a slow device never began. By the same fault, movement would have run at double speed on a screen that draws 120 times a second | The clock keeps real time. Three to eight seconds on that machine. A device that takes over a quarter of a second for each of five frames in a row is shown pages without the movement (`web/js/calm.js`) |
+| Continue was below the screen on the first step of the order at 1440x900 | Cakes as large as the columns | The cakes follow the height of the screen |
+| After scrolling down the first step, the next opened with its heading out of sight | A step kept the place of the one before | It keeps it only while the heading is in view |
+
+An order from a cake, by keyboard alone at 1440x900 in frosting: a March date, 40 people, a name and an email, two fields left empty and recovered from, then Change people from the summary. Focus was in view at each stop that was looked at.
