@@ -1,9 +1,12 @@
-# The built site in the iPhone simulator's own Safari, with pictures and a film to look at.
+# The live site in the iPhone simulator's own Safari, with pictures and a film to look at.
 name: iPhone
 on:
   pull_request:
     paths: ['web/**', '.github/workflows/iphone.yml']
   workflow_dispatch:
+    inputs:
+      site:
+        description: The address to try
 permissions:
   contents: read
 concurrency:
@@ -18,17 +21,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node web/tools/build.mjs dist
-        env:
-          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
       - name: iPhone
         run: |
-          x=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1); [ -n "$x" ] && sudo xcode-select -s "$x"; xcodebuild -version
-          app=$(find "$(xcode-select -p)" /Applications/Xcode*.app/Contents/Developer/Applications -maxdepth 3 -name Simulator.app 2>/dev/null | head -1); echo "$app"
-          /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$app"; open "$app" || true
+          xcodebuild -version; open -a Simulator || open "$(xcode-select -p)/Applications/Simulator.app"          # the Xcode that comes chosen: Safari's driver does not find the simulator of another
           sudo safaridriver --enable
-          node web/tools/serve.mjs dist 8200 & sleep 2
-          SITE=http://localhost:8200 OUT=iphone node web/test/iphone.mjs
+          node web/test/iphone.mjs
+        env:
+          SITE: ${{ inputs.site || 'https://charmaines-cakes.vercel.app' }}
+          OUT: iphone
       - uses: actions/upload-artifact@v4
         if: always()
         with:

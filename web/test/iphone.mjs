@@ -1,4 +1,4 @@
-// iphone.mjs: the built site in the iPhone simulator's own Safari, driven by touch. Needs a Mac with Xcode; .github/workflows/iphone.yml has one.
+// iphone.mjs: a site in the iPhone simulator's own Safari, driven by touch. Needs a Mac with Xcode; .github/workflows/iphone.yml has one.
 // SITE: the address. OUT: where the pictures and the film go.
 import fs from 'node:fs'; import { execFileSync as sh, spawn } from 'node:child_process'
 const base = process.env.SITE, out = process.env.OUT || 'iphone', T = Date.now(), bad = []; let n = 0; fs.mkdirSync(out, { recursive: true })
@@ -7,10 +7,12 @@ const all = Object.entries(JSON.parse(sim('list', 'devices', 'available', '-j'))
 console.log(phone.name, system.split('.').pop()); if (phone.state !== 'Booted') sim('boot', phone.udid); sim('bootstatus', phone.udid, '-b'); for (let i = 0; i < 8; i++) try { sim('openurl', phone.udid, base + '/'); break } catch { console.log('the phone is still starting'); await sleep(15000) }
 for (let i = 1; i < 7; i++) { await sleep(5000); sim('io', phone.udid, 'screenshot', `${out}/0-first-visit-${i}.png`) }          // also without a driver there is something to look at
 
-const PORT = 4455, driver = spawn('safaridriver', ['-p', PORT], { stdio: 'inherit' }), at = `http://localhost:${PORT}`
+const PORT = 4455, at = `http://localhost:${PORT}`; let driver
 const ask = async (method, path, body) => { const r = await fetch(at + path, { method, body: body && JSON.stringify(body), headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(180000) }), { value } = await r.json(); if (!r.ok) throw new Error(`${path}: ${value?.error} ${value?.message}`); return value }
-for (let i = 0; i < 60; i++) { try { await ask('GET', '/status'); break } catch { await sleep(1000) } }
-let id; for (let i = 0; i < 4 && !id; i++) try { id = (await ask('POST', '/session', { capabilities: { alwaysMatch: { browserName: 'safari', platformName: 'iOS', 'safari:useSimulator': true, 'safari:deviceUDID': phone.udid } } })).sessionId } catch (e) { console.log(String(e.message)); await sleep(15000) }
+let id; for (let i = 0; i < 5 && !id; i++) {
+  driver = spawn('safaridriver', ['-p', PORT], { stdio: 'inherit' }); for (let k = 0; k < 40; k++) { try { await ask('GET', '/status'); break } catch { await sleep(1000) } }
+  try { id = (await ask('POST', '/session', { capabilities: { alwaysMatch: { browserName: 'safari', platformName: 'iOS', 'safari:useSimulator': true, 'safari:deviceUDID': phone.udid } } })).sessionId } catch (e) { console.log(String(e.message)); driver.kill(); try { sim('launch', phone.udid, 'com.apple.mobilesafari') } catch { } await sleep(10000) }
+}
 if (!id) { driver.kill(); console.log('Safari in the simulator did not answer'); process.exit(1) }
 const s = '/session/' + id, js = (f, ...args) => ask('POST', s + '/execute/sync', { script: `return (${f}).apply(null, arguments)`, args }), go = path => ask('POST', s + '/url', { url: base + path }), shot = name => sim('io', phone.udid, 'screenshot', `${out}/${name}.png`)
 const until = async (f, ms = 25000, ...a) => { for (const end = Date.now() + ms; Date.now() < end; await sleep(250)) if (await js(f, ...a).catch(() => false)) return true; return false }
