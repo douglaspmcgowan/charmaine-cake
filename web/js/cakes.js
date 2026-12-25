@@ -57,5 +57,5 @@ export const CAKES = [
 ]
 export const bySlug = s => CAKES.find(c => c.slug === s)
 // the choices on the cakes page: three occasions she made more than one cake for, and the rest
-export const GROUPS = ['Birthday', 'Baby shower', 'Christening', 'Others']
+export const GROUPS = ['Birthday', 'Baby shower', 'Christening', 'Communion', 'Wedding', 'Christmas', 'Others']
 export const inGroup = (c, g) => g === 'Others' ? !GROUPS.includes(c.occasion) : c.occasion === g

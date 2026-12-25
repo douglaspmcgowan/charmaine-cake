@@ -43,13 +43,29 @@ Played in the real preview page, both looks, phone and computer size.
 - Fixed: typing in the order before the icing had come was lost.
 - Fixed: on a very small phone without icing the name touched the edge and a button could not wrap.
 
+## First-time visitor, 25 December
+
+A tester with no knowledge of the site or its code tried five tasks at phone size, in fondant.
+
+| Task | Result | What was in the way | Now |
+|---|---|---|---|
+| Find a wedding cake | done, slowly | it was under Others | every occasion she posted has its own choice |
+| See a cake from behind | thought it had failed | the wedding cake looks the same from every side | measured with real touches: two swipes turned it to 253 and then 177 degrees. Nothing changed |
+| Order for 40 people, change it, copy it | done | the copy button was below the first screen | it is on the first screen at 390x844 |
+| Go back to the list, open another cake | done | the menu is at the top, out of reach of a thumb | left as it is: Previous, the count and Next are at the bottom of a cake |
+| Leave a needed field empty | done | both messages were under the second field and the first broke over two lines | each is under its own field, and the first empty field is gone to |
+
+It also thought a reload lost the answers. It does not (`live b`); a new private window does.
+
+- Fixed: the shadow of a cake held high was cut off in a straight line.
+- Fixed: a page opened from a scrolled list was finished a tenth of a second late.
+
 ## What still looks computer made
 
 - The knife starts at the side of the screen, not at the press, and its strokes meet in straight lines for a moment.
 - Letters soften into view over the first few hundredths of a second.
-- Frosting list at 820x1180: the cake grid is regular. A hand would set them a little off.
 - The order pages are plain: words, dents and one button.
-- Not tried on a real phone, in Safari or in Firefox.
+- Not tried on a real phone, in Safari itself or in Firefox. Safari's engine was tried on Linux.
 
 ## Pictures
 

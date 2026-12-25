@@ -6,7 +6,7 @@ import * as ground from './ground.js'
 import * as words from './words.js'
 import * as art from './cakeart.js'
 import { layout, lay, finish, hold, ring, attach, caretAt } from './layout.js'
-import { pageFor, calendar, turnMonth } from './pages.js'; import { w, mistake } from './parts.js'
+import { pageFor, calendar, turnMonth } from './pages.js'; import { w } from './parts.js'
 import { TURNS } from './turns/index.js'
 import { CAKES, bySlug } from './cakes.js'
 import { order, KINDS, missing, after as next, text, mail, sms, iso } from './order.js'
@@ -94,12 +94,11 @@ document.addEventListener('click', e => {
   if (d.by) { const i = $('#people'), v = clamp((parseInt(i.value) || 0) + +d.by, 1, 999); i.value = v; order.set({ people: String(v) }); wrong(); refresh() }
   if (d.clear !== undefined) { order.clear(); visit('#/order') }
   if (d.undo !== undefined) { order.undo(); visit('#/order/summary') }
-  if (d.to) $('#' + d.to)?.focus()
   if (d.send) send(d.send)
 })
 const refresh = () => { if (stage) layout() }
-// what is missing: one thing is said and gone to; more than one is a list, each a way to its field
-function wrong(list) { const p = $('[data-wrong]'); if (!p) return; const all = list || []; if (p.dataset.is === JSON.stringify(all)) return; p.dataset.is = JSON.stringify(all); p.innerHTML = all.map(([id, t]) => all.length === 1 ? w(t) : mistake(id, t)).join('')
+// what is missing, said under its own field where there is more than one, and gone to
+function wrong(list) { const all = list || []; let changed = false; for (const p of main.querySelectorAll('[data-wrong]')) { const t = all.filter(([id]) => !p.dataset.wrong || p.dataset.wrong === id).map(m => m[1]).join(' '); if ((p.dataset.is || '') === t) continue; p.dataset.is = t; p.innerHTML = t && w(t); changed = true } if (!changed) return
   for (const i of main.querySelectorAll('input,textarea')) { const bad = all.some(([id]) => id === i.id || id === i.name); if (bad) i.setAttribute('aria-invalid', 'true'); else i.removeAttribute('aria-invalid') } refresh() }
 const say = t => { const p = $('[data-done]'); p.innerHTML = '<span data-words="brown"></span>'; p.firstChild.textContent = t; refresh() }
 async function send(way) {
@@ -107,7 +106,7 @@ async function send(way) {
   if (way === 'share') { try { await navigator.share({ title: 'Cake order', text: body }); say('Shared.') } catch (e) { if (e.name !== 'AbortError') say('Sharing did not work. Copy the order.') } return }
   let ok = true; try { await navigator.clipboard.writeText(body) } catch { const a = Object.assign(document.createElement('textarea'), { value: body }); a.style.cssText = 'position:fixed;opacity:0'; document.body.append(a); a.select(); ok = document.execCommand('copy'); a.remove() } say(ok ? 'Copied.' : 'Copying did not work. Try again.')
 }
-document.addEventListener('submit', e => { e.preventDefault(); const s = page.step; if (!s || s === 'summary') return; const m = missing[s](); if (m.length) { wrong(m); (m.length > 1 ? $('[data-wrong] button') : { occasion: main.querySelector('[name=occasion]'), date: main.querySelector('[data-day][tabindex="0"]') }[m[0][0]] || $('#' + m[0][0]))?.focus(); return } visit('#/order/' + next(s)) })
+document.addEventListener('submit', e => { e.preventDefault(); const s = page.step; if (!s || s === 'summary') return; const m = missing[s](); if (m.length) { wrong(m); ({ occasion: main.querySelector('[name=occasion]'), date: main.querySelector('[data-day][tabindex="0"]') }[m[0][0]] || $('#' + m[0][0]))?.focus(); return } visit('#/order/' + next(s)) })
 document.addEventListener('change', e => { if (e.target.name !== 'occasion') return; order.set({ occasion: e.target.value }); wrong(); for (const l of main.querySelectorAll('.kind .choice')) { const on = l.parentNode.contains(e.target); if (on) l.dataset.button = ''; else delete l.dataset.button } refresh() })
 document.addEventListener('input', e => { const { name: n } = e.target; if (n === 'people') e.target.value = e.target.value.replace(/\D/g, ''); if (n && n !== 'occasion') { order.set({ [n]: e.target.value }); wrong() } refresh() })
 document.addEventListener('keyup', e => /^(Arrow|Home|End)/.test(e.key) && e.target.matches?.('[data-field]') && refresh())                     // not every browser says when the place in a field moves

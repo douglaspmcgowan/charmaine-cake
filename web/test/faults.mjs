@@ -8,7 +8,7 @@ const FAULTS = [
   ['going back forgets the place', 'web/js/address.js', /scrolled = \(y/, 'scrolled = (_, y = 0', 'b'],
   ['an unfinished order can be sent', 'web/js/order.js', "STEPS.slice(0, -1).find(s => missing[s]().length)                ", 'undefined                ', 'b'],
   ['Start again keeps the old order', 'web/js/main.js', 'order.clear(); visit', 'visit', 'b'],
-  ['a mistake does not lead to its field', 'web/js/main.js', "if (d.to) $('#' + d.to)?.focus()", '', 'b'],
+  ['a mistake does not lead to its field', 'web/js/main.js', "$('#' + m[0][0]))?.focus()", 'null)?.focus()', 'b'],
   ['an order from a cake forgets its occasion', 'web/js/main.js', "c.occasion in KINDS ? c.occasion : ''", "''", 'b'],
   ['a lost drawing is not noticed', 'web/js/main.js', "addEventListener('webglcontextlost'", "addEventListener('never'", 'b'],
   ['a field without a name', 'web/js/parts.js', 'data-field id="${id}" name="${id}" ${more} value', 'data-field name="${id}" ${more} value', 'c'],

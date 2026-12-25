@@ -3,7 +3,7 @@ import { CAKES, GROUPS, inGroup, bySlug } from './cakes.js'
 import { order, STEPS, TITLES, KINDS, iso, day, rows, ways, unanswered } from './order.js'
 import { SIDES } from './sides.js'
 import { ORDER } from '../settings.js'
-import { esc, w, big, button, quiet, menu, step, choice, pick, dayOf, field, area, ask, cake as picture, STATES } from './parts.js'
+import { esc, w, big, button, quiet, menu, step, choice, pick, dayOf, field, area, ask, wrong, cake as picture, STATES } from './parts.js'
 const slug = s => s.toLowerCase().replace(/\W+/g, '-')
 const top = here => `<nav class="top" aria-label="Site">${quiet("Charmaine's Cakes", '#/', '', 'quiet home-link')}<span>${menu('Cakes', '#/cakes', here === 'cakes')}${menu('Order', '#/order', here === 'order')}</span></nav>`
 const alt = c => `${c.name}: ${c.details.join(', ').toLowerCase()}`
@@ -38,18 +38,18 @@ export function calendar() {
   return `<div class="month">${quiet('Earlier', '', `data-month="-1" aria-label="Earlier month" ${back ? '' : 'disabled'}`)}<h2 aria-live="polite" data-words="brown">${month.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</h2>${quiet('Later', '', 'data-month="1" aria-label="Later month"')}</div>
 <div class="days" role="group" aria-label="Day">${['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(d => `<span class="week" aria-hidden="true">${w(d)}</span>`).join('')}${days.map((d, i) => dayOf(i + 1, d, { off: d < today, on: d === o.date, stop: d === stop, say: day(d), first: i ? 0 : first + 1 })).join('')}</div>`
 }
-const said = 'aria-describedby="wrong" required'
+const said = 'aria-describedby="wrong" required', own = id => `aria-describedby="wrong-${id}" required`
 const ASK = {
   occasion: o => `<div role="radiogroup" aria-label="Occasion" id="occasion"><ul class="kinds">${Object.entries(KINDS).map(([k, id]) => kind(k, id, k === o.occasion)).join('')}</ul></div>`,
   date: () => `<div data-calendar id="date">${calendar()}</div>`,
   people: o => `<div class="count">${step('-5', 'data-by="-5" aria-label="-5 people"')}${field('people', o.people, `inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" aria-label="People" ${said}`, 'field number')}${step('+5', 'data-by="5" aria-label="+5 people"')}</div>`,
   idea: o => { const c = o.like && bySlug(o.like); return `${c ? `<div class="like">${picture(c.id, alt(c))}<p>${w('Like ' + c.name)}</p>${quiet('Remove', '', `data-unlike aria-label="Remove ${esc(c.name)}"`)}</div>` : ''}${ask('idea', c ? 'Changes, optional' : 'What the cake should be')}${area('idea', o.idea, `maxlength="600" ${c ? 'aria-describedby="wrong"' : said}`)}` },
-  contact: o => `${ask('name', 'Name')}${field('name', o.name, `autocomplete="name" ${said}`)}${ask('reach', 'Phone or email')}${field('reach', o.reach, `autocomplete="email" autocapitalize="off" spellcheck="false" ${said}`)}`,
+  contact: o => `${ask('name', 'Name')}${field('name', o.name, `autocomplete="name" ${own('name')}`)}${wrong('name')}${ask('reach', 'Phone or email')}${field('reach', o.reach, `autocomplete="email" autocapitalize="off" spellcheck="false" ${own('reach')}`)}${wrong('reach')}`,
   summary: o => { const c = o.like && bySlug(o.like); return `<dl class="summary">${rows(c?.name).map(([a, b, s]) => `<div><dt>${w(a)}</dt><dd>${w(b || 'Not answered')}</dd><dd class="alter">${quiet(b ? 'Change' : 'Add', '#/order/' + s, `aria-label="${b ? 'Change' : 'Add'} ${a.toLowerCase()}"`)}</dd></div>`).join('')}</dl>` }
 }
 const orderPage = s => {
   const i = Math.max(0, STEPS.indexOf(s || 'occasion')), step = STEPS[i], title = TITLES[step], o = order.get(), last = i === STEPS.length - 1, c = o.like && bySlug(o.like) || CAKES.find(c => c.id === KINDS[o.occasion]), out = ways(), left = last && unanswered()
-  return { name: 'order', part: step, step, title: `${title}, step ${i + 1} of ${STEPS.length}`, about: 'Order a custom cake from Charmaine: the occasion, the date, how many people and what the cake should be.', html: `${top('order')}<form class="order at-${step}${c && i ? ' with' : ''}" data-part novalidate>${c && i ? `<div class="stand">${picture(c.id, alt(c))}</div>` : ''}<div class="step-page">${big(title)}<p class="where">${w(`${i + 1} of ${STEPS.length}`)}</p>${ASK[step](o)}<div class="wrong" id="wrong" role="alert" data-wrong></div>
+  return { name: 'order', part: step, step, title: `${title}, step ${i + 1} of ${STEPS.length}`, about: 'Order a custom cake from Charmaine: the occasion, the date, how many people and what the cake should be.', html: `${top('order')}<form class="order at-${step}${c && i ? ' with' : ''}" data-part novalidate>${c && i ? `<div class="stand">${picture(c.id, alt(c))}</div>` : ''}<div class="step-page">${big(title)}<p class="where">${w(`${i + 1} of ${STEPS.length}`)}</p>${ASK[step](o)}${step === 'contact' || last ? '' : wrong()}
 ${last && !left && !ORDER.email && !ORDER.phone ? `<p class="note">${w('This page does not send the order. Copy it and send it to Charmaine.')}</p>` : ''}<div class="go">${left ? button('Finish the order', '#/order/' + left) : last ? out.map(([k, t], j) => j ? quiet(t, '', `data-send="${k}"`) : button(t, '', `type="button" data-send="${k}"`)).join('') : button('Continue', '', 'type="submit"')}${last ? quiet('Start again', '', 'data-clear') : i || o.seen ? quiet('Back', '#/order/' + (o.seen ? 'summary' : STEPS[i - 1])) : order.last() ? quiet('Undo start again', '', 'data-undo') : ''}</div><p class="done" role="status" data-done></p></div></form>${foot()}` }
 }
 const privacy = () => ({ name: 'privacy', title: 'Privacy', about: 'What this site keeps and what it does not.', html: `${top()}<article class="read">${big('Privacy')}<h2>${w('Orders')}</h2><p>${w('What you type in an order is saved in this browser only. The site does not receive it. Start again, on the summary, deletes it.')}</p>

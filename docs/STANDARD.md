@@ -23,7 +23,7 @@ The standard is `app-standard` of the harness, with the profile in `.agents/app-
 | Item | Asks | Here |
 |---|---|---|
 | B1.2 | A fresh judge finds the app does what PRODUCT.md, SPEC.md and Douglas's asks say. | Checked by the builder against docs/INTENT.md and by a separate reader of the code, whose findings are fixed. Douglas has yet to judge https://charmaines-cakes.vercel.app |
-| B12.4 | Each core flow has had a task-based usability pass with the time taken and the steps where the tester hesitated or erred, and each of those steps is fixed or logged. | Walked through by the builder on phone and computer sizes, not yet by a person who had not seen it |
+| B12.4 | Each core flow has had a task-based usability pass with the time taken and the steps where the tester hesitated or erred, and each of those steps is fixed or logged. | A tester that had not seen the site or its code tried five tasks at phone size in fondant (`docs/round-2/AUDIT.md`, First-time visitor). What stopped it is fixed. Still to do: a person, the computer size, the keyboard, the frosting. Its times were taken on a slow machine and say nothing of a real phone |
 | EN1.5 | A bug fix first states the weakness it showed as a spec, and lands with a test of that spec that fails on the code before the fix and passes after it. | Since December 25 |
 | EN1.9 | Each change runs the tests it reaches, with a fallback that runs everything when selection cannot tell, and that run finishes within 5 minutes on the developer machine; the full suite runs on a schedule. | `node web/test/all.mjs quick` runs in under 5 minutes; everything takes longer here |
 | EN1.14 | Each spec keeps only the tests that each catch a break the others miss: a test that catches nothing new when its spec's code is broken on purpose is merged into another or cut, and a spec row added to justify a test names the ruling or user-visible behaviour it protects. | Fourteen rules are broken on purpose by `web/test/faults.mjs`; checks that overlap have not been cut |
@@ -57,7 +57,7 @@ The standard is `app-standard` of the harness, with the profile in `.agents/app-
 | B5.1 | Nothing typed is lost on reload, back or crash. | `live b`: answers are kept as they are typed |
 | B5.2 | Reversible actions can be undone; only irreversible ones ask to confirm. | Start again can be undone. `live b` |
 | B6.1 | The user always knows where they are and how to get back. | The menu, the count on each step and each cake, and Back |
-| B6.2 | Each view has its own URL and a unique title. | `live a`: 62 addresses, each with its own title |
+| B6.2 | Each view has its own URL and a unique title. | `live a`: 65 addresses, each with its own title |
 | B6.4 | On every page the navigation marks the current place, and a 404 inside a section keeps the app's navigation and links back into that section. | Pressed in and `aria-current`; the 404 page has the menu |
 | B7.1 | Core flows work by keyboard alone, with visible focus. | `site`: the whole order by keyboard |
 | B7.2 | Text contrast is at least 4.5:1. | Chocolate on pink, measured in the drawn icing: 4.7:1 at its weakest |
@@ -142,7 +142,7 @@ The standard is `app-standard` of the harness, with the profile in `.agents/app-
 | B11.7 | Cross-origin access, where enabled, names exact allowed origins; no credentialed response allows * or echoes any Origin. | No cross-origin access |
 | B11.9 | Responses carrying personal or account data are protected by access control and encryption, never by Cache-Control alone. | No personal data is ever answered |
 | PL1.1 | A page that polls or auto-refreshes has a test that counts its data reads per refresh, and reads only what it shows. | Nothing polls |
-| RD1.4 | Each search result shows the title, a one-line summary and the section path, so the reader can choose without opening it. | No search: 54 cakes and four occasions |
+| RD1.4 | Each search result shows the title, a one-line summary and the section path, so the reader can choose without opening it. | No search: 54 cakes and seven occasions |
 | RD2.3 | Articles longer than one screen show reading progress that moves with the text the reader has reached. | No articles |
 | RD2.4 | On a long article, a control that returns to the top or to the contents is visible at the end without scrolling back. | No articles |
 | RD2.5 | Text size and theme choices persist across pages on the same site for the same reader. | No such choices |
