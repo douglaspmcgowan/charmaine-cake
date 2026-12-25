@@ -1,6 +1,6 @@
 # Spec
 
-What the site has to do. The last column is the check that covers it: `site` is `web/test/site.mjs`, `live a` to `live e` are the parts of `web/test/live.mjs`, `parts` is `web/test/parts.mjs`. `npm test` runs them all.
+What the site has to do. The last column is the check that covers it: `site` is `web/test/site.mjs`, `live a` to `live f` are the parts of `web/test/live.mjs`, `parts` is `web/test/parts.mjs`. `npm test` runs them all.
 
 ## Flows
 
@@ -12,7 +12,12 @@ What the site has to do. The last column is the check that covers it: `site` is 
 | F4 | start an order from a cake, which fills in the occasion; one already chosen by hand is kept | live b |
 | F5 | answer the order one question at a time, by touch or keyboard alone | site |
 | F6 | see every answer on one page, change any of them and come back to it | live b |
-| F7 | copy the order, share it, or send it once there is an address to send it to | site, live b |
+| F7 | send the order with up to four example pictures, and see that it was sent; or copy or share it | site, live b, live f |
+
+| | Whoever has the key can | Check |
+|---|---|---|
+| F8 | open `/orders`, read every order with its pictures, newest first | live f |
+| F9 | mark an order answered or new again, email it again, delete it after a second yes, and sign out | live f |
 
 ## Rules
 
@@ -31,5 +36,8 @@ What the site has to do. The last column is the check that covers it: `site` is 
 | R11 | A fault is reported with the page and the release, never with what the visitor typed | live d |
 | R12 | Answers are not in any address and leave the browser only by the visitor's own hand | live b |
 | R13 | Start again can be undone until something new is answered or the page is closed or loaded again | live b |
+| R15 | An order is kept before it is emailed, so a failed email never loses one. Sent twice, it is there once | live f, parts |
+| R16 | No order or picture is given to anyone without the key, and pictures lose the place and time inside them | live f |
+| R17 | A flood of orders is stopped | live f |
 | R14 | Every control comes from `web/js/parts.js`, and every part is shown at `#/parts` of the working copy, which is not in the built site | parts |
 | R15 | Both looks, fondant and frosting, do all of the above | site |

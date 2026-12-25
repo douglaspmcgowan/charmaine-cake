@@ -6,9 +6,9 @@ import * as words from './words.js'
 import { clamp } from './stage.js'
 import { SPEED } from '../settings.js'
 import { calm } from './calm.js'
-const CAP = .78, LEAD = 1.62, known = new WeakMap()
+const CAP = .78, LEAD = 1.62, TALL = 1.86, known = new WeakMap()
 let st, root, focusRing = null
-export const attach = (stage, el) => { st = stage; root = el }
+export const attach = (stage, el) => { st = stage; root = el; words.on.arrived = () => { lay(); st.wake(.3) } }
 export const capOf = el => parseFloat(getComputedStyle(el).fontSize) * CAP
 const mem = el => { let m = known.get(el); if (!m) known.set(el, m = {}); return m }
 
@@ -18,11 +18,11 @@ function flow(text, max, many) { if (!many) return [{ from: 0, text }]; const ou
 export function layout() {
   const { items, X } = st, all = [...root.querySelectorAll('[data-words],[data-button],[data-hollow],[data-field],[data-cake],[data-state]')].filter(e => e.offsetParent !== null || e.getClientRects().length), list = { words: [], buttons: [], hollows: [], cakes: [] }
   // first the sizes: lines are broken, and every element is made as tall as its icing
-  const work = []; for (const el of all) if (el.dataset.words !== undefined) { const m = mem(el), text = el.textContent.trim(), cs = getComputedStyle(el); let cap = parseFloat(cs.fontSize) * CAP; const fit = el.dataset.fit !== undefined, room = fit ? (parseFloat(cs.maxWidth) || innerWidth - (el.closest('.button') ? 100 : 48)) : el.clientWidth; if (el.dataset.span !== undefined || fit) cap = Math.min(cap, room * .985 / words.measure(text, el.dataset.words)); work.push([el, m, text, cap, room, fit, cs.textAlign]) }
+  const work = []; for (const el of all) if (el.dataset.words !== undefined) { const m = mem(el), text = el.textContent.trim(), cs = getComputedStyle(el), tone = m.tone = words.written(el, text) ? 'script' : el.dataset.words; let cap = parseFloat(cs.fontSize) * CAP; const fit = el.dataset.fit !== undefined, room = fit ? (parseFloat(cs.maxWidth) || innerWidth - (el.closest('.button') ? 100 : 48)) : el.clientWidth; if (el.dataset.span !== undefined || fit) cap = Math.min(cap, room * .985 / words.measure(text, tone)); work.push([el, m, text, cap, room, fit, cs.textAlign]) }
   const bar = work.filter(x => x[0].closest('.top')); if (bar.length) { const wide = bar.reduce((s, x) => s + words.measure(x[2], 'brown') * x[3], 0), room = root.querySelector('.top').clientWidth - bar.length * 20 - 10, k = Math.min(1, room / wide); for (const x of bar) x[3] *= k }      // the menu always fits on one line, whatever the letters
   for (const [el, m, text, cap, room, fit, align] of work) {
-    const key = [text, cap.toFixed(2), room | 0, words.setting()].join('|'); if (m.key !== key || m.gen !== X.gen) { const lines = fit || el.dataset.span !== undefined ? [text] : words.wrap(text, room / cap, el.dataset.words), again = m.text === text && m.gen === X.gen; Object.assign(m, { key, text, cap, gen: X.gen }); m.wide = 0; m.rows = lines.map(t => { const w = words.measure(t, el.dataset.words) * cap; m.wide = Math.max(m.wide, w); return { text: t, w, pieces: words.pieces(t, el.dataset.words) } }); if (!again) { m.start = undefined; m.dur = undefined } }
-    const n = m.rows.length || 1; el.style.height = Math.ceil(cap * (1 + (n - 1) * LEAD) + cap * .5) + 'px'; if (fit) el.style.width = Math.ceil(m.wide) + 'px'; m.align = align
+    const lead = m.lead = m.tone === 'script' ? TALL : LEAD, key = [text, m.tone, cap.toFixed(2), room | 0, words.setting()].join('|'); if (m.key !== key || m.gen !== X.gen) { const lines = fit || el.dataset.span !== undefined ? [text] : words.wrap(text, room / cap, m.tone), again = m.text === text && m.gen === X.gen; Object.assign(m, { key, text, cap, gen: X.gen }); m.wide = 0; m.rows = lines.map(t => { const w = words.measure(t, m.tone) * cap; m.wide = Math.max(m.wide, w); return { text: t, w, pieces: words.pieces(t, m.tone) } }); if (!again) { m.start = undefined; m.dur = undefined } }
+    const n = m.rows.length || 1; el.style.height = Math.ceil(cap * (1 + (n - 1) * lead) + cap * .5) + 'px'; if (fit) el.style.width = Math.ceil(m.wide) + 'px'; m.align = align
   }
   for (const el of all) if (el.matches('textarea[data-field]')) { const cap = capOf(el), n = flow(el.value, (el.clientWidth - 40) / cap, true).length; el.style.height = Math.max(parseFloat(getComputedStyle(el).minHeight) || 150, n * cap * LEAD + 50) + 'px' }
   // then the places
@@ -33,7 +33,7 @@ export function layout() {
     if (d.state === 'pressed' && m.b) { m.b.press = 1; m.h.depth = .06 }                                                        // the parts page holds a part in one state
     if (d.state === 'focus' && d.field === undefined) { const h = m.h ||= { el, d: 0, depth: 0, x: r.x - 2, y: r.y, w: r.w + 4, h: r.h, round: .2 }; h.held = 1; if (!list.hollows.includes(h)) list.hollows.push(h) }
     if (d.cake !== undefined) { const c = m.c ||= { el, id: d.cake }, k = Math.min(r.w, r.h); if (c.gen !== X.gen) { c.gen = X.gen; c.start = null; c.alpha = 0 } Object.assign(c, { x: r.x + (r.w - k) / 2, y: r.y + (r.h - k), w: k, h: k }); list.cakes.push(c) }
-    if (d.words !== undefined) { const w = m.w ||= { el }, cap = m.cap; if (m.start === undefined) { m.start = null; w.start = null; if (m.timed !== m.rows) { m.timed = m.rows; m.time = words.hands(m.rows, cap) } w.dur = m.time.dur / SPEED.letters; w.step = m.time.step / SPEED.letters } Object.assign(w, r, { cap, tone: d.words || 'brown', fade: el.closest(':disabled') ? .38 : 1 }); const n = m.rows.length; w.lines = m.rows.map((l, k) => ({ x: m.align === 'center' ? (r.w - l.w) / 2 : m.align === 'right' ? r.w - l.w : 0, y: cap * .25 + k * cap * LEAD, pieces: l.pieces, n, k })); w.button = btn.get(el.closest('[data-button]')); list.words.push(w) }
+    if (d.words !== undefined) { const w = m.w ||= { el }, cap = m.cap; if (m.start === undefined) { m.start = null; w.start = null; if (m.timed !== m.rows) { m.timed = m.rows; m.time = words.hands(m.rows, cap) } w.dur = m.time.dur / SPEED.letters; w.step = m.time.step / SPEED.letters } Object.assign(w, r, { cap, tone: d.words || 'brown', fade: el.closest(':disabled') ? .38 : 1 }); const n = m.rows.length; w.lines = m.rows.map((l, k) => ({ x: m.align === 'center' ? (r.w - l.w) / 2 : m.align === 'right' ? r.w - l.w : 0, y: cap * .25 + k * cap * m.lead, pieces: l.pieces, n, k })); w.button = btn.get(el.closest('[data-button]')); list.words.push(w) }
     if (d.field !== undefined) typed(el, m, r, list.words) }
   Object.assign(items, list); ring(); st.stale(); if (X.stayWhen) keep(X.stayWhen); lay(); st.wake(.1)
 }
@@ -63,7 +63,7 @@ let queue = 0
 export function hold(until) { queue = until }                                        // nothing is laid before this
 export function lay() {
   const { items, X, view } = st, now = X.time, still = calm.matches || X.done, near = o => o.y - view.scroll < view.h - 8 && o.y + o.h - view.scroll > -40
-  const todo = [...items.buttons.filter(b => b.start == null && near(b)), ...items.words.filter(w => w.start == null && near(w))].sort((a, b) => (a.y + (a.lines ? 6 : 0)) - (b.y + (b.lines ? 6 : 0)) || a.x - b.x); if (X.waiting) return
+  const todo = [...items.buttons.filter(b => b.start == null && near(b)), ...items.words.filter(w => w.start == null && near(w) && words.ready(w))].sort((a, b) => (a.y + (a.lines ? 6 : 0)) - (b.y + (b.lines ? 6 : 0)) || a.x - b.x); if (X.waiting) return
   const step = t => t.lines ? t.step ?? t.dur * .5 : .10, all = todo.reduce((s, t) => s + step(t), 0), quick = Math.min(1, (words.setting() && !X.after ? 2.8 : 1.1) / SPEED.letters / (all || 1))      // a full page is laid by more hands, not over a longer time
   for (const t of todo) { if (still) { t.start = now - 99; if (t.lines) { t.dur = 0; known.get(t.el).start = t.start } else t.show = 1; continue } const at = Math.max(now, queue, X.after?.(t) ?? 0, t.button?.start > now - 1 ? t.button.start + (words.setting() ? .8 : .3) : 0); t.start = at; queue = at + step(t) * quick * (X.after ? .08 : 1); if (t.lines) known.get(t.el).start = at }
   if (queue > now) st.wake(queue - now + 1); for (const c of items.cakes) if (c.start == null && c.tex && !near(c)) c.start = now - 99; else if (c.start == null && c.tex) {   // one that is not on the screen yet simply stands there when it is reached

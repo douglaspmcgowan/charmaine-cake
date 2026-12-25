@@ -2,7 +2,7 @@
 
 Each picture is one line of text in icing, taken apart so the browser can lay it on any icing. Made by `web/bake/words.py`.
 
-One unit is 100 css pixels. Styles: `chunky` (piped capitals), `cutouts` (knife-cut capitals), `loose` (piped script), `ropes` (rolled script). The last two only write the three home page lines.
+One unit is 100 css pixels. Styles: `chunky` (piped capitals), `cutouts` (knife-cut capitals), `loose` (piped script), `ropes` (rolled script). The last two write the home page lines and every word a heading or yellow button can say (`w-` files, `word: 1` in the index; `web/bake/said.mjs` lists them); other text beside them uses the capitals of `chunky` and `cutouts`. After changing a heading, run `web/bake/words.sh all`, then `web/bake/words.sh index`.
 
 ## The picture
 

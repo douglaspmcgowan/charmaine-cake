@@ -65,7 +65,7 @@ It also thought a reload lost the answers. It does not (`live b`); a new private
 
 - Letters soften into view over the first few hundredths of a second.
 - The order pages are quiet: the chosen cake, words, dents and one button. On a small phone the cake is left out of the longer ones.
-- Not tried on a real phone or in Firefox. Safari was tried in the iPhone simulator (last section).
+- Not tried on a real phone (Firefox is left out on purpose). Safari was tried in the iPhone simulator (last section).
 
 ## Pictures
 

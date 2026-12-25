@@ -1,6 +1,6 @@
 # Product
 
-**What it is.** A website for Charmaine's custom cakes: a gallery of the 54 cakes, and an order that a visitor fills in one question at a time.
+**What it is.** A website for Charmaine's custom cakes: a gallery of the 54 cakes, an order that a visitor fills in one question at a time and sends with example pictures, and a page behind a key (`/orders`) where the orders are kept.
 
 **Who it is for.** People who want a custom cake for an occasion, most of them on a phone, who have not ordered one before. And Charmaine, who gets an order with everything needed to answer it.
 
@@ -12,8 +12,9 @@
 
 | Needed | Where it goes | Until then |
 |---|---|---|
-| The email or phone number for orders | `ORDER` in `web/settings.js` | visitors copy or share the finished order themselves |
-| Flavours and prices | a new step in `web/js/order.js` | not mentioned |
+| The phone number for orders | `ORDER` in `web/settings.js` | orders are sent on the site and kept at `/orders` |
+| Her own email for copies of orders | `ORDER_TO` in the settings of the site on Vercel | copies go to Douglas |
+| Flavours and prices | the Details step in `web/js/order.js` | the visitor types a flavour and a budget; no prices are shown |
 | Her approval of the names and details of the cakes | `web/js/cakes.js` | written from her own photographs |
 
 What it should look and feel like is in [INTENT.md](INTENT.md).

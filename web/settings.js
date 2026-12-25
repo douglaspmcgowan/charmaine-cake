@@ -1,13 +1,13 @@
 // settings.js: every choice that can be swapped, in one place. Change a word here and the site changes.
-// For a quick look without editing anything, add it to the address: ?made=fondant&letters=ropes&load=drape&cake=timelapse&turn=smooth
+// For a quick look without editing anything, add it to the address: ?made=fondant&letters=cutouts&load=drape&cake=timelapse&turn=smooth
 export const MADE = 'fondant'                      // which version opens: 'frosting' or 'fondant'
 export const LOOKS = {
-  frosting: { load: 'dollop', letters: 'chunky', cake: 'moulded', turn: 'scrape' },
-  fondant: { load: 'ball', letters: 'cutouts', cake: 'moulded', turn: 'smooth' },
+  frosting: { load: 'dollop', letters: 'loose', cake: 'moulded', turn: 'scrape' },
+  fondant: { load: 'ball', letters: 'ropes', cake: 'moulded', turn: 'smooth' },
 }
 export const OPTIONS = {                           // what each of those can be set to
-  frosting: { load: ['dollop', 'strokes', 'none'], letters: ['chunky', 'loose'], turn: ['scrape', 'none'] },
-  fondant: { load: ['ball', 'drape', 'none'], letters: ['cutouts', 'ropes'], turn: ['smooth', 'none'] },
+  frosting: { load: ['dollop', 'strokes', 'none'], letters: ['loose', 'chunky'], turn: ['scrape', 'none'] },
+  fondant: { load: ['ball', 'drape', 'none'], letters: ['ropes', 'cutouts'], turn: ['smooth', 'none'] },
   cake: ['moulded', 'timelapse', 'covered', 'none'],
 }
 export const SPEED = { load: 1, letters: 1, cake: 1, turn: 1 }     // 2 is twice as fast

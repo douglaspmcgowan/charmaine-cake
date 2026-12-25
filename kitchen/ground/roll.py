@@ -51,9 +51,9 @@ def onto(h, up, v=1.):
     """Laid on the sheet: at first with a crease all round where it touches, and none once its edges have been smoothed in."""
     k = .05; loose = np.where(up > .004, h + k * np.logaddexp(0, (up - .03) / k) - k * math.log(2) * step(.12, .0, up), h) if up.max() > 0 else h; m = step(.50, .92, v); return loose * (1 - m) + (h + up) * m
 def yellow(s, Y, v):
-    """A bit of yellow rolled longer under the fingers, then pressed on."""
+    """A bit of yellow rolled longer under the fingers, then pressed on and patted square: its corners stay soft."""
     x0, y0, half = Y; r1 = .345; vol = half * 2 * r1 * .13; k = step(0, .55, v); L = .16 + (half - r1 - .16 - .05) * k; r = math.sqrt(vol / (2 * (L + .12)) / 1.5) ; r = max(r, .11); flat = step(.60, .97, v); L += .05 * flat; wide = r + (r1 - r) * flat; top = 1.5 * r + (.13 - 1.55 * r) * flat; x, y = s.GX - x0, s.GY - y0 - .025 * np.sin((s.GX - x0) * 1.9 + .8)
-    wide = wide * (1 + .05 * np.sin(x * 4.1 + 1) + .03 * np.sin(x * 9 + 2)); e = np.hypot(np.maximum(np.abs(x) - L, 0), y) / wide; dents = 1 - .13 * flat * sum(np.exp(-((x - c) / .15) ** 2 - ((y - o) / .14) ** 2) for c, o in [(-.68 * half, .02), (-.36 * half, -.03), (-.02, .02), (.33 * half, -.02), (.66 * half, .03)]); return top * np.clip(1 - np.clip(e, 0, 1) ** 3.2, 0, 1) ** .55 * dents
+    wide = wide * (1 + .05 * np.sin(x * 4.1 + 1) + .03 * np.sin(x * 9 + 2)); rc = wide * (1 - .62 * flat); e = 1 + (np.hypot(np.maximum(np.abs(x) - L - wide + rc, 0), np.maximum(np.abs(y) - wide + rc, 0)) + np.minimum(np.maximum(np.abs(x) - L, np.abs(y)) - wide + rc, 0) - rc) / wide; dents = 1 - .13 * flat * sum(np.exp(-((x - c) / .15) ** 2 - ((y - o) / .14) ** 2) for c, o in [(-.68 * half, .02), (-.36 * half, -.03), (-.02, .02), (.33 * half, -.02), (.66 * half, .03)]); return top * np.clip(1 - np.clip(e, 0, 1) ** 3.2, 0, 1) ** .55 * dents
 def work(name, D, times, keep):
     s = Shape(name, D); L, jobs, ts, ty, Y = plan(name); T = .13; h = lump(s, L); skin = .0035 * s.soft(.5, 71) + .0014 * s.soft(.11, 72) + .0007 * s.soft(.03, 73); c = tone(.018 * s.soft(.9, 74)); todo = list(enumerate(times)); vol = lambda a: round(float(a.sum() * D * D), 2); print('lump', vol(h))
     def look(t, show):

@@ -7,7 +7,7 @@ Read `docs/INTENT.md` first. Two complete versions, painted frosting and fully f
 | Part | Frosting | Fondant | Kept as options |
 |---|---|---|---|
 | Loading | one dollop | pressed ball | stroke by stroke; draped sheet |
-| Letters | chunky piping | knife-cut capitals | loose piping; rolled ropes |
+| Letters | loose piping, cursive | rolled ropes, cursive | chunky piping; knife-cut capitals |
 | Changing page | scrape and repaint | smooth and press | |
 | Cake being made | moulded and dressed | the same | more ways wanted, more handmade; then every other cake |
 | Touch | as it is | as it is | |
@@ -42,7 +42,7 @@ Every part below has a name, a frosting form and a fondant form, and the same sm
 |---|---|---|---|---|
 | Ground | `assets/ground/KIND-PLACE.json` | frosting-home, frosting-page | fondant-home, fondant-page | put the file there (`tools/have.sh` lists what is present) |
 | Opening | `assets/load/NAME.mp4` + `.webp` | dollop, strokes | ball, drape | put both files there, name it in `OPTIONS.load`. A wide window uses `NAME-wide`. Where no film fits, or none plays, the page starts with the icing already there |
-| Letters | `assets/words/STYLE/` | chunky, loose | cutouts, ropes | bake into a new folder, name it in `OPTIONS.letters` |
+| Letters | `assets/words/STYLE/` | loose, chunky | ropes, cutouts | bake into a new folder, name it in `OPTIONS.letters` |
 | Buttons and fields | `js/shaders.js` (`BUTF`) | piped yellow | pressed yellow | a new form is one shader branch chosen by `made` |
 | Page changes | `js/turns/NAME.js` | scrape | smooth | add the file, add one line to `js/turns/index.js`, name it in `OPTIONS.turn` |
 | How a hand lifts a cake away and sets one down | `js/turns/hands.js` | | | shared by both page changes |

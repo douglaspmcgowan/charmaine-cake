@@ -3,7 +3,8 @@
 web/bake/words.sh STYLE "Any text" [--ink cream]     one new line, then it is in index.json. brown is small, cream a heading; --cap .25 and --px 3 change its size and sharpness
 web/bake/words.sh all            everything in LIST that isn't baked yet; run it again until it says DONE
 web/bake/words.sh index          only gather index.json
-STYLE is chunky, cutouts (both write anything), loose or ropes (only the lines set by hand in experiments/c/hands.py). Add --again to bake over one that exists.
+web/bake/words.sh loose Birthday --kind word       one word in script. Headings and buttons are put together from these, so a new heading needs only the words that are new
+STYLE is chunky, cutouts (capitals), loose or ropes (script; the letters are in experiments/c/hands.py and web/bake/script.py). Add --again to bake over one that exists.
 """
 import sys, os, json, re, time, hashlib
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'); sys.path.insert(0, os.path.join(ROOT, 'experiments', 'c')); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -14,13 +15,19 @@ SPP = int(os.environ.get('SPP', 24)); BENCH = 2.6                               
 WIDEST = 3.3                                                                        # a longer line is broken in two
 HOME = {"Charmaine's": 'name', 'Cakes': 'name', 'See the cakes': 'button'}          # these three keep the place and width they have on the home page
 HEADS = 'Cakes|All cakes|Order a cake|Thank you|Page not found'.split('|')            # cream, .34 high. Everything else (menu, fields, cake names, typed text) is set from the alphabet
+def vocabulary():
+    """Every word a heading or a button can say, as web/bake/said.mjs reads them from the pages themselves."""
+    import subprocess; return json.loads(subprocess.run(['node', os.path.join(ROOT, 'web', 'bake', 'said.mjs')], capture_output=True, check=True, text=True).stdout)
 SIZE = dict(brown=(.20, 300), cream=(.34, 200))
 def everything():
     for st in KIND:
         for t in HOME: yield st, t, 'brown' if t == 'See the cakes' else 'cream', 'home'
     for st in ('chunky', 'cutouts'): yield st, None, 'brown', 'alphabet'; yield st, None, 'cream', 'alphabet'
+    for t in vocabulary():
+        for st in ('loose', 'ropes'): yield st, t, 'brown', 'word'
     for t in HEADS:
         for st in ('chunky', 'cutouts'): yield st, t, 'cream', 'line'
+def said(t, kind): return ('w-' + ''.join(c if c.islower() or c.isdigit() else '_' + slug(c) for c in t)) if kind == 'word' else slug(t)      # The and the are two words
 def slug(t): return re.sub('[^a-z0-9]+', '-', t.lower().replace("'", '')).strip('-')
 
 
@@ -45,6 +52,7 @@ def lines(style, text, kind, cap, seed):
             if text == 'See the cakes': bw = {v[1]: v[2] for v in STYLE.values()}[style]; P = [hands.write(style, text, BX, BY - .03, bw, seed=3)]
             else: P = [hands.name(style)[text == 'Cakes']]
         base = [base_of(P[0], cutter, text)]
+    elif kind == 'word': z = cap / 1.6; P = [hands.write(style, text, 0, BENCH - cap / 2 + z / 2, size=z, seed=seed)]; base = [BENCH - cap / 2]
     else:
         make = (lambda t, y, i: hands.cut(t, 0, y, None, seed + i, cap)) if cutter else (lambda t, y, i: hands.write(style, t, 0, y - cap / 12, size=cap / 1.2, seed=seed + i))
         ends = (lambda t: np.ptp(np.vstack([o for p in make(t, 0, 0) for o in p])[:, 0])) if cutter else (lambda t: np.ptp(np.vstack([s['xy'] for s in make(t, 0, 0)])[:, 0])); L = halves(text, ends); n = len(L); cap_ = 1.45; ys = [BENCH + (n - 1) / 2 * cap * cap_ - i * cap * cap_ for i in range(n)]; P = [make(t, y, i) for i, (t, y) in enumerate(zip(L, ys))]; base = [y - cap / 2 for y in ys]
@@ -142,16 +150,19 @@ def pack(s, path, q=88):
     os.makedirs(os.path.dirname(path), exist_ok=True); Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8)).save(path, quality=q, method=6)
 def record(style, ink, name, d): f = f'{REC}/{style}--{ink}--{name}.json'; os.makedirs(os.path.dirname(f), exist_ok=True); open(f, 'w').write(json.dumps(d))
 def bake(style, text, ink='brown', kind='line', cap=None, u=None):
+    if kind == 'word': cap, u = cap or .30, u or 240
     cap, u = cap or SIZE[ink][0], u or (None if kind == 'home' else SIZE[ink][1])
     seed = int(hashlib.md5(f'{text}'.encode()).hexdigest()[:4], 16)
     if kind == 'alphabet': return alphabet(style, ink, cap, 250 if ink == 'cream' else u)
     parts, base = lines(style, text, kind, cap, seed); big = kind == 'home' and ink == 'cream'; u = u or (200 if big else 300)
     if kind == 'home': cap = {('cutouts', "Charmaine's"): .47, ('cutouts', 'Cakes'): .53, ('cutouts', 'See the cakes'): .24}.get((style, text)) or (parts[0]['size'] * (1.2 if style == 'chunky' else 1.6))
-    s = shot(style, ink, parts, cap, u, kind == 'home', seed); b = s['box']; name = slug(text) + ('-big' if big else '') + ('-brown' if ink == 'brown' else ''); f = f'{DEST}/{style}/{name}.webp'; pack(s, f, 90); w, h = b[2] - b[0], b[3] - b[1]
+    s = shot(style, ink, parts, cap, u, kind == 'home', seed); b = s['box']; name = said(text, kind) + ('-big' if big else '') + ('-brown' if ink == 'brown' else ''); f = f'{DEST}/{style}/{name}.webp'; pack(s, f, 90); w, h = b[2] - b[0], b[3] - b[1]
     A = np.vstack([o for p, _ in parts for o in p])[:, 0] if style == 'cutouts' else np.concatenate([np.r_[p['xy'][:, 0] - p['r'], p['xy'][:, 0] + p['r']] for p in parts])
     d = dict(text=text, key='big' if big else ink, file=f'{style}/{name}.webp', px=[w, h], u=u, size=[w / u, h / u], cap=round(cap, 3), baseline=[round((H / 2 - y) - b[1] / u, 4) for y in base], ink=[round(float(v) + W / 2 - b[0] / u, 4) for v in (A.min(), A.max())], tint=tint(s['shade'], s['off']))
     if style == 'cutouts': d['pieces'] = s['info']
-    else: d['long'] = round(float(sum(np.hypot(*np.diff(p['xy'], axis=0).T).sum() for p in parts)), 2)
+    else:
+        if kind == 'word': d['word'] = 1
+        d['long'] = round(float(sum(np.hypot(*np.diff(p['xy'], axis=0).T).sum() for p in parts)), 2)
     if kind == 'home': d['at'] = [b[0] / u, b[1] / u]
     if kind == 'home' and style != 'cutouts': d['strokes'] = s['info']; d['path'] = [[round(float(v), 3) for v in (t, x + W / 2 - b[0] / u, H / 2 - y - b[1] / u, r)] for p in parts for (x, y), r, t in list(zip(p['xy'], p['r'], p['t']))[::9] + [(p['xy'][-1], p['r'][-1], p['t'][-1])]]
     record(style, ink, name, d); return f
@@ -213,7 +224,7 @@ if __name__ == '__main__':
     if a[0] == 'all':
         i, n = map(int, part.split('/')); left = 0
         for j, (st, t, ink, kind) in enumerate(everything()):
-            name = 'alphabet' if kind == 'alphabet' else slug(t) + ('-big' if kind == 'home' and ink == 'cream' else '') + ('-brown' if ink == 'brown' else '');
+            name = 'alphabet' if kind == 'alphabet' else said(t, kind) + ('-big' if kind == 'home' and ink == 'cream' else '') + ('-brown' if ink == 'brown' else '');
             if j % n != i or os.path.exists(f'{REC}/{st}--{ink}--{name}.json'): continue
             if time.time() - T0 > 80: left += 1; continue
             SPP = 24 if kind == 'alphabet' else 16

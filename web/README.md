@@ -11,7 +11,7 @@ What it is for: [PRODUCT](../docs/PRODUCT.md). What it must do: [SPEC](../docs/S
 
 ## Changing things
 
-`settings.js` holds every choice: which look opens, how each look opens, its letters, how a cake is made, how pages change, the speeds, and where orders go. To try them without editing, add to the address: `?made=frosting`, `?letters=ropes`, `?load=none`, or `?try` for a small panel. `?plain` shows the page without icing.
+`settings.js` holds every choice: which look opens, how each look opens, its letters, how a cake is made, how pages change, the speeds, and where orders go. To try them without editing, add to the address: `?made=frosting`, `?letters=cutouts`, `?load=none`, or `?try` for a small panel. `?plain` shows the page without icing.
 
 | To change | Go to |
 |---|---|

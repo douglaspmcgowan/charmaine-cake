@@ -18,7 +18,7 @@ Her work is the subject. These are showpiece cakes, so well made they look unrea
 6. **Only her cakes.** Each one is a rendering checked against a photo of a cake she made. No invented cakes, prices, reviews or facts.
 7. **Movement comes from making.** Spreading, cutting, piping, pressing, turning. It is smooth and it starts somewhere sensible. Loading is icing being spread across the screen, then the words being piped.
 8. **Equal care everywhere.** The last page and the smallest button get the same attention as the top of the home page.
-9. **Gallery now, ordering later.** It markets custom cakes first and grows into a full ordering site.
+9. **Gallery and ordering.** It markets custom cakes and takes orders: what is wanted, when, for how many, with pictures to show it. Orders are kept on a page of their own and a copy is emailed.
 
 10. **Shapes come from physics.** Icing, folds, lettering and light are worked out by code that follows how the material behaves. Edges are where the material ends, so nothing needs an outline.
 
@@ -32,7 +32,7 @@ Her work is the subject. These are showpiece cakes, so well made they look unrea
 Two complete versions share one site in `web/`: **painted frosting** and **fully fondant**. `web/settings.js` swaps them and every option in them; `web/BUILD.md` says how the parts fit.
 
 - Loading: one dollop (frosting), pressed ball (fondant). Stroke by stroke and the draped sheet stay as options.
-- Letters: chunky piping (frosting), knife-cut capitals (fondant). Loose piping and rolled ropes stay as options. Each kind is seen being made.
+- Letters: **cursive in both** (picked 25 December): loose piping on frosting, rolled ropes on fondant. Headings, the name and yellow buttons are written; small labels stay in capitals, which are easier to read small. Chunky piping and knife-cut capitals stay as options. Each kind is seen being made.
 - The cake being made: moulded and dressed is liked. More ways are wanted, above all one that looks assembled by hand, then the same for every other cake.
 - Changing page: scrape and repaint (frosting), smooth and press (fondant), adjustable.
 - Touch: as it is.
@@ -54,6 +54,13 @@ These lead over anything older on this page.
 - **No explaining text** that nobody needs.
 - **Modular:** one set of grounds, openings, letters, buttons and ways of making, in frosting and in fondant, that can be put together and swapped in `web/settings.js`.
 - **Phone and computer** both work well and both look designed.
+
+## Asked for on 25 December
+
+- **Buttons a little squarer.** The yellow is patted square, with soft corners. No ovals.
+- **Things must look placed by hand.** They looked put there by magic. Nothing arrives finished: a strand is held by its far end and laid down along its length, a strip is laid and pressed flat in places, and every press follows the last at an uneven pace.
+- **Ordering** on the site, with example pictures and a time frame, and a copy by email.
+- **Trinidad:** being explored. Only things that can be made in sugar, checked to be right, and never a claim about Charmaine that nobody has made.
 
 ## Questions to ask of every part
 

@@ -224,7 +224,7 @@ def look(lines, out, w=780, y0=1.75, y1=3.75, ground='#ee9fae', ink='#fff7e8', s
     Image.fromarray(np.clip(im, 0, 255).astype(np.uint8)).save(out)
 WIDE = dict(chunky=(3.55, 1.85), pressed=(3.4, 1.75))                              # how wide each hand writes the two words
 def name(hand, seed=0, w=None, y=(2.98, 2.18)): w = w or WIDE.get(hand, (3.46, 1.70)); a = write(hand, "Charmaine's", 0, y[0], w[0], seed=seed); return a, write(hand, 'Cakes', 0, y[1], w[1], seed=seed + 1)
-import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'web', 'bake')); sys.modules.setdefault('hands', sys.modules[__name__]); import alphabet; alphabet.extend(sys.modules[__name__])   # every other letter, and lines of any text for 'chunky' and cut
+import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'web', 'bake')); sys.modules.setdefault('hands', sys.modules[__name__]); import alphabet; alphabet.extend(sys.modules[__name__]); import script; script.extend(sys.modules[__name__])   # every other letter, and lines of any text for 'chunky' and cut
 if __name__ == '__main__':
     import sys
     for hand in sys.argv[2:]:

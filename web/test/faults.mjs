@@ -42,7 +42,12 @@ const FAULTS = [
   ['the menu lies on the old page after scrolling', 'web/js/main.js', 'still = Math.abs(scrollY - there) < 4', 'still = true', 'pages'],
   ['a page is taken away before the drawing has caught up', 'web/js/stage.js', '    fresh(); const { dur, top: tp }', '    const { dur, top: tp }', 'pages'],
   ['the chosen cake is missing from some questions on a phone', 'web/style.css', '.at-idea .stand,.at-contact .stand{display:block', '.at-idea .stand{display:block', 'd'],
-  ['the first step runs off a laptop', 'web/style.css', '(max-height:860px)', '(max-height:86px)', 'd']
+  ['the first step runs off a laptop', 'web/style.css', '(max-height:860px)', '(max-height:86px)', 'd'],
+  ['a heading word was never written', 'web/bake/said.mjs', "'Order sent',", "'Order sent', 'Zebra',", 'parts'],
+  ['a rolled word lands whole', 'web/js/words.js', 'strand: 1', 'strand: 0', 'f'],
+  ['orders are open to everyone', 'web/deploy/api/orders.js', 'if (!may(req)) return req.query', 'if (false) return req.query', 'f'],
+  ['an order can be deleted without the key', 'web/deploy/api/orders.js', "if (!may(req)) return say(res, 401, { wrong: 'key' }); if", 'if', 'f'],
+  ['orders without end are taken', 'web/deploy/api/order.js', '>= HOUR', '>= 1e9', 'f']
 ]
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'faults-')), missed = []; let n = 0
 try {

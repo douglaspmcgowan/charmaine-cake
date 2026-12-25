@@ -1,6 +1,6 @@
 # How the site meets the app standard
 
-The standard is `app-standard` of the harness, with the profile in `.agents/app-profile.json`. 139 items: 98 met, 8 partly, 9 exceptions, 24 that do not apply. `site`, `live` and `parts` are the checks in `web/test`.
+The standard is `app-standard` of the harness, with the profile in `.agents/app-profile.json`. 139 items: 99 met, 10 partly, 9 exceptions, 21 that do not apply. `site`, `live` and `parts` are the checks in `web/test`.
 
 ## Exceptions
 
@@ -11,7 +11,7 @@ The standard is `app-standard` of the harness, with the profile in `.agents/app-
 | B11.3 | Privacy and terms pages exist. | Privacy exists. Terms need decisions only Charmaine can make: deposits, cancelling, allergies |
 | B12.2 | A newcomer can find guidance toward the first result when they look for it, without a forced tour. | No guidance page: the site was asked to explain nothing that can be seen |
 | B14.6 | Dark and light themes are equal: every screen meets B7.2 and B7.3 contrast in both, has no light-only surface, image or chart, and sets color-scheme. | One theme: the page is a sheet of pink icing |
-| B16.2 | Every screen offers a route to send feedback, and a sent message reaches the owner. | Waits for her email or phone (`ORDER` in settings.js), which puts a way to write to her on every page |
+| B16.2 | Every screen offers a route to send feedback, and a sent message reaches the owner. | Every page leads to the order, which reaches its reader. A way to only write waits for her email or phone (`ORDER` in settings.js) |
 | EN1.12 | Interface tests find elements by role, label or visible text, as a person or screen reader would, never by CSS class or internal structure. | Some checks find things by class, because the icing is drawn from those |
 | LB3.1 | A detail view shows every field with its label, and an empty field reads Not set. | A cake shows its occasion, year and details without labels, as asked: no needless words |
 | FF1.5 | Before the first step of a multi-step task, the app says what the task is for, what to have ready, how long it takes and what it costs. | What it costs and how long it takes are not known yet |
@@ -23,11 +23,13 @@ The standard is `app-standard` of the harness, with the profile in `.agents/app-
 | B1.2 | A fresh judge finds the app does what PRODUCT.md, SPEC.md and Douglas's asks say. | Checked by the builder against docs/INTENT.md and by a separate reader of the code, whose findings are fixed. Douglas has yet to judge https://charmaines-cakes.vercel.app |
 | B12.4 | Each core flow has had a task-based usability pass with the time taken and the steps where the tester hesitated or erred, and each of those steps is fixed or logged. | A tester that had not seen the site or its code tried five tasks at phone size in fondant; a second began the same at computer size in frosting, and the builder finished its keyboard order (`docs/round-2/AUDIT.md`). What stopped them is fixed. Still to do: a person |
 | EN1.5 | A bug fix first states the weakness it showed as a spec, and lands with a test of that spec that fails on the code before the fix and passes after it. | Since December 25, and asked for in `AGENTS.md` |
-| EN1.14 | Each spec keeps only the tests that each catch a break the others miss: a test that catches nothing new when its spec's code is broken on purpose is merged into another or cut, and a spec row added to justify a test names the ruling or user-visible behaviour it protects. | Forty rules are broken on purpose by `web/test/faults.mjs`; checks that overlap have not been cut |
+| EN1.14 | Each spec keeps only the tests that each catch a break the others miss: a test that catches nothing new when its spec's code is broken on purpose is merged into another or cut, and a spec row added to justify a test names the ruling or user-visible behaviour it protects. | Forty-five rules are broken on purpose by `web/test/faults.mjs`; checks that overlap have not been cut |
 | EN6.1 | When an agent builds a change, the tests that define it are committed, and seen failing, before the implementation, and the implementing agent's brief marks those test paths read-only. | Checks were written with the code, not before it |
 | EN6.2 | The implementing agent cannot edit or delete a committed test without an explicit allow: a hook or deny rule blocks writes to test paths during the build. | No hook in this repository |
 | EN6.3 | Every change to an existing test carries one line saying whether the test or the code was wrong, and why. | Said in the commit, and asked for in `AGENTS.md` |
 | EN6.9 | Before a change is called done, the agent uses the running product as a user would (runs the CLI, calls the API, drives the page) and turns each bug it finds into a failing test. | Both looks used at phone and computer sizes, and in Safari in the iPhone simulator (`web/test/iphone.mjs`), which found a fault that is now a check |
+| B5.3 | Stored data has a restore that has been tested. | Every order is in the store and, once email is set up, in the mailbox as well. Putting orders back from there has not been tried |
+| FF3.3 | The confirmation gives a reference the person can keep and repeats the answers that were sent. | The page says the order was sent and where the answer will go. It gives no number and does not repeat the answers |
 
 ## Met
 
@@ -42,7 +44,7 @@ The standard is `app-standard` of the harness, with the profile in `.agents/app-
 | EN1.9 | Each change runs the tests it reaches, with a fallback that runs everything when selection cannot tell, and that run finishes within 5 minutes on the developer machine; the full suite runs on a schedule. | `npm test` runs everything in about two minutes; `quick` runs less. `.github/workflows/checks.yml` runs everything on each pull request, and weekly once it is on the main branch |
 | EN3.2 | A dependency-update tool and a known-vulnerability scan run on a schedule or before each merge, and each alert is fixed or dismissed with a recorded reason. | `npm audit` runs on each pull request, and weekly once on the main branch; Dependabot proposes updates from then too |
 | EN1.8 | A test that fails and then passes on rerun is reported as flaky, never as a pass, and is fixed or quarantined with an owner and a date. | `npm test` runs a failed step once more; if it then passes it is named unsteady and the run still fails |
-| EN6.6 | A test an agent wrote is kept only if it passes on repeated runs and fails when the code it covers is broken on purpose (a seeded fault or mutant). | `node web/test/faults.mjs` breaks 40 rules one at a time in a copy; all 40 are noticed. The first run missed one, content cut off on a small phone, which led to a better check and two repairs |
+| EN6.6 | A test an agent wrote is kept only if it passes on repeated runs and fails when the code it covers is broken on purpose (a seeded fault or mutant). | `node web/test/faults.mjs` breaks 45 rules one at a time in a copy; all 45 are noticed. The first run missed one, content cut off on a small phone, which led to a better check and two repairs |
 | B1.1 | Every core flow named in SPEC.md runs end to end. | `npm test` |
 | B1.3 | PRODUCT.md names who the app is for and why it exists. | docs/PRODUCT.md |
 | B2.1 | A control reacts within 0.1 s. | A press sinks the button in the next frame drawn |
@@ -109,16 +111,17 @@ The standard is `app-standard` of the harness, with the profile in `.agents/app-
 | LB2.4 | Items with equal sort keys keep a fixed order, so paging never repeats or skips one. | Order is fixed in `js/cakes.js` |
 | LB3.2 | Next and previous move through the current result list without returning to it. | `live b`: inside the chosen occasion too |
 | LB3.3 | Opening an item from a search keeps the query visible, so the user can return to it. | The count under a cake leads back to the same list |
-| FF1.1 | Each step asks one question, or one group of questions that a person answers together. | Six steps |
-| FF1.2 | A multi-step form shows each step's position as a count and names the step, where research or the step count shows it helps. | "2 of 6" |
+| FF1.1 | Each step asks one question, or one group of questions that a person answers together. | Seven steps |
+| FF1.2 | A multi-step form shows each step's position as a count and names the step, where research or the step count shows it helps. | "2 of 7" |
 | FF1.3 | Every input has a visible label associated with it, and placeholder text is never its only label. | `live c` |
 | FF1.4 | Fields that ask for the person's own details declare their autocomplete purpose, so a browser can fill them. | Name and email |
 | FF2.2 | Each error says what is wrong and the accepted form in one sentence, such as 'Enter an email like name@example.com'. | `js/order.js` |
 | FF2.3 | After a failed submit, a summary above the form lists every invalid field, and each entry links to its field. | `live b` |
 | FF2.4 | After a failed submit, focus moves to the error summary, and the summary is announced to assistive technology. | `live b` |
-| FF2.5 | Required or optional fields are marked in text, such as '(optional)', never by colour or an asterisk alone, and the form says what the marker means. | Everything is needed; the one optional field says so |
+| FF2.5 | Required or optional fields are marked in text, such as '(optional)', never by colour or an asterisk alone, and the form says what the marker means. | The optional fields say so |
 | FF2.6 | An error appears no earlier than when the person leaves the field or submits, and it clears once the field is valid. | On Continue, and cleared when put right |
 | FF3.1 | The review step lists every answer once, and each Change link returns to the review at the same place. | `live b` |
+| FF3.2 | The submit control sends one request, and it is disabled with a busy state until that request finishes. | `live f` sends one twice and finds it once |
 | FF3.5 | A form time limit warns the person before it ends and offers more time, or the form sets no limit. | No limit |
 | FF3.6 | A value the person already gave in this form is filled in, not asked for again, unless it must be confirmed. | A cake chosen earlier fills in the occasion |
 | FF4.2 | A focused field is never hidden behind a sticky header, footer or fixed bar. | Nothing is fixed over the page |
@@ -136,7 +139,6 @@ The standard is `app-standard` of the harness, with the profile in `.agents/app-
 
 | Item | Asks | Here |
 |---|---|---|
-| B5.3 | Stored data has a restore that has been tested. | Nothing is stored but one unfinished order in the browser |
 | B5.4 | An export, where the app has one, contains exactly the records the current filtered view shows, or states that it exports all. | The copied order is the whole order |
 | B11.6 | A server that fetches a URL a user supplied allows only listed hosts and schemes, checks the resolved address against permitted networks, and does not follow redirects. | No server fetches anything |
 | B11.7 | Cross-origin access, where enabled, names exact allowed origins; no credentialed response allows * or echoes any Origin. | No cross-origin access |
@@ -158,5 +160,3 @@ The standard is `app-standard` of the harness, with the profile in `.agents/app-
 | LB4.3 | A bulk action is disabled when no items are selected. | Nothing to edit |
 | LB5.1 | An import report lists rows accepted and rejected, with a reason for each rejection, before any change is committed. | No import |
 | LB5.3 | Importing an item that duplicates an existing one asks to skip, replace or keep both. | No import |
-| FF3.2 | The submit control sends one request, and it is disabled with a busy state until that request finishes. | The site sends nothing itself |
-| FF3.3 | The confirmation gives a reference the person can keep and repeats the answers that were sent. | The site receives no order, so it has no number to give; Copied. is confirmed on the page |
