@@ -226,7 +226,7 @@ def clubhouse():
 def crib():
     wd = mat('wood', img=woodgrain('#4a2318', '#220d08')); w, l, c, g = fon(WHITE), fon('#b7a6e0'), fon('#f4ecc8'), gold('#c9a24a'); board_sq(3.6, 2.4, m=mat('cake', '#d8b27a'), h=.16); W, D = 2.6, 1.25
     end = smoothpts([(-.7, 0), (-.7, .9), (-.62, 1.2), (-.35, 1.28), (0, 1.5), (.35, 1.28), (.62, 1.2), (.7, .9), (.7, 0), (0, 0)], 1); E_ = [(-.7, 0), (-.7, .95)] + smoothpts([(-.7, .95), (-.6, 1.18), (-.35, 1.22), (0, 1.48), (.35, 1.22), (.6, 1.18), (.7, .95)], 7, False)[1:] + [(.7, 0)]
-    for s in (-1, 1): put(cutout([E_], .13, wd, .02), (s * W / 2, 0, 0), (PI / 2, 0, PI / 2)); [ball(.018, (s * (W / 2 + .075), y, z), w) for y, z in [(-.55 + i * .061, .12) for i in range(19)] + [(-.55, .12 + i * .06) for i in range(14)] + [(.55, .12 + i * .06) for i in range(14)]]; group(wire('S', .5, .012, w)[0], (s * (W / 2 + .07), 0, 1.05), (PI / 2, 0, PI / 2))
+    for s in (-1, 1): put(cutout([E_], .13, wd, .02), (s * W / 2, 0, 0), (PI / 2, 0, PI / 2)); [ball(.018, (s * (W / 2 + .075), y, z), w) for y, z in [(-.55 + i * .061, .12) for i in range(19)] + [(-.55, .12 + i * .06) for i in range(14)] + [(.55, .12 + i * .06) for i in range(14)]]; group(wire('S', .5, .012, w)[0], (s * (W / 2 + .07), 0, 1.05), (PI / 2, 0, s * PI / 2))
     for y in (-D / 2, D / 2): o = slab(W, .08, .56, .16, wd, .02); o.location.y = y; o = slab(W + .02, .12, .08, .70, wd, .02); o.location.y = y
     slab(W - .1, D - .1, .3, .3, w, .06); o = slab(W - .6, D - .06, .12, .58, l, .05); o.location.x = .2
     def pad(U, W_): x = -W / 2 + .1 + .9 * W_ ** 1.6; return x, (U - .5) * (D - .1), .66 + .62 * (1 - W_) ** 2.4

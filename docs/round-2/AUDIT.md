@@ -37,6 +37,9 @@ Played in the real preview page, both looks, phone and computer size.
 - Fixed: a flat pink and then grey screen before an opening chosen in the address.
 - Added: cakes turn all the way round, with their real backs. Each is looked at from eight sides before it goes in.
 - Fixed: turned cakes had a dark, ragged rim.
+- All 54 cakes now turn.
+- Fixed: the S on the head of the crib (051) was backwards, in its picture, its film and its turning views.
+- Fixed: in five films (003, 017, 039, 051, 053) a large part stayed white until the last picture and then changed colour at once. Everything that shares a paint is now brushed. `web/bake/film-tools/lastjump.py` finds any film that does this.
 - Fixed: typing in the order before the icing had come was lost.
 - Fixed: on a very small phone without icing the name touched the edge and a button could not wrap.
 

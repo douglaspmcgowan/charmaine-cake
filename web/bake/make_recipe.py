@@ -148,6 +148,8 @@ class Cake:
                 for i, a in enumerate(u): a.t = t + wi * k * (j + (i / len(u)) * min(1, (2.4 if len(u) < 24 else 99) / (wi * k + .01)) * (len(u) > 4)) / len(q); a.jit = jit; a.each = 1 if wi * k / len(q) < 1.1 else 2 if wi * k / len(q) < 2.4 else 3
             t += wi * k
         for a in rest: a.t = max(1, math.ceil(a.t + a.jit))
+        paints = {a.mat.name for a in gold}; late = [a for a in s.A if a not in gold and a.kind != 'board' and a.mat is not None and a.mat.name in paints]; gold += late                    # whatever shares a paint is brushed too, however big or flat: left out, it stood white until the last picture
+        if late: print('also brushed', [(a.kind, a.name, a.mat.name) for a in late][:6], flush=True)
         for a in gold: painted(a.mat); a.paint = a.t + 1.6 if a not in main and pictured(a.mat) else max(a.t + (a.each if a in main else 0) + 1.2, N - 2.6 - s.painting + 2.2 * (1 - (a.c[2] / max(zall, .1))) * .8 + r.uniform(-.2, .2)) if a not in main else a.t + a.each - .2; a.paint = min(a.paint, N - 3.4)
         s.runs = runs
         # ---- each one's own small mistake
