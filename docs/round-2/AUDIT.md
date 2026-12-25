@@ -31,9 +31,17 @@ Played in the real preview page, both looks, phone and computer size.
 - Fixed: new cakes appeared in the air. They are carried in over the nearest edge, held over their place and lowered, with no rebound.
 - Fixed: a phone that refuses to play films skipped them. Their pictures are stepped through instead.
 
+## Third pass, 25 December
+
+- Added: the two openings that were missing. Frosting laid stroke by stroke with a wide blade (`?made=frosting&load=strokes`), and a sheet of fondant laid over, its folds pressed out and the last crease rubbed away (`?load=drape`).
+- Fixed: a flat pink and then grey screen before an opening chosen in the address.
+- Added: cakes turn all the way round, with their real backs. Each is looked at from eight sides before it goes in.
+- Fixed: turned cakes had a dark, ragged rim.
+- Fixed: typing in the order before the icing had come was lost.
+- Fixed: on a very small phone without icing the name touched the edge and a button could not wrap.
+
 ## What still looks computer made
 
-- `strokes` and `drape` have no films: choosing them only leaves the opening out.
 - The knife starts at the side of the screen, not at the press, and its strokes meet in straight lines for a moment.
 - Letters soften into view over the first few hundredths of a second.
 - Frosting list at 820x1180: the cake grid is regular. A hand would set them a little off.

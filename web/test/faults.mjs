@@ -1,0 +1,33 @@
+// faults.mjs: node web/test/faults.mjs [name]   Checks the checks. Breaks one rule at a time in a copy of the site and expects the checks to notice; a fault nobody notices is a failure here.
+import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url'
+const root = fileURLToPath(new URL('../../', import.meta.url)), only = process.argv[2]
+// name, file, what stands there, what it becomes, which checks should notice
+const FAULTS = [
+  ['a button made by hand', 'web/js/pages.js', /$/, "\nexport const stray = '<button>x</button>'\n", 'parts'],
+  ['typing is lost when the icing comes', 'web/js/main.js', "if (first && set === location.href) set = null; else main", 'main', 'b'],
+  ['going back forgets the place', 'web/js/address.js', /scrolled = \(y/, 'scrolled = (_, y = 0', 'b'],
+  ['an unfinished order can be sent', 'web/js/order.js', "STEPS.slice(0, -1).find(s => missing[s]().length)                ", 'undefined                ', 'b'],
+  ['Start again keeps the old order', 'web/js/main.js', 'order.clear(); visit', 'visit', 'b'],
+  ['a mistake does not lead to its field', 'web/js/main.js', "if (d.to) $('#' + d.to)?.focus()", '', 'b'],
+  ['an order from a cake forgets its occasion', 'web/js/main.js', "c.occasion in KINDS ? c.occasion : ''", "''", 'b'],
+  ['a lost drawing is not noticed', 'web/js/main.js', "addEventListener('webglcontextlost'", "addEventListener('never'", 'b'],
+  ['a field without a name', 'web/js/parts.js', 'data-field id="${id}" name="${id}" ${more} value', 'data-field name="${id}" ${more} value', 'c'],
+  ['a page too wide for a small phone', 'web/style.css', /$/, '\nmain{min-width:700px}\n', 'c'],
+  ['a broken page stays blank', 'web/js/main.js', 'window.TELL(); broken() }', 'window.TELL() }', 'd'],
+  ['problems are not told', 'web/js/main.js', "navigator.sendBeacon?.(url", 'void (url', 'd'],
+  ['less movement is ignored', 'web/js/main.js', "calm = matchMedia('(prefers-reduced-motion:reduce)')", 'calm = { matches: false }', 'pages'],
+  ['the opening cannot be skipped', 'web/js/main.js', "if (skip()) return; if (e.button", 'if (e.button', 'pages'],
+]
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'faults-')), missed = []; let n = 0
+try {
+  for (const f of fs.readdirSync(root)) if (!['web', 'dist', '.git'].includes(f)) fs.symlinkSync(root + f, path.join(tmp, f))
+  for (const [name, file, from, to, part] of FAULTS) {
+    if (only && !name.includes(only)) continue
+    fs.rmSync(path.join(tmp, 'web'), { recursive: true, force: true }); fs.cpSync(root + 'web', path.join(tmp, 'web'), { recursive: true, filter: f => !f.startsWith(root + 'web/assets/') }); fs.rmSync(path.join(tmp, 'web/assets'), { recursive: true, force: true }); fs.symlinkSync(root + 'web/assets', path.join(tmp, 'web/assets'))
+    const at = path.join(tmp, file), was = fs.readFileSync(at, 'utf8'), now = was.replace(from, () => to); n++
+    if (now === was) { missed.push(name); console.log(`FAIL ${name}: nothing to break, bring faults.mjs up to date`); continue }
+    fs.writeFileSync(at, now); const r = spawnSync(process.execPath, ['web/test/all.mjs', part], { cwd: tmp, env: { ...process.env, ONCE: '1' }, encoding: 'utf8', timeout: 400000 }), out = r.stdout + r.stderr, said = /^FAIL .*/m.exec(out)?.[0] || /Error: .*/.exec(out)?.[0] || ''
+    const caught = r.status !== 0 && /^Failed: (?!.*Build)/m.test(out); if (!caught) { missed.push(name); console.log(`FAIL not noticed: ${name}${r.status ? '\n' + out.slice(-600) : ''}`) } else console.log(`noticed: ${name}. ${said.slice(0, 140)}`)
+  }
+} finally { fs.rmSync(tmp, { recursive: true, force: true }) }
+console.log(`${n - missed.length} of ${n} faults noticed`); process.exit(missed.length ? 1 : 0)
