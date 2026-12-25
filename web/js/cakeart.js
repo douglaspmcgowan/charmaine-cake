@@ -2,6 +2,7 @@
 import { HAVE } from './have.js'
 import { picture } from './ground.js'
 import { makes } from '../makes.js'
+import { SIDES } from './sides.js'
 const root = new URL('../', import.meta.url).href, pics = new Map()
 let list = null; const films = async () => list ||= HAVE.make?.length ? await fetch(root + 'assets/make/index.json').then(r => r.json()) : {}
 const take = (g, id) => { let p = pics.get(id); if (!p) { p = { tex: null, used: 0 }; pics.set(id, p); picture(`${root}assets/cakes/${id}.webp`).then(i => { if (pics.get(id) !== p) return; p.tex = g.texture(0, 0, { from: i, mips: true }); p.done?.forEach(f => f()) }).catch(() => pics.delete(id)); p.done = [] } return p }
@@ -11,17 +12,22 @@ export function near(st, then) {                                                
   const sweep = () => { if (st.leaving.length || st.X.turn) return setTimeout(sweep, 400); const now = new Set(st.items.cakes.filter(c => c.tex).map(c => c.id)); for (const [id, p] of pics) if (p.tex && !keep.has(id) && !now.has(id)) { g.drop(p.tex); pics.delete(id) } }; setTimeout(sweep, 900)       // only after every leaving cake has gone: a let-go picture's name can be given to the next one
 }
 
-// her cakes that were drawn from all sides: 025 in sixty steps, 036 in twenty-four
-export const SIDES = { '025': { n: 60, at: i => `${root}../site/assets/turn/${String(i).padStart(2, '0')}.webp` }, '036': { n: 24, sheet: `${root}../site/assets/spin/036.webp`, cols: 6, rows: 4 } }
+// her cakes that can be turned: sixteen pictures from round it on one sheet, and how far back every point is on another. sides.js lists them
+export const VIEWS = 16, turns = id => id in SIDES
 export function turner(g, id, wake) {
-  const s = SIDES[id], slot = [null, null], img = []; let a = 0, v = 0, held = false, ok = false, sheet = null
-  if (s.sheet) picture(s.sheet).then(i => { sheet = g.texture(0, 0, { from: i }); ok = true; wake() }); else (async () => { for (const step of [6, 2, 1]) await Promise.all(Array.from({ length: s.n / step }, (_, k) => k * step).filter(i => !img[i]).map(async i => { img[i] = await picture(s.at(i)) })).then(() => { ok = true; s.step = step; wake() }) })()
-  const load = (k, i) => { if (slot[k]?.i === i) return slot[k].t; const other = slot[1 - k]; if (other?.i === i) { slot.reverse(); return slot[k].t } if (slot[k]) g.drop(slot[k].t); slot[k] = { i, t: g.texture(0, 0, { from: img[i], mips: true }) }; return slot[k].t }
-  const part = i => [(i % s.cols) / s.cols, (i / s.cols | 0) / s.rows, 1 / s.cols, 1 / s.rows]
-  return { premul: false, get ready() { return ok }, get angle() { return ((a * 360 / s.n) % 360 + 360) % 360 }, hold(on) { held = on; if (on) v = 0 }, push(d) { a += d; v = d * 60; wake() }, nudge(d) { v = d; wake() },
-    tick(dt) { if (held) { v *= .8; return false } if (Math.abs(v) < .4) { const r = Math.round(a), d = r - a; if (Math.abs(d) < .01) { a = r; v = 0; return false } a += d * Math.min(1, dt * 10); return true } a += v * dt; v *= Math.exp(-dt * 3); return true },
-    now() { if (!ok) return null; const st = s.sheet ? 1 : s.step || 6, x = a / st, m = s.n / st, i0 = ((Math.floor(x) % m) + m) % m * st, i1 = (i0 + st) % s.n, f = x - Math.floor(x), k = Math.max(0, Math.min(1, (f - .25) / .5)); return s.sheet ? { a: sheet, b: sheet, pa: part(i0), pb: part(i1), mix: k } : { a: load(0, i0), b: k > 0 ? load(1, i1) : load(0, i0), mix: k } },
-    end() { slot.forEach(x => x && g.drop(x.t)); if (sheet) g.drop(sheet); ok = false } }
+  const s = SIDES[id]; let a = 0, v = 0, held = false, sheet = null, dep = null, over = false, mode = '', t0 = 0
+  const ready = Promise.all([picture(`${root}assets/turn/${id}.webp`), picture(`${root}assets/turn/${id}.d.webp`)]).then(([i, d]) => { if (over) return; sheet = g.texture(0, 0, { from: i }); dep = g.texture(0, 0, { from: d }); wake(); return true }).catch(() => false)
+  const part = i => [(i % 4) / 4, (i >> 2) / 4, .25, .25], go = m => { mode = m; t0 = 0; wake() }
+  return { ready, get angle() { return ((a * 360 / VIEWS) % 360 + 360) % 360 }, hold(on) { held = on; mode = ''; if (on) v = 0 }, push(d) { a += d; v = v * .5 + d * 30; wake() }, nudge(d) { mode = ''; v += d; wake() },
+    show() { go('show') }, round() { go('round') }, home() { a = ((a + VIEWS / 2) % VIEWS + VIEWS) % VIEWS - VIEWS / 2; go('home') },                      // show: a look to one side and the other. round: round and round, while the mouse is on it. home: back to the front
+    tick(dt) { if (!sheet) return false; t0 += dt; if (held) { v *= .8; return false }
+      if (mode === 'show') { const e = Math.min(1, t0 / 4.6), q = e * e * (3 - 2 * e); a = 2.1 * Math.sin(q * Math.PI * 2); if (e >= 1) { a = 0; mode = '' } return true }
+      if (mode === 'round') { v = 2.1 * Math.min(1, t0 / .8); a += v * dt; return true }
+      if (mode === 'home') { a *= Math.exp(-dt * 5); if (Math.abs(a) < .012) { a = v = 0; mode = 'rest' } return true }
+      if (Math.abs(v) < .14) { v = 0; const to = Math.round(a), d = to - a; if (!d) return false; a = Math.abs(d) < .004 ? to : a + d * (1 - Math.exp(-dt * 5)); if (a % VIEWS === 0) a = 0; return true }          // it settles on the nearest finished picture, which is the sharpest
+      a += v * dt; v *= Math.exp(-dt * 2.6); return true },
+    now() { if (!sheet || a === 0) return null; const th = ((a % VIEWS) + VIEWS) % VIEWS, i = Math.floor(th) % VIEWS; return { a: sheet, dep, th, pa: part(i), pb: part((i + 1) % VIEWS), mix: th - Math.floor(th), eye: s.slice(0, 3), geo: s.slice(3, 6), fit: s.slice(6) } },
+    end() { over = true; if (sheet) g.drop(sheet, dep); sheet = dep = null } }
 }
 
 // a film drawn as a picture that changes. rate: how much faster than it was made
@@ -29,7 +35,7 @@ export const films_ = new Set()                                                 
 export function film(g, src, { rate = 1, wrap } = {}) {
   const v = Object.assign(document.createElement('video'), { muted: true, playsInline: true, preload: 'auto' }); v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); let tex = null, at = -1, over = false, done, own = null, step = 0;
   // fetched whole, so it plays from hosts that cannot send a part of a file. Where a phone refuses to play films by itself (low power), its pictures are stepped through instead
-  const straight = () => { if (over || v.src === src) return f.stop(); v.src = src }, loaded = fetch(src).then(r => { if (!r.ok) throw 0; return r.blob() }).then(b => { if (over) return; v.src = own = URL.createObjectURL(b) }).catch(() => straight());
+  const straight = () => { if (over || v.src === src) return f.stop(); v.src = src }, loaded = Promise.resolve(window.PRELOAD?.[src] || fetch(src)).then(r => { if (window.PRELOAD) delete window.PRELOAD[src]; if (!r?.ok) throw 0; return r.blob() }).then(b => { if (over) return; v.src = own = URL.createObjectURL(b) }).catch(() => straight());
   const end = new Promise(r => done = r), f = { v, end, get tex() { return tex }, get ready() { return !!tex }, get over() { return over }, get time() { return v.currentTime }, get length() { return v.duration || 0 },
     rate, async play() { const slow = setTimeout(() => f.stop(), 9000); await loaded; clearTimeout(slow); if (over) return; const guard = setTimeout(() => { if (v.currentTime === 0) step = performance.now() }, 1500); v.defaultPlaybackRate = v.playbackRate = f.rate; try { await v.play(); v.playbackRate = f.rate } catch { clearTimeout(guard); step ||= performance.now() } },
     tick() { if (over && at === 1e9) return false;

@@ -1,0 +1,16 @@
+{
+  "name": "charmaine-cake",
+  "archetype": ["reader", "library", "form-flow"],
+  "surfaces": ["web"],
+  "posture": "transient",
+  "audience": "public",
+  "expertise": "novice",
+  "access": "anonymous",
+  "data": "local",
+  "sensitivity": "personal",
+  "stakes": "daily-tool",
+  "ai": "none",
+  "architecture": "spa",
+  "options": ["polish"],
+  "notes": "A public gallery of custom cakes with an order form that stays in the visitor's browser. No server, no accounts."
+}

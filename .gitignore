@@ -5,3 +5,5 @@ media-inbox/feed-strip.png
 media-inbox/originals/
 packed/
 kitchen/ground/work/page-v1/
+dist/
+node_modules/

@@ -1,18 +1,25 @@
-// order.js: the answers of an order, kept in this browser only, and what each step asks.
-const KEY = 'cake-order-2', fresh = { occasion: '', date: '', people: '', idea: '', like: '', name: '', reach: '' }
+// order.js: the answers of an order, kept in this browser only, what each step asks, and how the finished order leaves the page.
+import { ORDER } from '../settings.js'
+const KEY = 'cake-order-2', fresh = { occasion: '', date: '', people: '', idea: '', like: '', name: '', reach: '', seen: '' }          // seen: the summary has been reached, so a changed step goes back to it
 let o; try { o = { ...fresh, ...JSON.parse(localStorage.getItem(KEY) || '{}') } } catch { o = { ...fresh } }
-export const order = { get: () => o, set(p) { Object.assign(o, p); try { localStorage.setItem(KEY, JSON.stringify(o)) } catch { } }, clear() { o = { ...fresh }; order.set({}) } }
-export const STEPS = ['occasion', 'date', 'people', 'idea', 'contact', 'summary']
-export const KINDS = ['Birthday', 'Baby shower', 'Christening', 'Communion', 'Wedding', 'Christmas', 'Something else']
+export const order = { get: () => o, set(p) { Object.assign(o, p); try { localStorage.setItem(KEY, JSON.stringify(o)) } catch { } }, clear() { o = { ...fresh }; try { localStorage.removeItem(KEY) } catch { } } }
+export const STEPS = ['occasion', 'date', 'people', 'idea', 'contact', 'summary'], TITLES = { occasion: 'Occasion', date: 'Date', people: 'People', idea: 'Idea', contact: 'Contact', summary: 'Summary' }
+export const KINDS = { Birthday: '036', 'Baby shower': '051', Christening: '029', Communion: '035', Wedding: '032', Christmas: '015', 'Something else': '034' }      // each with a cake she made for one
 const pad = n => String(n).padStart(2, '0')
 export const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`, day = s => { const d = new Date(s + 'T12:00'); return isNaN(d) ? '' : d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) }
-// what is missing at a step, in plain words, or nothing
+// what is missing at a step: which field, and what to do, in plain words
 export const missing = {
-  occasion: () => o.occasion ? '' : 'Choose an occasion.',
-  date: () => o.date && o.date >= iso(new Date()) ? '' : 'Choose a day.',
-  people: () => +o.people >= 1 && +o.people <= 999 ? '' : 'Enter how many people.',
-  idea: () => o.idea.trim() || o.like ? '' : 'Describe the cake.',
-  contact: () => !o.name.trim() ? 'Enter your name.' : /(@.+\.|\d[\d\s()+.-]{5,})/.test(o.reach) ? '' : 'Enter a phone number or an email address.',
-  summary: () => ''
+  occasion: () => o.occasion ? [] : [['occasion', 'Choose an occasion.']],
+  date: () => o.date && o.date >= iso(new Date()) ? [] : [['date', 'Choose a day.']],
+  people: () => +o.people >= 1 && +o.people <= 999 ? [] : [['people', 'Enter a number of people, such as 30.']],
+  idea: () => o.idea.trim() || o.like ? [] : [['idea', 'Describe the cake, such as two tiers in blue.']],
+  contact: () => [...o.name.trim() ? [] : [['name', 'Enter your name.']], ...reachable(o.reach) ? [] : [['reach', 'Enter a phone number or an email, such as name@example.com.']]],
+  summary: () => []
 }
-export const lines = name => [['Occasion', o.occasion], ['Date', day(o.date)], ['People', o.people], ['Similar to', name], ['Idea', o.idea.trim()], ['Name', o.name.trim()], ['Contact', o.reach.trim()]].filter(l => l[1])
+const reachable = s => /^\S+@\S+\.\S{2,}$/.test(s.trim()) || /^[\d\s()+.-]+$/.test(s.trim()) && s.replace(/\D/g, '').length >= 7
+export const after = step => o.seen ? STEPS.slice(0, -1).find(s => s !== step && missing[s]().length) || 'summary' : STEPS[STEPS.indexOf(step) + 1]
+export const rows = name => [['Occasion', o.occasion, 'occasion'], ['Date', missing.date().length ? '' : day(o.date), 'date'], ['People', o.people, 'people'], ...o.like ? [['Similar to', name, 'idea']] : [], ...o.idea.trim() || !o.like ? [['Idea', o.idea.trim(), 'idea']] : [], ['Name', o.name.trim(), 'contact'], ['Contact', o.reach.trim(), 'contact']]
+export const text = name => 'Cake order for Charmaine\n\n' + rows(name).filter(r => r[1]).map(r => r[0] + ': ' + r[1]).join('\n')
+// the ways a finished order can leave: straight to Charmaine once settings.js has an address, and until then by the visitor's own hand
+export const ways = () => [...ORDER.email ? [['email', 'Email the order']] : [], ...ORDER.phone ? [['text', 'Text the order']] : [], ...!ORDER.email && !ORDER.phone && globalThis.navigator?.share ? [['share', 'Share the order']] : [], ['copy', 'Copy the order']]
+export const mail = body => `mailto:${ORDER.email}?subject=${encodeURIComponent('Cake order')}&body=${encodeURIComponent(body)}`, sms = body => `sms:${ORDER.phone}?&body=${encodeURIComponent(body)}`

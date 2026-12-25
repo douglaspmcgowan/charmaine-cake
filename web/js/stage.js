@@ -102,9 +102,9 @@ export function makeStage(cv) {
   const WHOLE = [0, 0, 1, 1]
   function cakes(list, v) {
     const w = cv.width, h = cv.height, C = [w, h]; for (const pass of [0, 1]) for (const c of list) { if (!c.tex || !c.alpha || !(c.V || seen(c, 160))) continue; const [x, y] = c.at || unit(c.x, c.y), k = c.k || view.k; let up = (c.up || 0) + (c.drop || 0), slide = c.slide || 0, al = c.alpha; let tilt = c.tilt || 0, bw = c.w, bh = c.h, mx = 0, my = 0; if (c.move) { const m = c.move(X.time); if (m.gone) continue; mx = m.dx / k; my = (m.dy || 0) / k; up += m.up; tilt = m.tilt; if (m.w) { bw = m.w; bh = m.h } if (m.done) c.move = null } else if (c.V) { const e = clamp(1 - (c.gone - X.time) / c.dur); up += smooth(0, .4, e) * 1.1; slide = c.from * smooth(.1, 1, e) ** 1.4 }
-      const far = slide < 0 ? x + c.w / k * 1.4 - (c.V || v)[1] : (c.V || v)[1] + view.w / k + c.w / k * .4 - x, t = c.turner?.now(), box = [x + slide * far + mx, y + my, bw / k, bh / k], pose = [up, 1 + up * .16, tilt, al], at = { box, pose, C, V: c.V || v, SM, a0: live[0], cake: t?.a || c.tex, part: t?.pa || WHOLE, next: t?.b || c.tex, part2: t?.pb || WHOLE, between: t?.mix || 0, pre: c.premul || t?.premul ? 1 : 0 }
+      const far = slide < 0 ? x + c.w / k * 1.4 - (c.V || v)[1] : (c.V || v)[1] + view.w / k + c.w / k * .4 - x, t = c.turner?.now(), box = [x + slide * far + mx, y + my, bw / k, bh / k], fit = t?.fit; if (t) box.splice(0, 4, box[0] + fit[0] * box[2], box[1] + fit[1] * box[3], box[2] * fit[2], box[3] * fit[2]); const pose = [up, 1 + up * .16, tilt, al], at = { box, pose, C, V: c.V || v, SM, a0: live[0], cake: t?.a || c.tex, part: t?.pa || WHOLE, part2: t?.pb || WHOLE, between: t?.mix || 0, pre: c.premul ? 1 : 0 }
       if (c.film && !t && (!c.film.over || c.film.fade > 0)) { if (c.film.over) { c.film.fade -= .12; if (!pass) { g.blend('shade'); g.draw(P('shade', S.FLOATV, S.SHADEF), { ...at, big: 1.6, solid: 1 }, null, w, h) } else { g.blend('over'); g.draw(P('float', S.FLOATV, S.FLOATF), { ...at, big: 1 }, null, w, h) } } if (pass && c.film.ready) { g.blend('over'); g.draw(P('film', S.FLOATV, S.FILMF), { ...at, pose: [0, 1, 0, c.film.over ? Math.max(0, c.film.fade) : 1], film: c.film.tex, big: 1 }, null, w, h) } continue }
-      if (!pass) { g.blend('shade'); g.draw(P('shade', S.FLOATV, S.SHADEF), { ...at, big: 1.6, solid: 1 }, null, w, h) } else { g.blend('over'); g.draw(P('float', S.FLOATV, S.FLOATF), { ...at, big: 1 }, null, w, h) } } g.blend(null)
+      if (!pass) { g.blend('shade'); g.draw(P('shade', S.FLOATV, S.SHADEF), { ...at, big: 1.6, solid: 1 }, null, w, h) } else { g.blend('over'); if (t) g.draw(P('round', S.FLOATV, S.ROUNDF), { ...at, dep: t.dep, eye: t.eye, geo: t.geo, th: t.th, big: 1 }, null, w, h); else g.draw(P('float', S.FLOATV, S.FLOATF), { ...at, big: 1 }, null, w, h) } } g.blend(null)
   }
   function ground(to, w, h, v) { g.blend(null); g.draw(P('page', S.VS, S.PAGE), { a0: live[0], a1: live[1], V: v, SM, home: view.home, gap: view.gap, off: view.off, stand: X.stand, rock: [lean.x * .022, lean.y * .014] }, to, w, h) }
   function homeCake(v) {
@@ -117,22 +117,22 @@ export function makeStage(cv) {
     X.frames++; follow(); const v = V(), w = cv.width, h = cv.height, m = Math.hypot(fin.px, fin.py); G.fr = frost() ? 1 : 0; G.home = view.home
     if (stale) { hollows(); g.draw(P('live', S.VS, S.LIVE), { s: sim[0].t, hol: hol.t, SM, V: v, fin: [fin.x, fin.y, fin.z, .27], pull: [fin.px, fin.py, 0, 0], wr: smooth(.02, .11, m) * smooth(.01, .06, fin.z), lean: [lean.x, lean.y, X.leaning ? 1 : 0, 0] }, liveF, ...N); stale = false }
     if (X.load && X.load.draw(g, P, v, w, h, () => ground(null, w, h, v))) { } else ground(null, w, h, v)
-    if (X.turn) { g.blend('over'); const t = X.turn; g.draw(P('turn', S.VS, S.TURN), { old: t.old.t, oldw: t.oldw.t, C: [w, h], V: v, way: t.way, top: t.top, org: t.org, turn: [t.t, view.w / 100, view.h / 100 - t.top, t.seed] }, null, w, h) }
+    if (X.turn) { g.blend('over'); const t = X.turn; g.draw(P('turn', S.VS, S.TURN), { ...t.list, old: t.old.t, oldw: t.oldw.t, C: [w, h], V: v, way: t.way, top: t.top, org: t.org, turn: [t.t, view.w / 100, view.h / 100 - t.top, t.seed] }, null, w, h) }
     buttons(null, w, h, v); lettering(null, w, h, v); homeCake(v); cakes(items.cakes, v); if (leaving.length) cakes(leaving, v)
   }
   function tick(ms) { raf = 0; if (X.hold || !X.on) return; const dt = clamp((ms - (last || ms - 16)) / 1000, .004, .12); last = ms; advance(dt); paint(); if (!raf && X.time < X.awake && !document.hidden) raf = requestAnimationFrame(tick) }
 
   // ---- taking the old page away: keep a picture of it, and of its words alone, for the knife to carry off
-  let kept = null
+  let kept = null; const NONE = { 'rowOf[0]': new Float32Array(28), 'run[0]': new Float32Array(28), count: 0 }
   function leave(T, ctx, keepId) {
     const { dur, top: tp } = ctx, top = tp, v = V(), v2 = [v[0] * 2, v[1], v[2], cv.height / 2], w = cv.width, h = cv.height, w2 = w >> 1, h2 = h >> 1; if (!kept || kept.w !== w || kept.h !== h) { if (kept) g.drop(kept.old, kept.oldw); kept = { w, h, old: g.target(w, h, { mips: true }), oldw: g.target(w2, h2) } }
     const st = X.stand; if (view.home) X.stand = 0; ground(kept.old.f, w, h, v); X.stand = st; buttons(kept.old.f, w, h, v, 1); lettering(kept.old.f, w, h, v, 1); g.blend(null); g.mips(kept.old.t)
     g.clear(kept.oldw.f, w2, h2); buttons(kept.oldw.f, w2, h2, v2, 1); lettering(kept.oldw.f, w2, h2, v2, 1); g.blend(null)
     const gone = X.time + dur + .05                                               // what the tool carries off: each cake goes when the tool reaches it, in the tool's own way
-    leaving = items.cakes.filter(c => c.tex && c.alpha && seen(c, 0) && c.id !== keepId).map(c => ({ ...c, turner: null, film: null, V: v, k: view.k, at: unit(c.x, c.y), move: T.carry(ctx, { x: c.x, y: c.y - view.scroll, w: c.w, h: c.h }, 1), gone, dur }))
+    leaving = items.cakes.filter(c => c.tex && c.alpha && seen(c, 0) && c.id !== keepId).map(c => ({ ...c, film: null, V: v, k: view.k, at: unit(c.x, c.y), move: T.carry(ctx, { x: c.x, y: c.y - view.scroll, w: c.w, h: c.h }, 1), gone, dur }))
     if (view.home && X.cakeIn > .5) { const b = G0.box, it = { x: (b[0] - view.ox) * view.k, y: (b[1] - view.oy) * view.k, w: (b[2] - b[0]) * view.k, h: (b[3] - b[1]) * view.k }; leaving.push({ tex: G.cake, at: [b[0], b[1]], w: b[2] - b[0], h: b[3] - b[1], k: 1, alpha: 1, up: 0, premul: 1, V: v, gone, dur, move: T.carry(ctx, it, 1 / view.k) }) }
     X.turn = { ...kept, t: 0, dur, way: T.way, top: top / 100, seed: Math.random() * 90, org: [0, 0, 0, 0] }
-    const far = Math.max(Math.hypot(ctx.ox, ctx.oy), Math.hypot(ctx.w - ctx.ox, ctx.oy), Math.hypot(ctx.ox, ctx.h - ctx.oy), Math.hypot(ctx.w - ctx.ox, ctx.h - ctx.oy)); X.turn.org = [ctx.ox / 100, ctx.oy / 100 - top / 100, ctx.dir, far / 100]; wake(dur + .2)
+    const far = Math.max(Math.hypot(ctx.ox, ctx.oy), Math.hypot(ctx.w - ctx.ox, ctx.oy), Math.hypot(ctx.ox, ctx.h - ctx.oy), Math.hypot(ctx.w - ctx.ox, ctx.h - ctx.oy)); X.turn.list = T.list?.(ctx) || NONE; X.turn.org = [ctx.ox / 100, ctx.oy / 100 - top / 100, ctx.dir, far / 100]; wake(dur + .2)
   }
   return { g, X, view, items, wake, size, look, pan, clear, away, unit, paint, advance, leave, lean, fin, V, P,
     stale() { stale = true }, get leaving() { return leaving }, get sim() { return { SM, N, cell } },
