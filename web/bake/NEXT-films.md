@@ -28,7 +28,7 @@ Tools in `web/bake/film-tools/`. All but `flat.py` need `EXP_WORK`; `repack.py` 
 - `plans.py 012 030 ...` what the recipe thinks each cake is made of. Draws nothing; use it to find cakes that crash.
 
 `inputs/` holds the two fonts and the fallen fondant sheet. The home page surface is worked out again when missing.
-`web/assets/ground/frosting-*.bin` were changed by other work today; the home films were drawn over the earlier surface.
+`web/assets/ground/frosting-*.json` were changed by other work today; the home films were drawn over the earlier surface.
 
 ## Time
 

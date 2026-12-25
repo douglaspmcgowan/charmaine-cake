@@ -1,13 +1,11 @@
-"""bins.py: the ground files. A length, a JSON list of names and places, then the pictures end to end."""
-import io, json, struct, numpy as np
+"""bins.py: the ground files. JSON, with each picture inside as text: some hosts refuse to serve files of a kind they do not know."""
+import base64, io, json, numpy as np
 from PIL import Image
 def webp(a, q=92, lossless=False): b = io.BytesIO(); Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8)).save(b, 'WEBP', quality=q, lossless=lossless, method=5); return b.getvalue()
 def write(path, files, **more):
-    at, idx = 0, {}
-    for k, b in files.items(): idx[k] = [at, len(b)]; at += len(b)
-    head = json.dumps(dict(files=idx, **more)).encode(); open(path, 'wb').write(struct.pack('<I', len(head)) + head + b''.join(files.values())); return at // 1024, 'KB', {k: len(b) // 1024 for k, b in files.items()}
+    json.dump(dict(files={k: base64.b64encode(b).decode() for k, b in files.items()}, **more), open(path, 'w')); return sum(map(len, files.values())) // 1024, 'KB', {k: len(b) // 1024 for k, b in files.items()}
 def read(path):
-    a = open(path, 'rb').read(); n = struct.unpack('<I', a[:4])[0]; head = json.loads(a[4:4 + n]); return head, {k: np.asarray(Image.open(io.BytesIO(a[4 + n + at:4 + n + at + size])).convert('RGB'), np.float32) / 255 for k, (at, size) in head['files'].items()}
+    head = json.load(open(path)); return head, {k: np.asarray(Image.open(io.BytesIO(base64.b64decode(b))).convert('RGB'), np.float32) / 255 for k, b in head['files'].items()}
 def grow(a, k, wrap=True):
     """Bigger by k, the way the graphics card does it: straight lines between the middles of the points."""
     p = np.pad(a, ((1, 1), (1, 1)) + ((0, 0),) * (a.ndim - 2), mode='wrap' if wrap else 'edge'); y, x = ((np.arange(a.shape[i] * k) + .5) / k + .5 for i in (0, 1)); i, j = y.astype(int), x.astype(int); f, g = (y - i)[:, None, None], (x - j)[None, :, None]

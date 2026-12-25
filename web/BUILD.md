@@ -20,7 +20,7 @@ The fondant surface in `kitchen/scene/scene.py` is already corrected (no corner 
 
 One unit is 100 css pixels, y down the page in the browser, up in Blender. Everything is drawn in one WebGL canvas so it shares one light.
 
-1. **Ground**, `assets/ground/KIND-PLACE.bin`: the icing with nothing on it, taken apart the way `experiments/e/layers.py` does (low, detail, slope, field, shadow). PLACE is `home` (3.9 x 8.44, the hill for the cake, with the button's yellow as its own layer) or `page` (7.8 x 16.88, no hill, no yellow, **repeats seamlessly both ways**, used for every scrolling page and for wide screens).
+1. **Ground**, `assets/ground/KIND-PLACE.json`: the icing with nothing on it, taken apart the way `experiments/e/layers.py` does (low, detail, slope, field, shadow). PLACE is `home` (3.9 x 8.44, the hill for the cake, with the button's yellow as its own layer) or `page` (7.8 x 16.88, no hill, no yellow, **repeats seamlessly both ways**, used for every scrolling page and for wide screens).
 2. **Words**, `assets/words/STYLE/SLUG.webp` with `index.json`: each line of text baked by Blender on flat icing, as colour + cover + the shade it casts, plus a map of when each spot is laid (0 to 1) so the browser can pipe it on or set it down.
 3. **Cakes**: `site/assets/cakes/NNN.webp` standing still; `assets/make/NNN-WAY.mp4` being made, on nothing (left half colour, right half cover, with its shadow as a separate strip or film).
 4. **Loading**, `assets/load/NAME.mp4`: the whole home screen, bare board to finished bare ground with its yellow button and no words. Its last frame has to match the `home` ground exactly.
@@ -40,7 +40,7 @@ Every part below has a name, a frosting form and a fondant form, and the same sm
 
 | Part | Where | Frosting | Fondant | Add one |
 |---|---|---|---|---|
-| Ground | `assets/ground/KIND-PLACE.bin` | frosting-home, frosting-page | fondant-home, fondant-page | put the file there (`tools/have.sh` lists what is present) |
+| Ground | `assets/ground/KIND-PLACE.json` | frosting-home, frosting-page | fondant-home, fondant-page | put the file there (`tools/have.sh` lists what is present) |
 | Opening | `assets/load/NAME.mp4` + `.webp` | dollop, strokes | ball, drape | put both files there, name it in `OPTIONS.load`. A wide window uses `NAME-wide`. Where no film fits, or none plays, the page starts with the icing already there |
 | Letters | `assets/words/STYLE/` | chunky, loose | cutouts, ropes | bake into a new folder, name it in `OPTIONS.letters` |
 | Buttons and fields | `js/shaders.js` (`BUTF`) | piped yellow | pressed yellow | a new form is one shader branch chosen by `made` |

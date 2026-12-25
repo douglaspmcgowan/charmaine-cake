@@ -1,6 +1,6 @@
 """reel.py: what the loading films share: how a frame is drawn, how a film is put together, and the ground it ends on.
 
-Frames are 468 x 1012 and twelve a second. The last ones are the ground itself, taken from KIND-home.bin, so the film hands over without a jump."""
+Frames are 468 x 1012 and twelve a second. The last ones are the ground itself, taken from KIND-home.json, so the film hands over without a jump."""
 import sys, os, time, subprocess; ROOT = os.environ['CAKE_ROOT']; sys.path[:0] = [ROOT + '/kitchen/scene', ROOT + '/experiments', ROOT + '/kitchen/ground']
 from common import *
 FW, FH, FPS = 468, 1012, 12; LOAD = ROOT + '/web/assets/load'

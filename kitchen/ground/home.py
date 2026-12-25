@@ -1,8 +1,8 @@
 """home.py: the home screen's icing with nothing written on it, taken apart into things that can move on their own.
 
   run.sh home.py KIND draw    draw the five pictures, in pieces; run again until it says ALL DRAWN
-  run.sh home.py KIND pack    web/assets/ground/KIND-home.bin
-  Add `wide` at the end for the landscape home page: KIND-home-wide.bin.
+  run.sh home.py KIND pack    web/assets/ground/KIND-home.json
+  Add `wide` at the end for the landscape home page: KIND-home-wide.json.
 
 bare: no button, no cake. plain: with the button. press: with the button pushed in. cake: with the crown. mask: the crown alone. What the layers are: see experiments/e/layers.py. Here nothing has to be guessed, because the icing under the button and under the cake was drawn too.
 """
@@ -79,7 +79,7 @@ def pack(kind):
     shut = binary_fill_holes(binary_closing(np.pad(main, 40), iterations=16)[40:-40, 40:-40]); shut = G(shut.astype(np.float32), 5) > .5; sd = G((edt(~shut) - edt(shut)) / U, 3); foot = step(*FOOT, np.mgrid[:h, :w][0] / U); field = np.dstack([np.clip(sd / 2 + .5, 0, 1), foot, step(.40, .16, near / U)])[2::4, 2::4]
     hs = G(onscreen(ice(kind, 'bare')[0]), 14) * U; slope = np.dstack([np.clip(np.gradient(hs, axis=1) / 4 + .5, 0, 1), np.clip(np.gradient(hs, axis=0) / 4 + .5, 0, 1), hs * 0])[2::4, 2::4]
     files = dict(low=webp(small, lossless=True), detail=webp(detail, 93), over=webp(over, 94), overa=webp(oa, 96), pressed=webp(po, 92), presseda=webp(pa, 95), shadow=webp(sh * .8, 93), cake=webp(cake[cs], 93), cakea=webp(ca[cs], 98), **(dict(bits=webp(np.hstack(tiles), lossless=True)) if tiles else {}), field=webp(field, lossless=True), slope=webp(slope, lossless=True))
-    f_ = lambda q: [round(float(v), 4) for v in q]; out = f'{ROOT}/web/assets/ground/{kind}-home{"-wide" if WIDE else ""}.bin'; print(kind, bins.write(out, files, size=[*SIZE], button=f_(button), press=f_([y0 / U, y1 / U]), box=f_(np.array(box) / U), bits=bt), len(bits), 'bits')
+    f_ = lambda q: [round(float(v), 4) for v in q]; out = f'{ROOT}/web/assets/ground/{kind}-home{"-wide" if WIDE else ""}.json'; print(kind, bins.write(out, files, size=[*SIZE], button=f_(button), press=f_([y0 / U, y1 / U]), box=f_(np.array(box) / U), bits=bt), len(bits), 'bits')
     f = bins.read(out)[1]; c = bins.grow(f['low'], 4, False) * (f['detail'] + .5); ground = c * (1 - f['overa']) + f['over'] * f['overa']; Image.fromarray((np.clip(ground, 0, 1) * 255 + .5).astype(np.uint8)).save(f'{WORK}/home-{TAG}{kind}-ground.png')
     c = ground * f['shadow'] / .8; c[cs] = c[cs] * (1 - f['cakea']) + f['cake'] * f['cakea']; e = np.abs(c - full); e[bitz] = 0; print('ground differs by', float(np.abs(ground - plain).mean()), 'whole by', float(e.mean()), float(np.percentile(e, 99.9)))
     p = ground.copy(); p[y0:y1] = (bins.grow(f['low'], 4, False) * (f['detail'] + .5))[y0:y1] * (1 - f['presseda']) + f['pressed'] * f['presseda']; Image.fromarray((np.clip(np.hstack([ground, c, full, p]), 0, 1) * 255).astype(np.uint8)).save(f'{WORK}/home-{TAG}{kind}-check.png')

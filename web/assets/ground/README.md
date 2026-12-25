@@ -1,12 +1,12 @@
 # The surfaces and the opening films
 
-Each surface is one `.bin` (made by `kitchen/ground/home.py KIND pack [wide]`; layout in `kitchen/ground/bins.py`). One unit is 100 css px at scale 1.
+Each surface is one `.json` (made by `kitchen/ground/home.py KIND pack [wide]`; layout in `kitchen/ground/bins.py`). One unit is 100 css px at scale 1.
 
 | file | size in units | where the cake stands | the yellow |
 |---|---|---|---|
-| `KIND-home.bin` | 3.9 x 8.44 | (0, -.62) | middle (0, -3.15) |
-| `KIND-home-wide.bin` | 13.4 x 5.6 | (2.0, -.66) | middle (-2.0, -1.55), about 2.7 x .72 |
-| `KIND-page.bin` | a tile that repeats | none | none |
+| `KIND-home.json` | 3.9 x 8.44 | (0, -.62) | middle (0, -3.15) |
+| `KIND-home-wide.json` | 13.4 x 5.6 | (2.0, -.66) | middle (-2.0, -1.55), about 2.7 x .72 |
+| `KIND-page.json` | a tile that repeats | none | none |
 
 Places are measured from the middle of the picture, up is plus. The wide picture is shown so that its height fills the window; a window narrower than 2.4 to 1 sees the middle of it.
 

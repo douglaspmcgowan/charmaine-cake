@@ -1,16 +1,15 @@
 // ground.js: loads the bare icing of a kind and puts it where the shaders expect it. KIND-page repeats both ways; KIND-home has the hill, the cake and the yellow button.
-// Until a file is baked, the pictures of the touch trial stand in for it.
 import { HAVE } from './have.js'
 import * as S from './shaders.js'
 import { relief } from './relief.js'
 const HP = [3.9, 8.44], cache = new Map()                                          // the tall home picture; the wide one says its own size
 export async function unpack(url) {
-  const r = await (window.PRELOAD?.[url] || fetch(url)); if (!r.ok) throw new Error(url + ' ' + r.status); const a = await r.arrayBuffer(), n = new DataView(a).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(a, 4, n))), pic = {}
-  await Promise.all(Object.entries(head.files).map(async ([f, [at, len]]) => { pic[f] = await picture(URL.createObjectURL(new Blob([new Uint8Array(a, 4 + n + at, len)], { type: 'image/webp' })), true) })); return { head, pic }
+  const r = await (window.PRELOAD?.[url] || fetch(url)); if (!r.ok) throw new Error(url + ' ' + r.status); const head = await r.json(), pic = {}
+  await Promise.all(Object.entries(head.files).map(async ([f, b]) => { pic[f] = await picture('data:image/webp;base64,' + b) })); return { head, pic }
 }
-export async function picture(src, once) { const i = new Image(); i.src = src; await i.decode(); if (once) URL.revokeObjectURL(src); return i }
+export async function picture(src) { const i = new Image(); i.src = src; await i.decode(); return i }
 const get = url => { if (!cache.has(url)) cache.set(url, unpack(url).catch(e => { cache.delete(url); throw e })); return cache.get(url) }
-const root = new URL('../', import.meta.url).href, trial = k => `${root}../experiments/out/touch/${k}.bin`, has = n => HAVE.ground?.includes(n), url = n => `${root}assets/ground/${n}.bin`
+const root = new URL('../', import.meta.url).href, has = n => HAVE.ground?.includes(n), url = n => `${root}assets/ground/${n}.json`
 let P, loaded = '', wide = false
 export const across = on => { wide = on }                                        // the window is wider than tall: use the wide home picture
 const homeOf = kind => kind + (wide && has(kind + '-home-wide') ? '-home-wide' : '-home')
@@ -20,13 +19,13 @@ function join(g, c, a) { P ||= { join: g.program(S.VS, S.JOIN), smooth: g.progra
 const swap = (g, k, t) => { if (g.G[k]) g.drop(g.G[k]); g.G[k] = t }
 
 export async function page(g, kind) {                                            // the seamless page and the button
-  const real = has(kind + '-page'), d = await get(real ? url(kind + '-page') : trial(kind)), o = { wrap: real ? 'repeat' : 'mirror' }
+  const real = has(kind + '-page'), d = await get(url(kind + '-page')), o = { wrap: real ? 'repeat' : 'mirror' }
   if (real) { for (const [k, n] of [['pl', 'low'], ['pd', 'detail'], ['ps', 'slope']]) swap(g, k, g.texture(0, 0, { from: d.pic[n], ...o })); g.G.PG = d.head.size || [7.8, 16.88] }
   else { swap(g, 'pl', kind === 'fondant' ? dot(g, 243, 160, 173) : dot(g, 240, 156, 170)); swap(g, 'pd', g.texture(0, 0, { from: d.pic.detail, ...o })); swap(g, 'ps', dot(g, 128, 128, 128)); g.G.PG = HP }
   await button(g, kind)
 }
 export async function home(g, kind) {
-  const n_ = homeOf(kind); if (loaded === n_) return; const real = has(n_), d = await get(real ? url(n_) : trial(kind)), first = !loaded; loaded = n_; if (!first && real) await button(g, kind)
+  const n_ = homeOf(kind); if (loaded === n_) return; const real = has(n_), d = await get(url(n_)), first = !loaded; loaded = n_; if (!first && real) await button(g, kind)
   for (const [k, n] of [['hl', 'low'], ['hd', 'detail'], ['hs', 'slope'], ['shadow', 'shadow'], ['bits', 'bits']]) if (d.pic[n]) swap(g, k, g.texture(0, 0, { from: d.pic[n] }))
   P ||= { join: g.program(S.VS, S.JOIN), smooth: g.program(S.VS, S.SMOOTH) }
   const raw = g.texture(0, 0, { from: d.pic.field }), [fw, fh] = (d.head.size || HP).map(v => Math.round(v * 80)), t = g.texture(fw, fh, { half: true }), f = g.frame(t); g.draw(P.smooth, { c: raw }, f, fw, fh); g.drop(raw); g.gl.deleteFramebuffer(f); swap(g, 'field', t)

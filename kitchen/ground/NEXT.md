@@ -10,10 +10,10 @@ All in `web/assets/ground/`. Format: `bins.py` (u32 header length, JSON, webps e
 
 | File | State |
 |---|---|
-| `fondant-page.bin` | In the site. Good. Tiles without a seam. |
-| `fondant-home.bin` | In the site. Good. No lettering, no corner folds. |
-| `frosting-page.bin` | In the site, but to be replaced: ridges too strong behind small words, the same diagonal strokes show when it repeats, small red specks. |
-| `frosting-home.bin` | Usable. One red patch under the button's lower edge; the fix is written but the file has not been packed again. |
+| `fondant-page.json` | In the site. Good. Tiles without a seam. |
+| `fondant-home.json` | In the site. Good. No lettering, no corner folds. |
+| `frosting-page.json` | In the site, but to be replaced: ridges too strong behind small words, the same diagonal strokes show when it repeats, small red specks. |
+| `frosting-home.json` | Usable. One red patch under the button's lower edge; the fix is written but the file has not been packed again. |
 
 `web/assets/load/` is empty.
 

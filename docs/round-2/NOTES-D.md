@@ -2,7 +2,7 @@
 
 ## What the site now expects
 
-- **Wide pictures (job A):** `frosting-home.bin` and `fondant-home.bin` made for windows wider than tall. Until then the hill melts into the repeating page ground at the sides on wide windows and tablets. Nothing is mirrored. The loading film is used only where the home picture fills the window; elsewhere the drawn opening is used.
+- **Wide pictures (job A):** `frosting-home.json` and `fondant-home.json` made for windows wider than tall. Until then the hill melts into the repeating page ground at the sides on wide windows and tablets. Nothing is mirrored. The loading film is used only where the home picture fills the window; elsewhere the drawn opening is used.
 - **Letters (job B):** arrivals are read from `assets/words/` by presence. Nothing in the site waits for new ones.
 - **Cakes (job C):** `makes.js` is read as before.
 - **Grounds and openings (lead):** drop files in `assets/ground` and `assets/load` and name them in `settings.js`.

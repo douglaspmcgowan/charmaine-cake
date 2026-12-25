@@ -3,7 +3,7 @@
   run.sh page.py KIND surface        work out the icing (kept in EXP_WORK)
   run.sh page.py KIND look OUT.png   a quick look without the renderer, two by two
   run.sh page.py KIND draw           draw it in pieces; run again until it says ALL DRAWN
-  run.sh page.py KIND pack           take the light and the marks apart and write web/assets/ground/KIND-page.bin
+  run.sh page.py KIND pack           take the light and the marks apart and write web/assets/ground/KIND-page.json
 
 Same icing, colours and lamps as kitchen/scene/scene.py. The lamps there are near, so one side of the picture is brighter; here they are moved off to infinity, as bright as they are in the middle of the home page.
 """
@@ -111,8 +111,8 @@ def pack(kind):
     low = G(a, 22); small = low.reshape(PY // 4, 4, PX // 4, 4, 3).mean((1, 3)); small = np.round(np.clip(small, 0, 1) * 255) / 255; up = bins.grow(small, 4); detail = np.clip(a / up - 1 + .5, 0, 1)
     h = surface(kind)[0]; hs = np.asarray(Image.fromarray(np.pad(h, 60, mode='wrap')[::-1]).resize((round((NX + 120) * PX / 4 / NX), round((NY + 120) * PY / 4 / NY)), Image.BICUBIC)); m = (hs.shape[0] - PY // 4) // 2, (hs.shape[1] - PX // 4) // 2; hs = hs[m[0]:m[0] + PY // 4, m[1]:m[1] + PX // 4]
     hs = gaussian_filter(hs, 3.5, mode='wrap') * 50; g = lambda ax: (np.roll(hs, -1, ax) - np.roll(hs, 1, ax)) / 2; slope = np.dstack([np.clip(g(1) / 4 + .5, 0, 1), np.clip(g(0) / 4 + .5, 0, 1), hs * 0])
-    n = bins.write(f'{ROOT}/web/assets/ground/{kind}-page.bin', dict(low=bins.webp(small, lossless=True), detail=bins.webp(detail, int(os.environ.get('Q', 86))), slope=bins.webp(slope, lossless=True)), size=[TW, TH])
-    f = bins.read(f'{ROOT}/web/assets/ground/{kind}-page.bin')[1]; c = np.clip(bins.grow(f['low'], 4) * (f['detail'] + .5), 0, 1); im = Image.fromarray((c * 255 + .5).astype(np.uint8)); im.save(f'{WORK}/page-{kind}.png'); im = im.resize((PX // 2, PY // 2), Image.LANCZOS); o = Image.new('RGB', (PX, PY)); [o.paste(im, (x, y)) for x in (0, PX // 2) for y in (0, PY // 2)]; o.save(f'{WORK}/page-{kind}-2x2.png'); print(kind, n, 'clipped', float((detail > .995).mean()), 'differs', float(np.abs(c - a).mean()))
+    n = bins.write(f'{ROOT}/web/assets/ground/{kind}-page.json', dict(low=bins.webp(small, lossless=True), detail=bins.webp(detail, int(os.environ.get('Q', 86))), slope=bins.webp(slope, lossless=True)), size=[TW, TH])
+    f = bins.read(f'{ROOT}/web/assets/ground/{kind}-page.json')[1]; c = np.clip(bins.grow(f['low'], 4) * (f['detail'] + .5), 0, 1); im = Image.fromarray((c * 255 + .5).astype(np.uint8)); im.save(f'{WORK}/page-{kind}.png'); im = im.resize((PX // 2, PY // 2), Image.LANCZOS); o = Image.new('RGB', (PX, PY)); [o.paste(im, (x, y)) for x in (0, PX // 2) for y in (0, PY // 2)]; o.save(f'{WORK}/page-{kind}-2x2.png'); print(kind, n, 'clipped', float((detail > .995).mean()), 'differs', float(np.abs(c - a).mean()))
 if __name__ == '__main__':
     kind, what = sys.argv[1:3]
     if what == 'surface': t = time.time(); h, _ = surface(kind); print('surface', h.shape, h.min(), h.max(), h.std(), round(time.time() - t))

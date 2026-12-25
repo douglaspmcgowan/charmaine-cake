@@ -61,7 +61,7 @@ Run everything from the repository root, with the server above running. Heavy co
        LIVE=1 PLACE=site experiments/slot node web/test/look.mjs OUT.png '#/' 390x844 'made=fondant&load=ball' 0 'new Promise(r => setTimeout(r, 2800))||shot a||new Promise(r => setTimeout(r, 300))||shot b'
 
 3. *Cake films.* `make/index.json` and `have.sh` pick them up. A way that is not baked falls back to that cake's timelapse, then to being set down.
-4. *Frosting page ground.* `ground/frosting-page.bin` has small red specks; a redraw under the same name was queued.
-5. `ground/KIND-button.bin`, if it is ever made, needs `shape()` in `js/ground.js` adjusted. Buttons are now cut from the home grounds.
+4. *Frosting page ground.* `ground/frosting-page.json` has small red specks; a redraw under the same name was queued.
+5. `ground/KIND-button.json`, if it is ever made, needs `shape()` in `js/ground.js` adjusted. Buttons are now cut from the home grounds.
 
 Then run the checks: `PLACE=site experiments/slot node web/test/site.mjs` (150 of 150 at the last run).
