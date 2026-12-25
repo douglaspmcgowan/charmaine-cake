@@ -8,6 +8,7 @@ from scipy.ndimage import gaussian_filter, map_coordinates
 HERE = os.path.dirname(os.path.abspath(__file__)); WORK = os.environ.get('EXP_WORK', '/tmp')
 step = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
 lin = lambda c: np.array([((int(c[i:i + 2], 16) / 255 + .055) / 1.055) ** 2.4 for i in (1, 3, 5)])
+TRACE = None                                                                   # strokes.py sets this to watch every blade step
 PINK, YELLOW, BOARD = lin('#f0a3b2'), lin('#f6c445'), lin('#f7ece0'); TIP = math.radians(33)
 def lib():
     so = f'{WORK}/plough-{int(os.path.getmtime(HERE + "/plough.c"))}.so'
@@ -62,12 +63,14 @@ def swirl(s, x0, y0, rx, ry, top):
     h = top * np.clip(1 - np.minimum(r, 1) ** 2.6, 0, 1) ** .75 * (.72 + .28 * rope); return np.where(r < 1, h, 0), np.where(r < .10, 1, at)
 def work(name, D, times, keep):
     """Ice the whole thing. keep(i, shape, height, colour, blade) is called at each of `times`."""
-    s = Shape(name, D); blade = lib(); nx, ny = len(s.X), len(s.Y); q = np.random.default_rng(5); coat = .090 + .010 * s.soft(1.1, 3); Z = coat.astype(np.float32); c = tone(0 * coat).astype(np.float32); h = np.zeros((ny, nx), np.float32); put = 0.; todo = list(enumerate(times)); vol = lambda: float(h.sum() * D * D)
+    s = Shape(name, D); blade = lib(); blade = TRACE.wrap(blade, s) if TRACE else blade; nx, ny = len(s.X), len(s.Y); q = np.random.default_rng(5); coat = .090 + .010 * s.soft(1.1, 3); Z = coat.astype(np.float32); c = tone(0 * coat).astype(np.float32); h = np.zeros((ny, nx), np.float32); put = 0.; todo = list(enumerate(times)); skip = TRACE.skip if TRACE else 0; h, c, Z, put = TRACE.load(q, h, c, Z, put) if skip else (h, c, Z, put); vol = lambda: float(h.sum() * D * D)
     def look(t, show):
         while todo and todo[0][1] <= t + 1e-9: i, tt = todo.pop(0); hh, cc, pose = show(tt); keep(i, s, hh, cc, pose)
     still = lambda t: (h, c, None)
     for n, job in enumerate(s.plan + [('gold', *s.yellow[:3], s.yellow[3], (.115, .100), .0, .38)]):
+        if n < skip: continue
         look(job[1], still); t0, t1 = job[1:3]
+        if TRACE: TRACE.job(n, job, h, c, Z, put, q)
         if job[0] in ('pipe', 'mound'):
             up, at = swirl(s, *job[3:]) if job[0] == 'pipe' else s.mound(); shade_ = tone(.05 * s.soft(.3, 8 + n) + .03 * np.sin(at * 40)); base0 = h; under = step(.0, .12, up)[..., None][..., 0] if job[0] == 'mound' else 0 * up; flat = h + (gaussian_filter(h, .16 / D) - h) * under; soft = lambda f: gaussian_filter(up * step(-.02, .05, f * 1.07 - at), .018 / D)
             def show(t): e = soft(pace((t - t0) / (t1 - t0))); return h + (flat - h) * step(0, .06, e) + e, c + (shade_ - c) * step(.0, .05, e)[..., None], None
@@ -83,6 +86,7 @@ def work(name, D, times, keep):
             last, lastb = p, b; look(t0 + (t1 - t0) * v, lambda t: (*roll(s, h, c, pose, A, B), pose))
         # the knife lifts: part of the roll stays behind as a soft lip, the rest goes away on the blade
         drop = .5 if not gold else .8; hv, cv = roll(s, h, c, pose, A * drop, B, .55); h = slump(hv, D); c = cv.astype(np.float32); print(n, job[0], 'left on the knife', round(float(A.mean()), 3), 'icing', round(vol(), 2), 'put down', round(put, 2), flush=True)
+    if TRACE: TRACE.job(-1, None, h, c, Z, put, q)
     look(1e9, still); return s, h, c
 
 

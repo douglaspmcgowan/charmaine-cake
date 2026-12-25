@@ -65,7 +65,7 @@ async function change(first) {
     stage.leave(T, ctx, carried?.id); hold(0); X.done = false; X.arrive = T.arrive.bind(T); X.hintDir = hintDir
     X.after = o => ctx.t0 + ctx.dur * Math.min(.96, T.hit(ctx, o.x + (o.w || 0) * (o.lines ? .3 : .5), o.y - scrollY + (o.h || 0) / 2) + (o.lines ? .03 : .08)) } else { X.after = null; stays = null; X.hintDir = 0; X.arrive = null }
   const oldTurner = art_, look_ = hover; art_ = hover = null; for (const t of [oldTurner, look_?.t]) if (t && !(look_?.t === t && carried?.id === look_.id)) setTimeout(() => t.end(), 1300); X.gen = (X.gen || 0) + 1; X.cakesAt = 0; const [ox, oy] = stage.view.off, r = same ? [ox, oy] : [Math.random() * 7.8, Math.random() * 16.88]; if (!first && !calm.matches) { stage.view.off = [...(same ? [Math.random() * 7.8, Math.random() * 16.88] : r), 0, 1] } if (same && held > 14) stage.view.off = [ox, oy, 0, 1]
-  const were = place(), keep = same && !were && scrollY > 0 ? scrollY : 0; for (const c of stage.items.cakes) if (c.film) { c.film.stop(); c.film.end_(); c.film = null } page = next; main.innerHTML = link(next.html); if (html.classList.contains('soon')) [...main.querySelectorAll('[data-cake]')].slice(0, 4).forEach(face); document.title = titled(next.title); if (next.step === 'summary') order.set({ seen: '1' }); if (were?.y) { main.style.minHeight = were.high + 'px'; scrollTo(0, were.y) } else if (!first && !keep) scrollTo(0, 0)
+  const were = place(), keep = same && !were && scrollY > 0 ? scrollY : 0; for (const c of stage.items.cakes) if (c.film) { c.film.stop(); c.film.end_(); c.film = null } page = next; if (first && set === location.href) set = null; else main.innerHTML = link(next.html); if (html.classList.contains('soon')) [...main.querySelectorAll('[data-cake]')].slice(0, 4).forEach(face); document.title = titled(next.title); if (next.step === 'summary') order.set({ seen: '1' }); if (were?.y) { main.style.minHeight = were.high + 'px'; scrollTo(0, were.y) } else if (!first && !keep) scrollTo(0, 0)
   X.cakeIn = next.name === 'home' && first ? X.cakeIn : next.name === 'home' ? 0 : 0; X.stand = next.name === 'home' && X.cakeIn ? 1 : 0; X.cakeStart = next.name === 'home' && !first ? (calm.matches ? X.time - 9 : X.time + .7) : X.cakeStart
   stage.view.home = -1; X.stayWhen = stays ? w => stays.top && w.el?.closest('.top') || stays.h1 && w.el?.matches('h1') && w.el.textContent === stays.h1 : null; measure(); X.stayWhen = null; main.style.minHeight = ''
   if (carried) { const c = stage.items.cakes.find(c => c.id === carried.id), T = TURNS[way], d = T ? T.dur / SPEED.turn : .7; if (c) { c.carried = 1; c.start = X.time - 99; c.alpha = 1; const t0 = X.time; if (look_?.id === carried.id) { c.turner = art_ = look_.t; art_.home() } c.move = carry(c, carried.r, t0, d, X) } }
@@ -158,8 +158,16 @@ async function opening() {
 }
 
 // ---- open
+// An inner page can be read and used before its icing is there. It is set out once, with the answers so far, and is not replaced when the icing comes, so nobody loses their place in a field.
+let set = null
+function setOut() {
+  const was = [...main.querySelectorAll('input,textarea')].filter(i => i.type === 'radio' ? i.checked : i.value).map(i => [i.type === 'radio' ? `[value="${i.value}"]` : '#' + i.id, i.value]), f = document.activeElement, at = main.contains(f) && f.id
+  main.innerHTML = link(page.html); set = location.href
+  for (const [q, v] of was) { const i = $(q); if (!i) continue; if (i.type === 'radio') { i.checked = true; i.dispatchEvent(new Event('change', { bubbles: true })) } else if (!i.value) { i.value = v; i.dispatchEvent(new Event('input', { bubbles: true })) } }
+  if (at) $('#' + at)?.focus({ preventScroll: true })
+}
 async function begin() {
-  page = pageFor(here()); stage = ask.has('plain') ? null : makeStage(cv); let ready = !stage, late = false; watch(() => { if (ready || !stage) go(false); else late = true }); addEventListener('scroll', () => scrolled(scrollY, main.offsetHeight), { passive: true }); if (!stage) { go(true); return }
+  page = pageFor(here()); if (html.classList.contains('soon')) setOut(); stage = ask.has('plain') ? null : makeStage(cv); let ready = !stage, late = false; watch(() => { if (ready || !stage) go(false); else late = true }); addEventListener('scroll', () => scrolled(scrollY, main.offsetHeight), { passive: true }); if (!stage) { go(true); return }
   if (window.CAKE_DPR) stage.X.dpr = window.CAKE_DPR; if (window.CAKE_HOLD) stage.X.hold = true
   html.classList.add('iced', made); html.classList.remove('wait'); stage.X.kind = made; stage.X.gen = 1; stage.X.waiting = true; attach(stage, main); ground.blank(stage.g); try { ground.across(innerWidth / innerHeight > .95); await Promise.all([ground.page(stage.g, made), words.open(stage.g, look.letters)]); do { late = false; await go(true) } while (late); ready = true }   // an address changed while the icing was still coming is followed here
   catch (e) { console.error(e); html.classList.remove('iced', made); stage = null; go(true); return }

@@ -5,7 +5,7 @@ import glob, json, math, os, sys
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 from PIL import Image
-from scipy.ndimage import binary_dilation, minimum_filter
+from scipy.ndimage import binary_dilation, distance_transform_edt, gaussian_filter, minimum_filter
 src, only = sys.argv[1], sys.argv[2:]; CELL, N, COLS = 480, 16, 4; out = 'web/assets/turn'; os.makedirs(out, exist_ok=True); SKIP = set(json.load(open('web/tools/no-turn.json')) if os.path.exists('web/tools/no-turn.json') else [])
 def clean(f, z):                                                                 # the cake alone: its painted shadow has no depth behind it
     a = np.asarray(Image.open(f).convert('RGBA')).astype(np.float32); d = np.asarray(Image.open(z)); al = a[..., 3] / 255; solid = d > 0
@@ -14,6 +14,8 @@ def bounds(al): r, c = np.where((al > 128).sum(1) > 1)[0], np.where((al > 128).s
 def grow(d):                                                                     # the edge carries its depth two points out, so the picture's own soft edge is what shows
     for _ in range(2): n = minimum_filter(np.where(d == 0, 255, d), 3); d = np.where((d == 0) & (n < 255), n, d)
     return d
+def past(g):                                                                     # the cake's own colour goes on past its edge: enlarging mixes in what lies just outside, and black there made a dark, ragged rim
+    far, (r, c) = distance_transform_edt(g[..., 3] < 200, return_indices=True); f = g.copy(); f[..., :3] = g[r, c, :3]; f[..., :3] += (g[g[..., 3] > 200][:, :3].mean(0) - f[..., :3]) * np.clip((far - 6) / 10, 0, 1)[..., None]; return f
 def one(p):
     id = os.path.basename(p); fs = sorted(glob.glob(p + '/[0-9][0-9].webp')); ds = sorted(glob.glob(p + '/[0-9][0-9].d.png')); to = f'{out}/{id}.webp'
     if len(fs) != N or len(ds) != N or id in SKIP: return None
@@ -23,8 +25,8 @@ def one(p):
     page, back = np.zeros((CELL * COLS, CELL * COLS, 4), np.uint8), np.zeros((CELL * COLS, CELL * COLS), np.uint8)
     for i, (f, d) in enumerate(both):
         f = f.copy(); f[..., :3] *= f[..., 3:] / 255; g = np.dstack([np.asarray(cut(f[..., j], Image.Resampling.BICUBIC)) for j in range(4)]); g[..., :3] = np.where(g[..., 3:] > .5, g[..., :3] / np.maximum(g[..., 3:], .5) * 255, 0); y, x = i // COLS * CELL, i % COLS * CELL
-        page[y:y + CELL, x:x + CELL] = g.clip(0, 255); back[y:y + CELL, x:x + CELL] = grow(np.asarray(cut(d, Image.Resampling.NEAREST)))
-    Image.fromarray(np.where(back > 0, np.maximum(back // 2 * 2, 2), 0).astype(np.uint8)).convert('RGB').save(to[:-5] + '.d.webp', lossless=True, quality=90, method=5); Image.fromarray(page).save(to, quality=78, method=5, alpha_quality=85)
+        q = past(g.clip(0, 255)); q[..., 3] = ((gaussian_filter(q[..., 3], .8) - 127) * 1.35 + 127).clip(0, 255); page[y:y + CELL, x:x + CELL] = q; back[y:y + CELL, x:x + CELL] = grow(np.asarray(cut(d, Image.Resampling.NEAREST)))
+    Image.fromarray(np.where(back > 0, np.maximum(back // 2 * 2, 2), 0).astype(np.uint8)).convert('RGB').save(to[:-5] + '.d.webp', lossless=True, quality=90, method=5); Image.fromarray(page).save(to, quality=78, method=5, alpha_quality=95, exact=True)
     # where a sheet's first picture must lie for the cake to stand exactly where its still picture does (shares of the still's square)
     s = bounds(np.asarray(Image.open(f'web/assets/cakes/{id}.webp').convert('RGBA'))[..., 3] * 1.0); S = 640; v = bounds(page[:CELL, :CELL, 3] * 1.0); z = ((s[3] - s[1]) / S) / ((v[3] - v[1]) / CELL); fit = [(s[0] + s[2]) / 2 / S - (v[0] + v[2]) / 2 / CELL * z, s[3] / S - v[3] / CELL * z, z]
     print(id, 'widths', round((s[2] - s[0]) / S / ((v[2] - v[0]) / CELL) / z, 3), os.path.getsize(to) // 1000, os.path.getsize(to[:-5] + '.d.webp') // 1000, 'KB', flush=True)
