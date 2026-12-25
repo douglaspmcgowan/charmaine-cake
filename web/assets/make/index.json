@@ -195,6 +195,19 @@
   "box": "the box of site/assets/cakes/015.webp"
  },
  {
+  "file": "016-covered.mp4",
+  "w": 480,
+  "h": 480,
+  "fps": 8,
+  "seconds": 3.875,
+  "layout": "colour left, cover right",
+  "shadow": "in the cover",
+  "premultiplied": false,
+  "id": "016",
+  "way": "covered",
+  "box": "the box of site/assets/cakes/016.webp"
+ },
+ {
   "file": "017-covered.mp4",
   "w": 480,
   "h": 480,
@@ -221,6 +234,32 @@
   "box": "the box of site/assets/cakes/018.webp"
  },
  {
+  "file": "019-moulded.mp4",
+  "w": 480,
+  "h": 480,
+  "fps": 8,
+  "seconds": 3.875,
+  "layout": "colour left, cover right",
+  "shadow": "in the cover",
+  "premultiplied": false,
+  "id": "019",
+  "way": "moulded",
+  "box": "the box of site/assets/cakes/019.webp"
+ },
+ {
+  "file": "020-covered.mp4",
+  "w": 480,
+  "h": 480,
+  "fps": 8,
+  "seconds": 3.875,
+  "layout": "colour left, cover right",
+  "shadow": "in the cover",
+  "premultiplied": false,
+  "id": "020",
+  "way": "covered",
+  "box": "the box of site/assets/cakes/020.webp"
+ },
+ {
   "file": "021-timelapse.mp4",
   "w": 480,
   "h": 480,
@@ -232,6 +271,19 @@
   "id": "021",
   "way": "timelapse",
   "box": "the box of site/assets/cakes/021.webp"
+ },
+ {
+  "file": "022-covered.mp4",
+  "w": 480,
+  "h": 480,
+  "fps": 8,
+  "seconds": 3.875,
+  "layout": "colour left, cover right",
+  "shadow": "in the cover",
+  "premultiplied": false,
+  "id": "022",
+  "way": "covered",
+  "box": "the box of site/assets/cakes/022.webp"
  },
  {
   "file": "025-timelapse.mp4",
@@ -271,6 +323,19 @@
   "id": "036",
   "way": "moulded",
   "box": "the box of site/assets/cakes/036.webp"
+ },
+ {
+  "file": "038-covered.mp4",
+  "w": 480,
+  "h": 480,
+  "fps": 8,
+  "seconds": 3.875,
+  "layout": "colour left, cover right",
+  "shadow": "in the cover",
+  "premultiplied": false,
+  "id": "038",
+  "way": "covered",
+  "box": "the box of site/assets/cakes/038.webp"
  },
  {
   "file": "048-timelapse.mp4",
