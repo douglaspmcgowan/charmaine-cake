@@ -7,7 +7,7 @@ The standard is `app-standard` of the harness, with the profile in `.agents/app-
 | Item | Asks | Here |
 |---|---|---|
 | B7.3 | Large text and interface graphics contrast is at least 3:1. | The name on the home page is cream on pink, 1.8:1, as asked for. It is 90 pixels tall or more, is repeated in the title of the page, and turns brown for visitors who ask their device for more contrast |
-| B9.5 | A lab run of each core page on a throttled mobile profile records LCP at most 2.5 s, CLS at most 0.1 and Total Blocking Time at most 200 ms. | On an imitated slow phone without a graphics chip: largest paint 2.6 to 3.1 s on the cakes, more on the order; blocked 1.3 to 1.8 s. Needs measuring on a real phone |
+| B9.5 | A lab run of each core page on a throttled mobile profile records LCP at most 2.5 s, CLS at most 0.1 and Total Blocking Time at most 200 ms. | On an imitated slow phone line and processor: largest paint 1.6 to 2.0 s, jumps .005 or less. Blocked .5 to 1.3 s, because that machine has no graphics chip and draws the icing on the processor. Needs measuring on a real phone |
 | B11.3 | Privacy and terms pages exist. | Privacy exists. Terms need decisions only Charmaine can make: deposits, cancelling, allergies |
 | B12.2 | A newcomer can find guidance toward the first result when they look for it, without a forced tour. | No guidance page: the site was asked to explain nothing that can be seen |
 | B14.6 | Dark and light themes are equal: every screen meets B7.2 and B7.3 contrast in both, has no light-only surface, image or chart, and sets color-scheme. | One theme: the page is a sheet of pink icing |
@@ -22,7 +22,7 @@ The standard is `app-standard` of the harness, with the profile in `.agents/app-
 
 | Item | Asks | Here |
 |---|---|---|
-| B1.2 | A fresh judge finds the app does what PRODUCT.md, SPEC.md and Douglas's asks say. | Checked by the builder against docs/INTENT.md, and by a separate reader of the code. The asker has yet to see the live site |
+| B1.2 | A fresh judge finds the app does what PRODUCT.md, SPEC.md and Douglas's asks say. | Checked by the builder against docs/INTENT.md and by a separate reader of the code, whose findings are fixed. Douglas has yet to judge https://charmaines-cakes.vercel.app |
 | B12.4 | Each core flow has had a task-based usability pass with the time taken and the steps where the tester hesitated or erred, and each of those steps is fixed or logged. | Walked through by the builder on phone and computer sizes, not yet by a person who had not seen it |
 | EN1.5 | A bug fix first states the weakness it showed as a spec, and lands with a test of that spec that fails on the code before the fix and passes after it. | Since December 25 |
 | EN1.8 | A test that fails and then passes on rerun is reported as flaky, never as a pass, and is fixed or quarantined with an owner and a date. | A failed check is rerun and named in the change |
@@ -86,7 +86,7 @@ The standard is `app-standard` of the harness, with the profile in `.agents/app-
 | B14.2 | Every style comes from tokens, and dark mode reuses them. | Variables at the top of `style.css`, checked by `parts` |
 | B14.5 | Each screen region has one clear primary action, the only control in the accent fill. | One yellow button; the only other yellow is what is chosen |
 | B15.1 | A fresh clone runs from one command, with its environment documented. | `npm start`, web/README.md |
-| B15.2 | The deployed address responds. | `live a` against the live address |
+| B15.2 | The deployed address responds. | `live a` against https://charmaines-cakes.vercel.app |
 | B16.1 | The app uses no deceptive pattern: no preselected consent, hidden costs, confirmshaming, fake urgency or nagging, and cancelling is as easy as signing up. | Nothing to agree to, no prices, no pressure |
 | DS1.1 | A significant app has a complete design language and design system: the design-language and design-system checks report no missing part. | docs/DESIGN.md, `js/parts.js`, `#/parts` |
 | DS1.2 | A gallery page shows every shared component in every state. | `#/parts`, both looks |

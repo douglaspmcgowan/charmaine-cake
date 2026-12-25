@@ -43,6 +43,8 @@ After adding a file to `assets/ground`, `load`, `make` or `words`, run `tools/ha
 
 ## Going live
 
+The live site is https://charmaines-cakes.vercel.app (fondant; `?made=frosting` shows the other look).
+
     node web/tools/build.mjs dist https://ADDRESS
     node web/tools/deploy.mjs https://ADDRESS
     LIVE=https://ADDRESS node web/test/live.mjs
