@@ -63,9 +63,8 @@ It also thought a reload lost the answers. It does not (`live b`); a new private
 
 ## What still looks computer made
 
-- The knife's strokes meet in straight lines for a moment.
 - Letters soften into view over the first few hundredths of a second.
-- The order pages are plain: words, dents and one button.
+- The order pages are quiet: the chosen cake, words, dents and one button. On a small phone the cake is left out of the longer ones.
 - Not tried on a real phone or in Firefox. Safari was tried in the iPhone simulator (last section).
 
 ## Pictures
@@ -160,3 +159,9 @@ The films, read frame by frame, showed three more faults in how one page becomes
 - Leaving a scrolled page, the new menu appeared at once on top of the old page. It now comes behind the tool like everything else.
 - The knife's shadow ended in a straight line where the scraped part began.
 - A page left in the very moment it was scrolled could be carried off with a dent from its top showing at its foot.
+
+A second look at the same frames and at the order pages:
+
+- The knife cut words and the button like scissors where a stroke began or passed beside them. It now draws the old icing out from where it is put down, and drags what lies along its edge.
+- On a phone the chosen cake was missing from Idea and Contact. It now stands above both (`live d`, `faults`).
+- On a laptop the first step's button was below the screen. The seven cakes stand in one row there (`live d`, `faults`).

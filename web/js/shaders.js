@@ -223,10 +223,10 @@ vec4 palms(vec2 s){float done=0.,h=0.;vec2 g=vec2(0.);float asp=turn.z/turn.y;fo
 `
 export const TURN = V3 + PREC + 'in vec2 v;uniform float fr;uniform vec4 V;uniform vec2 C;' + NOISE + LAMP + TOOL + `uniform sampler2D old,oldw;out vec4 o;
 void main(){vec2 u=vec2(gl_FragCoord.x/C.x,gl_FragCoord.y/C.y);vec2 s=vec2(u.x*turn.y,(1.-u.y)*(turn.z+top)-top);if(s.y<0.)discard;
- if(way<.5){int n=int(count);float done=0.,dir=1.,a=9.,yl=0.,W=.2,hit=0.,lip=0.,k0=0.;vec2 px=vec2(1./turn.y,0.);
-  for(int i=0;i<n;i++){vec4 b=stroke(s,i);float rag=.97-.07*max(0.,n1(s.x*2.3+float(i)*4.)+.5*n1(s.x*9.+s.y*5.));if(b.x>8.||abs(b.y)>rag)continue;                      // the last stroke to have come here is the one that counts
+ if(way<.5){int n=int(count);float done=0.,dir=1.,a=9.,yl=0.,W=.2,hit=0.,lip=0.,k0=0.,come=0.,pull=0.;vec2 px=vec2(1./turn.y,0.);
+  for(int i=0;i<n;i++){vec4 b=stroke(s,i);float rag=.97-.07*max(0.,n1(s.x*2.3+float(i)*4.)+.5*n1(s.x*9.+s.y*5.));if(b.x>8.)continue;float by=(abs(b.y)-rag)/.16;if(by>0.){if(by<1.&&b.x<=0.)pull=b.z*sq(1.-by)*.20*(.65+.35*n1(s.x*3.+float(i)))*smoothstep(0.,.3,b.w+b.x);continue;}     // the last stroke to have come here is the one that counts; beside it the icing is dragged along
    float full=smoothstep(.05,1.7,b.w),r=sqrt(max(0.,1.-pow(abs(b.y)/rag,3.5)));float w=(.13+.19*full)*(.16+.84*r)*(1.+.24*n1(s.y*1.7+float(i)*5.+turn.w)+.10*n1(s.y*4.3+float(i)));
-   if(b.x<=0.){done=1.;hit=0.;a=b.x;yl=b.y;dir=b.z;k0=float(i);lip=smoothstep(.62,.95,abs(b.y));}else if(b.x<w){hit=1.;a=b.x;yl=b.y;W=w;dir=b.z;k0=float(i);}}
+   if(b.x<=0.){done=1.;hit=0.;a=b.x;yl=b.y;dir=b.z;k0=float(i);come=b.w+b.x;lip=smoothstep(.62,.95,abs(b.y));}else if(b.x<w){hit=1.;a=b.x;yl=b.y;W=w;dir=b.z;k0=float(i);}}
   float shade=0.;for(int i=0;i<n;i++){if(done>.5&&hit<.5&&float(i)==k0)continue;vec4 b=stroke(s+vec2(-.05,-.07),i);if(b.x>0.&&b.x<.8&&abs(b.y)<1.)shade=max(shade,exp(-max(b.x-.16,0.)*4.)*smoothstep(.8,.45,b.x)*smoothstep(1.,.55,abs(b.y)));}
   vec4 gather=vec4(0.);float wt=0.,ragged=.5+.5*n1(s.y*55.)*.7+.3*n1(s.y*140.);if(hit>.5||done>.5&&a>-1.8)for(int i=0;i<20;i++){float d=(float(i)+ragged)*.12;float g=exp(-d*.55);vec2 q=u-px*dir*(d-max(a,0.)*.2);if(hit>.5)q.y+=(n1(d*6.+s.y*3.)*.10+n1(s.y*31.+d*17.)*.045)/turn.z;gather+=g*texture(oldw,q);wt+=g;}
   gather/=max(wt,.001);gather.a=clamp(gather.a*1.7,0.,1.);gather.rgb*=1.7;
@@ -237,8 +237,9 @@ void main(){vec2 u=vec2(gl_FragCoord.x/C.x,gl_FragCoord.y/C.y);vec2 s=vec2(u.x*t
    col*=pow(clamp(r,vec3(.35),vec3(1.5)),mix(vec3(.6),vec3(.45,.9,.8),step(r,vec3(1.))));col+=max(shine(g)-shine(vec2(0.)),0.)*.17;
    vec4 under=done>.5?vec4(vec3(.62,.28,.36),1.)*shade*.47:vec4(texture(old,u).rgb*mix(vec3(1.),vec3(.76,.58,.63),shade*.64),1.);o=vec4(col,1.)*in_+under*(1.-in_);}
   else if(done>.5){float streak=.5+.5*n1(s.y*13.+k0*5.)*(.6+.4*n1(s.y*41.));float g=exp(a*1.9)*gather.a*(.14+.45*streak*streak);o=vec4(gather.rgb/max(gather.a,.01)*g,g);
-   float fresh=exp(a*.55),edge=.20*smoothstep(-.07,0.,a)+lip*fresh*.11*(yl>0.?1.:.4)*(.55+.45*n1(s.x*1.9+k0*5.));o=o*(1.-edge)+vec4(vec3(.66,.30,.38)*edge,edge);o.rgb+=(1.-smoothstep(.0,.15,abs(abs(yl)-.80)))*fresh*.07*max(0.,.5+.9*n1(s.x*1.7+k0*3.));float d=shade*.47;o=o*(1.-d)+vec4(vec3(.62,.28,.36)*d,d);}      // a thin ridge is left at the side of a stroke; it settles as the next page is laid
-  else o=vec4(texture(old,u).rgb*mix(vec3(1.),vec3(.76,.58,.63),shade*.64),1.);
+   float fresh=exp(a*.55),edge=.20*smoothstep(-.07,0.,a)+lip*fresh*.11*(yl>0.?1.:.4)*(.55+.45*n1(s.x*1.9+k0*5.));o=o*(1.-edge)+vec4(vec3(.66,.30,.38)*edge,edge);o.rgb+=(1.-smoothstep(.0,.15,abs(abs(yl)-.80)))*fresh*.07*max(0.,.5+.9*n1(s.x*1.7+k0*3.));float d=shade*.47;o=o*(1.-d)+vec4(vec3(.62,.28,.36)*d,d);
+   float left=smoothstep(.55,.0,come+.22*n1(s.y*17.+k0)+.10*n1(s.y*43.))*smoothstep(-1.9,-.4,a)*step(k0,.5);if(left>0.)o=mix(o,vec4(texture(old,u-px*dir*max(come,0.)*.6).rgb,1.),left);}      // where the blade was put down it has not bitten yet: the old icing is drawn out from there, then taken      // a thin ridge is left at the side of a stroke; it settles as the next page is laid
+  else o=vec4(texture(old,u-px*pull).rgb*mix(vec3(1.),vec3(.76,.58,.63),shade*.64),1.);
  }else{vec4 k=palms(s);float m=k.x;vec4 c=textureLod(old,u,m*4.5);float a=1.-smoothstep(.45,1.,m);vec3 r=lit(k.zw*2.6)/lit(vec2(0.));o=vec4(c.rgb*a,a);float d=1.-min(r.g,1.),l=max(r.g-1.,0.);o=o*(1.-d*.75)+vec4(vec3(.55,.22,.30)*d*.75,d*.75);o.rgb+=l*.35*vec3(1.,.93,.92)*o.a+l*.18;}
 }`
 export const COPY = V3 + PREC + `in vec2 v;uniform sampler2D c;out vec4 o;void main(){o=texture(c,v);}`

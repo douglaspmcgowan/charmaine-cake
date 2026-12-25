@@ -53,7 +53,7 @@ h1{outline:none}
 .order{max-width:470px;margin:0 auto}.order .big{margin:16px 0 0}.where{text-align:center;font-size:16px;margin:2px 0 22px}
 .kinds{display:flex;flex-wrap:wrap;justify-content:center;gap:16px 0;margin:0 -10px}.kinds li{width:33.3%;translate:calc(var(--dx)*3px) calc(var(--dy)*5px)}.kind{display:block;position:relative}.kind .cake{display:block;aspect-ratio:1;margin:0 9px;scale:var(--s)}.kind input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .choice.wide{min-height:46px;font-size:clamp(13.5px,4.1vw,16px);width:fit-content;padding:0 clamp(2px,2.2vw,9px);margin:4px auto 0}
-.stand{display:none}.stand .cake{display:block;aspect-ratio:1}.at-people .stand,.at-summary .stand{display:block;width:min(56vw,30svh);margin:14px auto 0}.at-summary .stand{width:min(34vw,14svh)}
+.stand{display:none}.stand .cake{display:block;aspect-ratio:1}.at-people .stand,.at-summary .stand{display:block;width:min(56vw,30svh);margin:14px auto 0}.at-summary .stand{width:min(34vw,14svh)}@media(min-height:640px){.at-idea .stand,.at-contact .stand{display:block;width:min(34vw,14svh);margin:14px auto 0}.at-idea .like .cake{display:none}}
 .note{text-align:center;font-size:16px;margin-top:26px}
 .go{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:26px}.wrong{min-height:26px;margin-top:16px;display:grid;justify-items:center}.wrong.at{min-height:0;margin-top:10px}.wrong.at:empty{margin:0}.wrong>span{width:100%}.wrong.at{text-align:left}.done{margin-top:10px;min-height:24px}
 .field{display:block;width:100%;height:62px;padding:0 20px;font-size:21px}textarea.field{height:150px;padding:20px;resize:none;overflow:hidden}.ask{display:block;margin:26px 0 12px 4px;font-size:18px}
@@ -93,4 +93,5 @@ html:not(.iced) .cake,html:not(.iced) .crown,.soon .cake{background:center/conta
 .try{position:fixed;z-index:9;right:8px;top:8px;max-width:210px;background:#fff;color:#222;font:12px/1.3 system-ui,sans-serif;padding:8px;box-shadow:0 2px 12px #0004;-webkit-user-select:auto;user-select:auto}.try label{display:flex;justify-content:space-between;gap:8px;margin:3px 0;align-items:center}.try select,.try button{font:inherit;color:#222;background:#eee;padding:4px;min-height:26px;appearance:auto}.try summary{cursor:pointer;min-height:24px;padding-top:4px}
 
 /* on paper: the words and the cakes, in ink */
+@media(min-width:1100px) and (max-height:860px){.order.at-occasion{max-width:92vw}.kinds{flex-wrap:nowrap}.kinds li{width:14.28%;translate:calc(var(--dx)*5px) calc(var(--dy)*12px)}.kind .cake{width:min(100% - 18px,26vh)}.choice.wide{font-size:19px;padding:0 10px}}
 @media print{#icing,.top,.foot,.go,.pair,.choices,.alter,.try,.stand{display:none!important}html,.drawn{background:none!important}.iced main,main{color:#000!important;opacity:1!important}.iced:not(.soon) [data-words]{height:auto!important;width:auto!important;overflow:visible}.iced input,.iced textarea{color:#000;-webkit-text-fill-color:#000}}

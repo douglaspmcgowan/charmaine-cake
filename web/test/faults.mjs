@@ -40,7 +40,9 @@ const FAULTS = [
   ['the drawing leaves the page when the keyboard opens', 'web/js/main.js', 'const down = () => scrollY + cv.getBoundingClientRect().top', 'const down = () => scrollY', 'e'],
   ['the opening cannot be skipped', 'web/js/main.js', "if (skip()) return; if (e.button", 'if (e.button', 'pages'],
   ['the menu lies on the old page after scrolling', 'web/js/main.js', 'still = Math.abs(scrollY - there) < 4', 'still = true', 'pages'],
-  ['a page is taken away before the drawing has caught up', 'web/js/stage.js', '    fresh(); const { dur, top: tp }', '    const { dur, top: tp }', 'pages']
+  ['a page is taken away before the drawing has caught up', 'web/js/stage.js', '    fresh(); const { dur, top: tp }', '    const { dur, top: tp }', 'pages'],
+  ['the chosen cake is missing from some questions on a phone', 'web/style.css', '.at-idea .stand,.at-contact .stand{display:block', '.at-idea .stand{display:block', 'd'],
+  ['the first step runs off a laptop', 'web/style.css', '(max-height:860px)', '(max-height:86px)', 'd']
 ]
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'faults-')), missed = []; let n = 0
 try {
