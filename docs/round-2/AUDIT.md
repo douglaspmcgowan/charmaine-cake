@@ -66,7 +66,7 @@ It also thought a reload lost the answers. It does not (`live b`); a new private
 - The knife starts at the side of the screen, not at the press, and its strokes meet in straight lines for a moment.
 - Letters soften into view over the first few hundredths of a second.
 - The order pages are plain: words, dents and one button.
-- Not tried on a real phone, in Safari itself or in Firefox. Safari's engine was tried on Linux.
+- Not tried on a real phone or in Firefox. Safari was tried in the iPhone simulator (last section).
 
 ## Pictures
 
@@ -146,3 +146,11 @@ A reader went through all the code for faults a visitor could meet. Each was see
 Looking at the repaired page showed one more: letters with accents were heavier than the rest and cut off at the top. Each is now the letter made by hand with its accent laid on it.
 
 When a browser refuses to save, an order is kept only until the page is closed, and the site does not say so.
+
+## Safari on an iPhone, 25 December
+
+`web/test/iphone.mjs` drives the live site in the simulator's own Safari (iPhone 16, iOS 26.2) on a Mac that GitHub lends (`.github/workflows/iphone.yml`). It touches the glass and types on the phone's keyboard, from the home page to the summary of a sample order, in both looks, and keeps pictures and a film.
+
+- Found and repaired: when the keyboard opened, what was drawn moved twice as far as the page, so the box being typed in was hidden above the screen. Safari takes a fixed drawing along with the page then, and the code moved it as well. It is now placed by where it is. `live e` moves the drawing the same way, and `faults` breaks the repair.
+- Not the site: the first tap or two after Safari starts in the simulator arrive as a touch without a click, on any version of the page. The run taps until one is heard and says how many it took.
+- The simulator has no phone's graphics chip, so it says nothing of speed, sound or feel on a real phone.

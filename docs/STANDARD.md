@@ -27,7 +27,7 @@ The standard is `app-standard` of the harness, with the profile in `.agents/app-
 | EN6.1 | When an agent builds a change, the tests that define it are committed, and seen failing, before the implementation, and the implementing agent's brief marks those test paths read-only. | Checks were written with the code, not before it |
 | EN6.2 | The implementing agent cannot edit or delete a committed test without an explicit allow: a hook or deny rule blocks writes to test paths during the build. | No hook in this repository |
 | EN6.3 | Every change to an existing test carries one line saying whether the test or the code was wrong, and why. | Said in the commit, and asked for in `AGENTS.md` |
-| EN6.9 | Before a change is called done, the agent uses the running product as a user would (runs the CLI, calls the API, drives the page) and turns each bug it finds into a failing test. | Both looks used at phone and computer sizes |
+| EN6.9 | Before a change is called done, the agent uses the running product as a user would (runs the CLI, calls the API, drives the page) and turns each bug it finds into a failing test. | Both looks used at phone and computer sizes, and in Safari in the iPhone simulator (`web/test/iphone.mjs`), which found a fault that is now a check |
 
 ## Met
 
