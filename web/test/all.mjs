@@ -9,7 +9,7 @@ try {
   if (wants('parts')) await step('Parts', ['web/test/parts.mjs']); await step('Build', ['web/tools/build.mjs', 'dist'])
   serve('.', a); serve('dist', b); await up(`http://localhost:${a}/web/index.html`); await up(`http://localhost:${b}/`)
   if (wants('pages')) await step('Pages', ['web/test/site.mjs'], { SITE: `http://localhost:${a}/web/index.html` })
-  for (const part of ['a', 'b', 'c', 'd']) if (wants(part)) await step('Built site, part ' + part, ['web/test/live.mjs'], { LIVE: `http://localhost:${b}`, PART: part })
+  for (const part of ['a', 'b', 'c', 'd', 'e']) if (wants(part)) await step('Built site, part ' + part, ['web/test/live.mjs'], { LIVE: `http://localhost:${b}`, PART: part })
 } finally { for (const s of servers) s.kill() }
 if (unsteady.length) console.log(`\nUnsteady, failed and then passed: ${unsteady.join(', ')}`); if (failed.length) console.log(`\nFailed: ${failed.join(', ')}`); const bad = failed.length + unsteady.length
 if (!bad) console.log('\nEverything passed'); process.exit(bad ? 1 : 0)

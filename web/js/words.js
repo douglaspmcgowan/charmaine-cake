@@ -13,19 +13,20 @@ const root = new URL('../assets/words/', import.meta.url).href, of = tone => set
 
 // ---- letters worked out here
 const FACE = 'Playpen', CAP = 60, CW = 128, CH = 128
+const MOST = 256, MORE = '•ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÑÒÓÔÕÖØÙÚÛÜÝŒŠŽÐÞŁ%#$€£*=_;[]~<>½°+@&'          // drawn along with the first one needed, as each drawing takes a moment. Past MOST a letter is shown as a dot
 function ownGlyphs(chars) {
-  const all = [...new Set([...(own?.chars || []), ...chars])], cols = 16, rows = Math.max(4, 2 ** Math.ceil(Math.log2(Math.ceil(all.length / cols)))), w = cols * CW, h = rows * CH, cv = Object.assign(document.createElement('canvas'), { width: w, height: h }), c = cv.getContext('2d', { willReadFrequently: true }), fat = style === 'cutouts' ? 1 : 5
+  const all = [...new Set(['•', ...(own?.chars || []), ...chars, ...own ? [] : MORE])].slice(0, MOST), cols = 16, rows = Math.max(4, 2 ** Math.ceil(Math.log2(Math.ceil(all.length / cols)))), w = cols * CW, h = rows * CH, cv = Object.assign(document.createElement('canvas'), { width: w, height: h }), c = cv.getContext('2d', { willReadFrequently: true }), fat = style === 'cutouts' ? 1 : 5
   c.fillStyle = c.strokeStyle = '#fff'; c.lineJoin = c.lineCap = 'round'; c.lineWidth = fat; c.textBaseline = 'alphabetic'; c.font = `800 ${CAP / .70}px ${FACE}, "Trebuchet MS", sans-serif`; const g = new Map()
   all.forEach((ch, i) => { const x = i % cols * CW, y = (i / cols | 0) * CH, adv = c.measureText(ch).width; c.save(); c.beginPath(); c.rect(x + 1, y + 1, CW - 2, CH - 2); c.clip(); c.fillText(ch, x + 20, y + 86); c.strokeText(ch, x + 20, y + 86); c.restore(); g.set(ch, [{ uv: [x / w, y / h, (x + CW) / w, (y + CH) / h], x: -20 / CAP, y: -(86 - CAP) / CAP, w: CW / CAP, h: CH / CAP, adv: (adv + fat * .6) / CAP }]) })
   const d = c.getImageData(0, 0, w, h).data, m = new Float32Array(w * h); for (let i = 0; i < m.length; i++) m[i] = d[i * 4 + 3] / 255
   const r = relief(m, w, h, { round: style === 'cutouts' ? 4 : 9, flat: style === 'cutouts' ? .1 : .2, colour: [1, .965, .90], drop: 7 }); for (let i = 0; i < w * h; i++) r.cast[i * 4 + 1] = 255 * Math.min(1, Math.max(0, (i % w % CW - 14) / (CW - 40)))
   if (own) G.drop(own.ink, own.cast); const up = b => G.texture(w, h, { from: new ImageData(b, w, h), mips: true }); own = { own: true, chars: all, glyphs: g, ink: up(r.ink), cast: up(r.cast) }
 }
-const need = (s, a) => { const miss = [...s].filter(ch => ch !== ' ' && !a?.glyphs.has(ch) && !own?.glyphs.has(ch)); if (miss.length) ownGlyphs(own || a ? miss : [...'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,\'&@+/-:?!()"', ...miss]) }
+const need = (s, a) => { const miss = [...s].filter(ch => ch !== ' ' && !a?.glyphs.has(ch) && !own?.glyphs.has(ch)); if (miss.length && !(own?.chars.length >= MOST)) ownGlyphs(own || a ? miss : [...'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,\'&@+/-:?!()"', ...miss]) }
 // the letters of a text one after another: [set, drawing, where it starts], and the whole width
 function run(text, tone) {
   const s = spell(text), a = of(tone); need(s, a); let x = 0, was = null; const out = [], at = [0], used = {}
-  ;[...s].forEach((ch, i) => { if (ch === ' ') { const p = was?.baked && a.pairs?.[was.ch]?.[' ']; x = p ? was.x + p : x + (a?.space ?? .42); was = null; at.push(x); return } const all = a?.glyphs.get(ch), k = used[ch] = (used[ch] ?? Math.floor(rnd(s.length + ch.charCodeAt(0)) * 7)) + 1, g = all ? all[k % all.length] : own.glyphs.get(ch)[0]; if (was && all) { const p = a.pairs?.[was.ch]?.[ch]; if (p != null && was.baked) x = was.x + p } out.push([all ? a : own, g, x, i]); was = { ch, x, baked: !!all }; x += g.adv; at.push(x) }); return { out, at, w: x, s }
+  ;[...s].forEach((ch, i) => { if (ch === ' ') { const p = was?.baked && a.pairs?.[was.ch]?.[' ']; x = p ? was.x + p : x + (a?.space ?? .42); was = null; at.push(x); return } const all = a?.glyphs.get(ch), k = used[ch] = (used[ch] ?? Math.floor(rnd(s.length + ch.charCodeAt(0)) * 7)) + 1, g = all ? all[k % all.length] : (own.glyphs.get(ch) || own.glyphs.get('•'))[0]; if (was && all) { const p = a.pairs?.[was.ch]?.[ch]; if (p != null && was.baked) x = was.x + p } out.push([all ? a : own, g, x, i]); was = { ch, x, baked: !!all }; x += g.adv; at.push(x) }); return { out, at, w: x, s }
 }
 
 export async function open(gfx, name) {
@@ -56,7 +57,7 @@ function timed(e, w, h) {
   const d = new Float32Array(W * H * 4); for (let i = 0; i < m.length; i++) d[i * 4] = Math.min(m[i], 1); const t = G.texture(W, H, { half: true }); G.gl.bindTexture(G.gl.TEXTURE_2D, t); G.gl.texSubImage2D(G.gl.TEXTURE_2D, 0, 0, 0, W, H, G.gl.RGBA, G.gl.FLOAT, d); return t
 }
 export function measure(text, tone) { const l = lines.get(tone + spell(text)); return l ? l.adv : run(text, tone).w }
-export const stops = text => run(text, 'brown').at                                   // where each letter starts, for the mark that shows where typing goes
+export const stops = text => { const { at } = run(text, 'brown'), out = [0]; let k = 0; for (const ch of text) { k += [...spell(ch)].length; for (let i = 0; i < ch.length; i++) out.push(at[k]) } return out }                                  // where each letter starts, for the mark that shows where typing goes
 export function pieces(text, tone) {
   const l = lines.get(tone + spell(text)); if (l) return l.pieces; const { out, s } = run(text, tone), n = out.length || 1
   // no two letters sit quite alike: a little turned, raised and larger or smaller, the same each time for the same text

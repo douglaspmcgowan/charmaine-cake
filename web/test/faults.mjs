@@ -29,6 +29,12 @@ const FAULTS = [
   ['a cake that cannot turn loses the keyboard', 'web/js/main.js', 'if (here) t.tabIndex = -1, t.focus({ preventScroll: true })', '', 'b'],
   ['a cake without its pictures from round it is still said to turn', 'web/js/main.js', 'if (!on && page === pg) canTurn(t, false)', '', 'b'],
   ['the drawing lost during the opening is an error', 'web/js/main.js', 'if (!stage) return; skipping = null;', '', 'b'],
+  ['a phone number written another way is refused', 'web/js/order.js', "s.replace(/\\P{Nd}/gu, '').length >= 7", '/^[0-9 ]{7,}$/.test(s)', 'e'],
+  ['loading again loses the place', 'web/js/address.js', "from = seen.get(here())", '', 'e'],
+  ['a second tap presses the new page', 'web/js/main.js', '< 350', '< 0', 'e'],
+  ['a failed opening leaves the page blank', 'web/js/main.js', 'skipping = null; broken(); return }', 'return }', 'e'],
+  ['every new letter is worked out alone', 'web/js/words.js', '...own ? [] : MORE', '', 'e'],
+  ['long nonsense holds up the place problems are told', 'web/deploy/api/problem.js', '.slice(0, n * 3)', '', 'parts'],
   ['a box of no width breaks its words into letters', 'web/js/words.js', 'if (!(max > 0)) return [word];', '', 'd'],
   ['the opening cannot be skipped', 'web/js/main.js', "if (skip()) return; if (e.button", 'if (e.button', 'pages'],
 ]

@@ -1,6 +1,6 @@
 # Spec
 
-What the site has to do. The last column is the check that covers it: `site` is `web/test/site.mjs`, `live a` to `live d` are the parts of `web/test/live.mjs`, `parts` is `web/test/parts.mjs`. `npm test` runs them all.
+What the site has to do. The last column is the check that covers it: `site` is `web/test/site.mjs`, `live a` to `live e` are the parts of `web/test/live.mjs`, `parts` is `web/test/parts.mjs`. `npm test` runs them all.
 
 ## Flows
 

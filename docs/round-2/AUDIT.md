@@ -125,3 +125,22 @@ A reader without edit tools read the repairs above against the spec. What it fou
 | The planted faults did not cover the new rules, and a check that could not run at all counted as noticing one | Twelve more faults, 28 in all; a check that cannot run counts as a miss |
 
 The spec was changed twice today to say what the site does, not the other way round: an order needs scripts (R10), and Undo ends when the page is loaded again (R13). Douglas has not yet been asked about either.
+
+## The whole site read for faults, 25 December
+
+A reader went through all the code for faults a visitor could meet. Each was seen to fail in a check (`live e`, `parts`) and then repaired:
+
+| Found | Now |
+|---|---|
+| The home page stayed blank when the list of films did not load, or anything in the opening failed | The page is shown, plain if need be |
+| Phone numbers with long dashes, slashes, an extension or a word beside them were refused | Seven digits or an email are enough, however written |
+| The second tap of a double tap pressed whatever the new page had there | It does nothing |
+| Loading the page again, or coming back from another site, opened the top | It opens where it was left |
+| A long report of nonsense held the place problems are told for 20 seconds, and other sites could write there | It is cut first, and other sites are refused |
+| A cake picture that did not come was asked for at every move of the page | It is asked for again after four seconds |
+| Each new accent or sign typed stopped the page while the letters were drawn again, and a long text in another script could need a sheet too big for a phone | One drawing covers them, with a limit |
+| The keyboard lost its place when there was no earlier month, and Alt with an arrow did not go back | Both work |
+| Two windows of the site overwrote each other's answers; strange saved answers broke the order | Neither happens |
+| `?made=constructor` stopped the site; an address with more after a cake opened that cake | The first is ignored, the second is not found |
+
+When a browser refuses to save, an order is kept only until the page is closed, and the site does not say so.

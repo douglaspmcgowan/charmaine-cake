@@ -61,6 +61,6 @@ const parts = () => ({ name: 'parts', title: 'Parts', html: `${top('cakes')}${bi
 
 export function pageFor(hash) {
   const p = hash.replace(/^#?\/?/, '').replace(/[?#].*$/, '').split('/').filter(Boolean)
-  if (!p.length) return home(); if (p[0] === 'cakes') return p[1] === 'for' ? p[3] ? cake(p[3], p[2]) : cakes(p[2]) : p[1] ? cake(p[1]) : cakes(); if (p[0] === 'order' && (!p[1] || STEPS.includes(p[1]))) return orderPage(p[1]); if (p[0] === 'privacy') return privacy(); if (p[0] === 'parts' && globalThis.document && !document.documentElement.dataset.real) return parts(); return lost()
+  if (!p.length) return home(); if (p.length > ({ cakes: p[1] === 'for' ? 4 : 2, order: 2 }[p[0]] || 1)) return lost(); if (p[0] === 'cakes') return p[1] === 'for' ? p[3] ? cake(p[3], p[2]) : cakes(p[2]) : p[1] ? cake(p[1]) : cakes(); if (p[0] === 'order' && (!p[1] || STEPS.includes(p[1]))) return orderPage(p[1]); if (p[0] === 'privacy') return privacy(); if (p[0] === 'parts' && globalThis.document && !document.documentElement.dataset.real) return parts(); return lost()
 }
 export const every = () => ['#/', '#/cakes', ...GROUPS.map(g => '#/cakes/for/' + slug(g)), ...CAKES.map(c => '#/cakes/' + c.slug), '#/order', '#/privacy']          // the addresses a search engine should know
