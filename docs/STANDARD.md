@@ -1,6 +1,6 @@
 # How the site meets the app standard
 
-The standard is `app-standard` of the harness, with the profile in `.agents/app-profile.json`. 139 items: 90 met, 14 partly, 11 exceptions, 24 that do not apply. `site`, `live` and `parts` are the checks in `web/test`.
+The standard is `app-standard` of the harness, with the profile in `.agents/app-profile.json`. 139 items: 93 met, 13 partly, 9 exceptions, 24 that do not apply. `site`, `live` and `parts` are the checks in `web/test`.
 
 ## Exceptions
 
@@ -12,9 +12,7 @@ The standard is `app-standard` of the harness, with the profile in `.agents/app-
 | B12.2 | A newcomer can find guidance toward the first result when they look for it, without a forced tour. | No guidance page: the site was asked to explain nothing that can be seen |
 | B14.6 | Dark and light themes are equal: every screen meets B7.2 and B7.3 contrast in both, has no light-only surface, image or chart, and sets color-scheme. | One theme: the page is a sheet of pink icing |
 | B16.2 | Every screen offers a route to send feedback, and a sent message reaches the owner. | Waits for her email or phone (`ORDER` in settings.js), which puts a way to write to her on every page |
-| EN1.6 | No test sleeps for a fixed time: it waits on a condition, and code that reads the time takes an injected or fake clock. | Some waits in `site` and `live` are short fixed ones; the icing itself is stepped by a held clock |
 | EN1.12 | Interface tests find elements by role, label or visible text, as a person or screen reader would, never by CSS class or internal structure. | Some checks find things by class, because the icing is drawn from those |
-| EN3.2 | A dependency-update tool and a known-vulnerability scan run on a schedule or before each merge, and each alert is fixed or dismissed with a recorded reason. | `npm audit` before going live, not on a schedule. The two packages are for checks only; the site itself uses none |
 | LB3.1 | A detail view shows every field with its label, and an empty field reads Not set. | A cake shows its occasion, year and details without labels, as asked: no needless words |
 | FF1.5 | Before the first step of a multi-step task, the app says what the task is for, what to have ready, how long it takes and what it costs. | What it costs and how long it takes are not known yet |
 
@@ -25,7 +23,6 @@ The standard is `app-standard` of the harness, with the profile in `.agents/app-
 | B1.2 | A fresh judge finds the app does what PRODUCT.md, SPEC.md and Douglas's asks say. | Checked by the builder against docs/INTENT.md and by a separate reader of the code, whose findings are fixed. Douglas has yet to judge https://charmaines-cakes.vercel.app |
 | B12.4 | Each core flow has had a task-based usability pass with the time taken and the steps where the tester hesitated or erred, and each of those steps is fixed or logged. | A tester that had not seen the site or its code tried five tasks at phone size in fondant; a second began the same at computer size in frosting, and the builder finished its keyboard order (`docs/round-2/AUDIT.md`). What stopped them is fixed. Still to do: a person |
 | EN1.5 | A bug fix first states the weakness it showed as a spec, and lands with a test of that spec that fails on the code before the fix and passes after it. | Since December 25 |
-| EN1.9 | Each change runs the tests it reaches, with a fallback that runs everything when selection cannot tell, and that run finishes within 5 minutes on the developer machine; the full suite runs on a schedule. | `node web/test/all.mjs quick` runs in under 5 minutes; everything takes longer here |
 | EN1.14 | Each spec keeps only the tests that each catch a break the others miss: a test that catches nothing new when its spec's code is broken on purpose is merged into another or cut, and a spec row added to justify a test names the ruling or user-visible behaviour it protects. | Sixteen rules are broken on purpose by `web/test/faults.mjs`; checks that overlap have not been cut |
 | EN2.1 | Every change is reviewed before it merges, by a person or a separate reviewing agent, and approved when it improves the code's health. | Two separate readers checked the code, the second on December 25; what they found is fixed, with checks |
 | EN6.1 | When an agent builds a change, the tests that define it are committed, and seen failing, before the implementation, and the implementing agent's brief marks those test paths read-only. | Checks were written with the code, not before it |
@@ -160,3 +157,6 @@ The standard is `app-standard` of the harness, with the profile in `.agents/app-
 | LB5.3 | Importing an item that duplicates an existing one asks to skip, replace or keep both. | No import |
 | FF3.2 | The submit control sends one request, and it is disabled with a busy state until that request finishes. | The site sends nothing itself |
 | FF3.3 | The confirmation gives a reference the person can keep and repeats the answers that were sent. | The site receives no order, so it has no number to give; Copied. is confirmed on the page |
+| EN1.6 | No test sleeps for a fixed time: it waits on a condition, and code that reads the time takes an injected or fake clock. | The checks wait for what they need to see (`web/test/wait.mjs`), with a deadline. `look` and `speed` are tools for a person, not checks |
+| EN1.9 | Each change runs the tests it reaches, with a fallback that runs everything when selection cannot tell, and that run finishes within 5 minutes on the developer machine; the full suite runs on a schedule. | `npm test` runs everything in about two minutes; `quick` runs less. `.github/workflows/checks.yml` runs everything on each pull request, and weekly once it is on the main branch |
+| EN3.2 | A dependency-update tool and a known-vulnerability scan run on a schedule or before each merge, and each alert is fixed or dismissed with a recorded reason. | `npm audit` runs on each pull request, and weekly once on the main branch; Dependabot proposes updates from then too |
