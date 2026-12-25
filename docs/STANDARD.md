@@ -38,6 +38,9 @@ The standard is `app-standard` of the harness, with the profile in `.agents/app-
 
 | Item | Asks | Here |
 |---|---|---|
+| EN1.6 | No test sleeps for a fixed time: it waits on a condition, and code that reads the time takes an injected or fake clock. | The checks wait for what they need to see (`web/test/wait.mjs`), with a deadline. `look` and `speed` are tools for a person, not checks |
+| EN1.9 | Each change runs the tests it reaches, with a fallback that runs everything when selection cannot tell, and that run finishes within 5 minutes on the developer machine; the full suite runs on a schedule. | `npm test` runs everything in about two minutes; `quick` runs less. `.github/workflows/checks.yml` runs everything on each pull request, and weekly once it is on the main branch |
+| EN3.2 | A dependency-update tool and a known-vulnerability scan run on a schedule or before each merge, and each alert is fixed or dismissed with a recorded reason. | `npm audit` runs on each pull request, and weekly once on the main branch; Dependabot proposes updates from then too |
 | EN1.8 | A test that fails and then passes on rerun is reported as flaky, never as a pass, and is fixed or quarantined with an owner and a date. | `npm test` runs a failed step once more; if it then passes it is named unsteady and the run still fails |
 | EN6.6 | A test an agent wrote is kept only if it passes on repeated runs and fails when the code it covers is broken on purpose (a seeded fault or mutant). | `node web/test/faults.mjs` breaks 16 rules one at a time in a copy; all 16 are noticed. The first run missed one, content cut off on a small phone, which led to a better check and two repairs |
 | B1.1 | Every core flow named in SPEC.md runs end to end. | `npm test` |
@@ -157,6 +160,3 @@ The standard is `app-standard` of the harness, with the profile in `.agents/app-
 | LB5.3 | Importing an item that duplicates an existing one asks to skip, replace or keep both. | No import |
 | FF3.2 | The submit control sends one request, and it is disabled with a busy state until that request finishes. | The site sends nothing itself |
 | FF3.3 | The confirmation gives a reference the person can keep and repeats the answers that were sent. | The site receives no order, so it has no number to give; Copied. is confirmed on the page |
-| EN1.6 | No test sleeps for a fixed time: it waits on a condition, and code that reads the time takes an injected or fake clock. | The checks wait for what they need to see (`web/test/wait.mjs`), with a deadline. `look` and `speed` are tools for a person, not checks |
-| EN1.9 | Each change runs the tests it reaches, with a fallback that runs everything when selection cannot tell, and that run finishes within 5 minutes on the developer machine; the full suite runs on a schedule. | `npm test` runs everything in about two minutes; `quick` runs less. `.github/workflows/checks.yml` runs everything on each pull request, and weekly once it is on the main branch |
-| EN3.2 | A dependency-update tool and a known-vulnerability scan run on a schedule or before each merge, and each alert is fixed or dismissed with a recorded reason. | `npm audit` runs on each pull request, and weekly once on the main branch; Dependabot proposes updates from then too |
