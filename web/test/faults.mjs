@@ -5,6 +5,7 @@ const root = fileURLToPath(new URL('../../', import.meta.url)), only = process.a
 const FAULTS = [
   ['a button made by hand', 'web/js/pages.js', /$/, "\nexport const stray = '<button>x</button>'\n", 'parts'],
   ['typing is lost when the icing comes', 'web/js/main.js', "if (first && set === location.href) set = null; else main", 'main', 'b'],
+  ['an older answer wins over what was just typed', 'web/js/main.js', 'else if (i.value !== v) {', 'else if (!i.value) {', 'b'],
   ['going back forgets the place', 'web/js/address.js', /scrolled = \(y/, 'scrolled = (_, y = 0', 'b'],
   ['an unfinished order can be sent', 'web/js/order.js', "STEPS.slice(0, -1).find(s => missing[s]().length)                ", 'undefined                ', 'b'],
   ['Start again keeps the old order', 'web/js/main.js', 'order.clear(); visit', 'visit', 'b'],

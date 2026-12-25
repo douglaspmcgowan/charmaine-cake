@@ -58,6 +58,7 @@ A tester with no knowledge of the site or its code tried five tasks at phone siz
 It also thought a reload lost the answers. It does not (`live b`); a new private window does.
 
 - Fixed: the shadow of a cake held high was cut off in a straight line.
+- Fixed, found by a second reader of the code: for a returning visitor an older saved name won over what they had just typed, and typing in one field cleared the message under the other.
 - Fixed: a page opened from a scrolled list was finished a tenth of a second late.
 
 ## What still looks computer made

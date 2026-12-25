@@ -98,7 +98,8 @@ document.addEventListener('click', e => {
 })
 const refresh = () => { if (stage) layout() }
 // what is missing, said under its own field where there is more than one, and gone to
-function wrong(list) { const all = list || []; let changed = false; for (const p of main.querySelectorAll('[data-wrong]')) { const t = all.filter(([id]) => !p.dataset.wrong || p.dataset.wrong === id).map(m => m[1]).join(' '); if ((p.dataset.is || '') === t) continue; p.dataset.is = t; p.innerHTML = t && w(t); changed = true } if (!changed) return
+let amiss = []
+function wrong(list) { const all = amiss = list || []; let changed = false; for (const p of main.querySelectorAll('[data-wrong]')) { const t = all.filter(([id]) => !p.dataset.wrong || p.dataset.wrong === id).map(m => m[1]).join(' '); if ((p.dataset.is || '') === t) continue; p.dataset.is = t; p.innerHTML = t && w(t); changed = true } if (!changed) return
   for (const i of main.querySelectorAll('input,textarea')) { const bad = all.some(([id]) => id === i.id || id === i.name); if (bad) i.setAttribute('aria-invalid', 'true'); else i.removeAttribute('aria-invalid') } refresh() }
 const say = t => { const p = $('[data-done]'); p.innerHTML = '<span data-words="brown"></span>'; p.firstChild.textContent = t; refresh() }
 async function send(way) {
@@ -108,7 +109,7 @@ async function send(way) {
 }
 document.addEventListener('submit', e => { e.preventDefault(); const s = page.step; if (!s || s === 'summary') return; const m = missing[s](); if (m.length) { wrong(m); ({ occasion: main.querySelector('[name=occasion]'), date: main.querySelector('[data-day][tabindex="0"]') }[m[0][0]] || $('#' + m[0][0]))?.focus(); return } visit('#/order/' + next(s)) })
 document.addEventListener('change', e => { if (e.target.name !== 'occasion') return; order.set({ occasion: e.target.value }); wrong(); for (const l of main.querySelectorAll('.kind .choice')) { const on = l.parentNode.contains(e.target); if (on) l.dataset.button = ''; else delete l.dataset.button } refresh() })
-document.addEventListener('input', e => { const { name: n } = e.target; if (n === 'people') e.target.value = e.target.value.replace(/\D/g, ''); if (n && n !== 'occasion') { order.set({ [n]: e.target.value }); wrong() } refresh() })
+document.addEventListener('input', e => { const { name: n } = e.target; if (n === 'people') e.target.value = e.target.value.replace(/\D/g, ''); if (n && n !== 'occasion') { order.set({ [n]: e.target.value }); wrong(amiss.filter(([id]) => id !== n)) } refresh() })
 document.addEventListener('keyup', e => /^(Arrow|Home|End)/.test(e.key) && e.target.matches?.('[data-field]') && refresh())                     // not every browser says when the place in a field moves
 document.addEventListener('selectionchange', () => document.activeElement?.matches?.('[data-field]') && refresh())
 document.addEventListener('focusin', () => { if (stage) { const f = document.activeElement; if (f?.matches('[data-field]')) refresh(); ring() } }); document.addEventListener('focusout', () => setTimeout(refresh, 0))
@@ -160,9 +161,9 @@ async function opening() {
 // An inner page can be read and used before its icing is there. It is set out once, with the answers so far, and is not replaced when the icing comes, so nobody loses their place in a field.
 let set = null
 function setOut() {
-  const was = [...main.querySelectorAll('input,textarea')].filter(i => i.type === 'radio' ? i.checked : i.value).map(i => [i.type === 'radio' ? `[value="${i.value}"]` : '#' + i.id, i.value]), f = document.activeElement, at = main.contains(f) && f.id
+  const was = [...main.querySelectorAll('input,textarea')].filter(i => i.type === 'radio' ? i.checked : i.value).map(i => [i.type === 'radio' ? `input[name="${i.name}"][value="${i.value}"]` : `[name="${i.name}"]`, i.value]), f = document.activeElement, at = main.contains(f) && f.id
   main.innerHTML = link(page.html); set = location.href
-  for (const [q, v] of was) { const i = $(q); if (!i) continue; if (i.type === 'radio') { i.checked = true; i.dispatchEvent(new Event('change', { bubbles: true })) } else if (!i.value) { i.value = v; i.dispatchEvent(new Event('input', { bubbles: true })) } }
+  for (const [q, v] of was) { const i = $(q); if (!i) continue; if (i.type === 'radio') { i.checked = true; i.dispatchEvent(new Event('change', { bubbles: true })) } else if (i.value !== v) { i.value = v; i.dispatchEvent(new Event('input', { bubbles: true })) } }
   if (at) $('#' + at)?.focus({ preventScroll: true })
 }
 async function begin() {
