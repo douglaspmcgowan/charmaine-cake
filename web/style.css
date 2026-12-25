@@ -15,7 +15,7 @@ main{position:relative;max-width:1180px;margin:0 auto;padding:0 20px 56px;min-he
 .iced :focus,.iced :focus-visible{outline:none}
 .iced input,.iced textarea{color:transparent;caret-color:transparent;-webkit-text-fill-color:transparent;-webkit-user-select:text;user-select:text}.iced ::selection{background:var(--rubbed);color:transparent}
 h1{outline:none}
-.wait main{opacity:0}.wait,.soon{background:var(--icing)}.soon [data-words]{overflow:hidden;line-height:1.1}.soon main{color:var(--chocolate)!important;animation:seen .15s .9s both}.soon [data-words]{text-transform:uppercase}@keyframes seen{from{opacity:0}}.iced:not(.soon) [data-cake]{background-image:none!important}
+.wait main{opacity:0}.wait,.soon{background:var(--icing)}.soon [data-words]{overflow:hidden;line-height:1.1}.soon main{color:var(--chocolate)!important;animation:seen .01s .9s both}.soon [data-words]{text-transform:uppercase}@keyframes seen{from{visibility:hidden}}.iced:not(.soon) [data-cake]{background-image:none!important}
 @media(forced-colors:active){.iced main{color:CanvasText}.iced #icing{display:none}.iced input,.iced textarea{color:CanvasText;-webkit-text-fill-color:CanvasText;caret-color:auto;border:1px solid}.iced :focus-visible{outline:2px solid}}
 @media(prefers-contrast:more){.iced main{color:var(--dark)}.iced #icing{opacity:.45}}
 
