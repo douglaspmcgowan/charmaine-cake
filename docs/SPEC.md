@@ -1,0 +1,35 @@
+# Spec
+
+What the site has to do. The last column is the check that covers it: `site` is `web/test/site.mjs`, `live a` to `live d` are the parts of `web/test/live.mjs`, `parts` is `web/test/parts.mjs`. `npm test` runs them all.
+
+## Flows
+
+| | A visitor can | Check |
+|---|---|---|
+| F1 | open the site, see the cake put together, and go to the cakes; one tap skips to the finished page | site |
+| F2 | see all the cakes or those for one occasion, with how many there are | site, live b |
+| F3 | open a cake, turn it round by hand or with the arrow keys, and go to the next one without returning to the list | site, live b |
+| F4 | start an order from a cake, which fills in the occasion | live b |
+| F5 | answer the order one question at a time, by touch or keyboard alone | site |
+| F6 | see every answer on one page, change any of them and come back to it | live b |
+| F7 | copy the order, share it, or send it once there is an address to send it to | site, live b |
+
+## Rules
+
+| | Always true | Check |
+|---|---|---|
+| R1 | Every page has its own address and title, opens directly, and going back returns to the same place on the page | live a, live b |
+| R2 | A wrong address answers 404 with a way on | live a |
+| R3 | What was typed is still there after a reload | live b |
+| R4 | A missing answer is named next to the form in one sentence; with several, each leads to its field | live b |
+| R5 | Everything works with the keyboard, and the icing shows where it is | site |
+| R6 | No accessibility faults under WCAG 2.2 AA, iced and plain | live c |
+| R7 | Nothing is cut off from 320 to 1440 pixels wide, when a phone is turned, or with wider letter and line spacing | site, live c |
+| R8 | Nothing to press is smaller than 44 pixels | site |
+| R9 | With reduced motion everything is there at once | site |
+| R10 | Without WebGL2, without scripts or when something breaks, the same pages are readable and usable | site, live d |
+| R11 | A fault is reported with the page and the release, never with what the visitor typed | live d |
+| R12 | Answers are not in any address and leave the browser only by the visitor's own hand | live b |
+| R13 | Start again can be undone until something new is answered | live b |
+| R14 | Every control comes from `web/js/parts.js`, and every part is shown at `#/parts` | parts |
+| R15 | Both looks, fondant and frosting, do all of the above | site |

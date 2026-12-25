@@ -1,7 +1,8 @@
 /* style.css: places only. What things look like is icing, drawn on the canvas from these places. Without WebGL2 the same page is read as plain text on pink. */
 @font-face{font-family:Playpen;src:url(./assets/fonts/playpen.woff2) format('woff2');font-weight:100 800;font-display:block}
+:root{color-scheme:light;--icing:#f0a3b1;--chocolate:#4e1f10;--dark:#3d1a10;--lemon:#f3c23c;--pale:#fbe3e6;--paper:#f2ede6;--rubbed:rgb(78 31 16/.16)}      /* every colour of the plain page. The colours of the icing itself are baked in assets/ */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{background:#f2ede6;color:#4e1f10;font:700 18px/1.5 Playpen,"Trebuchet MS",sans-serif;-webkit-text-size-adjust:100%;overflow-x:clip}
+html{background:var(--paper);color:var(--chocolate);font:700 18px/1.5 Playpen,"Trebuchet MS",sans-serif;-webkit-text-size-adjust:100%;overflow-x:clip}
 body{margin:0;min-height:100svh;touch-action:pan-y pinch-zoom;overflow-x:clip}
 h1,h2,p,ul,dl,dd,dt{margin:0;padding:0;font:inherit}ul{list-style:none}
 a{color:inherit;text-decoration:none;-webkit-touch-callout:none;-webkit-user-drag:none}
@@ -9,13 +10,13 @@ button,input,textarea{font:inherit;color:inherit;background:none;border:0;border
 #icing{position:fixed;inset:0;width:100%;height:100vh;height:100lvh;display:none;pointer-events:none}
 main{position:relative;max-width:1180px;margin:0 auto;padding:0 20px 56px;min-height:100svh}
 [data-words]{display:block}[data-fit]{white-space:nowrap}
-.drawn{background:#f0a3b1}.iced #icing{display:block}.iced:not(.drawn) #icing{visibility:hidden}
+.drawn{background:var(--icing)}.iced #icing{display:block}.iced:not(.drawn) #icing{visibility:hidden}
 .iced main{color:transparent;-webkit-user-select:none;user-select:none}.iced [data-words]{overflow:hidden;line-height:1.1}
 .iced :focus,.iced :focus-visible{outline:none}
-.iced input,.iced textarea{color:transparent;caret-color:transparent;-webkit-text-fill-color:transparent;-webkit-user-select:text;user-select:text}.iced ::selection{background:rgb(78 31 16/.16);color:transparent}
+.iced input,.iced textarea{color:transparent;caret-color:transparent;-webkit-text-fill-color:transparent;-webkit-user-select:text;user-select:text}.iced ::selection{background:var(--rubbed);color:transparent}
 h1{outline:none}
-.wait main{opacity:0}.wait,.soon{background:#f0a3b1}.soon [data-words]{overflow:hidden;line-height:1.1}.soon main{color:#4e1f10!important;animation:seen .15s .9s both}.soon [data-words]{text-transform:uppercase}@keyframes seen{from{opacity:0}}.iced:not(.soon) [data-cake]{background-image:none!important}
-@media(prefers-contrast:more){.iced main{color:#3d1a10}.iced #icing{opacity:.45}}
+.wait main{opacity:0}.wait,.soon{background:var(--icing)}.soon [data-words]{overflow:hidden;line-height:1.1}.soon main{color:var(--chocolate)!important;animation:seen .15s .9s both}.soon [data-words]{text-transform:uppercase}@keyframes seen{from{opacity:0}}.iced:not(.soon) [data-cake]{background-image:none!important}
+@media(prefers-contrast:more){.iced main{color:var(--dark)}.iced #icing{opacity:.45}}
 
 .top{display:flex;justify-content:space-between;align-items:center;padding-top:8px;margin:0 -8px}.top>span{display:flex}
 .quiet{display:inline-flex;align-items:center;justify-content:center;min-height:48px;min-width:44px;padding:0 10px;font-size:18px;text-align:center}
@@ -35,7 +36,7 @@ h1{outline:none}
 .wide .home .button{left:calc(var(--x)*1px + 3.36*var(--k)*1px);top:calc(var(--y)*1px + 3.98*var(--k)*1px);width:calc(2.68*var(--k)*1px);height:calc(.74*var(--k)*1px);font-size:calc(.36*var(--k)*1px)}.wide .home .quiet{left:calc(var(--x)*1px + 3.36*var(--k)*1px);top:calc(var(--y)*1px + 4.82*var(--k)*1px);width:calc(2.68*var(--k)*1px)}
 .wide .home .crown{left:calc(var(--x)*1px + 7.3*var(--k)*1px);top:calc(var(--y)*1px + 1.4*var(--k)*1px)}
 
-.choices{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 4px;margin:8px 0 30px}
+.choices{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:8px 0 30px}
 .choice{display:flex;align-items:center;justify-content:center;min-height:44px;min-width:52px;padding:0 10px;font-size:16.5px}
 .cakes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px 14px;margin:0 -6px}
 .cakes li{translate:calc(var(--dx)*4px) calc(var(--dy)*9px)}.cakes a{display:block}.cakes .cake{display:block;aspect-ratio:1;margin:0 4px;scale:var(--s)}.cakes .name{font-size:16px;text-align:center;margin-top:12px}
@@ -63,6 +64,7 @@ h1{outline:none}
 .foot{display:flex;justify-content:center;gap:12px;margin-top:64px}.foot .quiet{font-size:15px}
 .read{max-width:560px;margin:0 auto;font-size:17px}.read h2{font-size:23px;margin:34px 0 8px}
 @media(min-width:900px){.order.with{max-width:980px;display:grid;grid-template-columns:1.05fr 1fr;column-gap:64px;align-items:start}.order.with .stand{display:block;width:min(100%,64vh);margin:3vh auto 0;position:sticky;top:3vh}.order.with .like .cake{display:none}.order.at-occasion{max-width:900px}.kinds{gap:22px 0}.kinds li{width:25%;translate:calc(var(--dx)*9px) calc(var(--dy)*12px)}.choice.wide{font-size:21px;min-height:54px;padding:0 16px}}
+.parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:34px 26px;margin-top:24px}.parts h2{font-size:15px;margin-bottom:20px}.parts .cake{display:block;width:180px;aspect-ratio:1}.parts .button{margin:0}.parts .big{margin:0;text-align:left;font-size:44px}.parts .wrong{justify-items:start;margin:0;text-align:left}.parts .choice{display:inline-flex}
 /* wide screens are a layout of their own: the room is used, not left empty. --z grows with the window and scales every size below. */
 :root{--z:1}
 @media(min-width:1100px){:root{--z:1.2}main{max-width:none;padding:0 4vw 5vw}.cakes{grid-template-columns:repeat(5,minmax(0,1fr))}.one-cake{max-width:calc(1180px*var(--z));margin-inline:auto}}
@@ -73,7 +75,7 @@ h1{outline:none}
 .top .quiet{font-size:calc(16.5px*var(--z))}.quiet{font-size:calc(18px*var(--z));min-height:calc(48px*var(--z))}.top{padding-top:calc(8px*var(--z))}
 .button{min-height:calc(66px*var(--z));padding:0 calc(28px*var(--z));font-size:calc(25px*var(--z))}
 .big{font-size:calc(64px*var(--z))}.one-cake .big{font-size:calc(54px*var(--z))}.wrong,.done{font-size:calc(16px*var(--z))}
-.choices{gap:calc(4px*var(--z))}.choice{font-size:calc(16.5px*var(--z));min-height:calc(44px*var(--z));padding:0 calc(10px*var(--z))}
+.choices{gap:calc(8px*var(--z))}.choice{font-size:calc(16.5px*var(--z));min-height:calc(44px*var(--z));padding:0 calc(10px*var(--z))}
 .cakes .name{font-size:calc(19px*var(--z))}
 .about{font-size:calc(20px*var(--z))}.about .details{font-size:calc(17px*var(--z))}
 .order{max-width:calc(470px*var(--z))}.order.with{max-width:calc(980px*var(--z))}.order.at-occasion{max-width:min(calc(960px*var(--z)),88vw)}.where,.note{font-size:calc(16px*var(--z))}.read{max-width:calc(600px*var(--z));font-size:calc(17px*var(--z))}.read h2{font-size:calc(23px*var(--z))}.foot .quiet{font-size:calc(15px*var(--z))}.wrong .quiet,.summary .quiet{font-size:calc(16px*var(--z))}
@@ -84,6 +86,9 @@ h1{outline:none}
 .like .cake{width:calc(170px*var(--z));height:calc(170px*var(--z))}.like{font-size:calc(18px*var(--z))}.summary dt{font-size:calc(16px*var(--z))}.summary dd{font-size:calc(20px*var(--z))}
 
 }
-html:not(.iced) .button,html:not(.iced) [aria-pressed=true],html:not(.iced) [aria-current=true]{background:#f3c23c}html:not(.iced) .field{background:#fbe3e6}html:not(.iced) .home,html:not(.iced) .home>*{position:static;width:auto;height:auto;text-align:center}html:not(.iced) .big,html:not(.iced) .home h1{color:#4e1f10}html:not(.iced) .home h1 span{font-size:48px!important}html:not(.iced) .home .button{width:fit-content;min-height:60px;padding:0 28px;font-size:24px;margin:24px auto}
+html:not(.iced) .button,html:not(.iced) [aria-pressed=true],html:not(.iced) [aria-current=true]{background:var(--lemon)}html:not(.iced) .field{background:var(--pale)}html:not(.iced) .home,html:not(.iced) .home>*{position:static;width:auto;height:auto;text-align:center}html:not(.iced) .big,html:not(.iced) .home h1{color:var(--chocolate)}html:not(.iced) .home h1 span{font-size:48px!important}html:not(.iced) .home .button{width:fit-content;min-height:60px;padding:0 28px;font-size:24px;margin:24px auto}
 html:not(.iced) .cake,html:not(.iced) .crown,.soon .cake{background:center/contain no-repeat}html:not(.iced) .home .crown{height:280px}
 .try{position:fixed;z-index:9;right:8px;top:8px;max-width:210px;background:#fff;color:#222;font:12px/1.3 system-ui,sans-serif;padding:8px;box-shadow:0 2px 12px #0004;-webkit-user-select:auto;user-select:auto}.try label{display:flex;justify-content:space-between;gap:8px;margin:3px 0;align-items:center}.try select,.try button{font:inherit;color:#222;background:#eee;padding:4px;min-height:26px;appearance:auto}.try summary{cursor:pointer;min-height:24px;padding-top:4px}
+
+/* on paper: the words and the cakes, in ink */
+@media print{#icing,.top,.foot,.go,.pair,.choices,.alter,.try,.stand{display:none!important}html,.drawn{background:none!important}.iced main,main{color:#000!important;opacity:1!important}.iced:not(.soon) [data-words]{height:auto!important;width:auto!important;overflow:visible}.iced input,.iced textarea{color:#000;-webkit-text-fill-color:#000}}

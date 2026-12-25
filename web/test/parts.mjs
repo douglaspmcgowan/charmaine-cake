@@ -1,0 +1,11 @@
+// parts.mjs: node web/test/parts.mjs   Reads the code, needs no browser. Fails when a page makes its own button, link or field instead of using js/parts.js, when a part is missing from #/parts, when a colour is written outside the list at the top of style.css, or when docs/MAP.md is behind.
+import fs from 'node:fs'; import { STATES } from '../js/parts.js'; import * as parts from '../js/parts.js'; import { map } from '../tools/map.mjs'
+const web = new URL('../', import.meta.url), read = f => fs.readFileSync(new URL(f, web), 'utf8'), bad = []; let n = 0; const ok = (v, what) => { n++; if (!v) { bad.push(what); console.log('FAIL', what) } }
+export const handmade = code => [...code.matchAll(/<(button|input|textarea|select)\b|createElement\(['"](button|input|select)['"]\)|class="(quiet|choice|field|step|kind)[ "]/g)].map(m => m[0])
+ok(handmade('<p><button>x</button></p>').length === 1 && handmade("document.createElement('input')").length === 1, 'the check itself notices a control made by hand')
+for (const f of fs.readdirSync(new URL('js/', web), { recursive: true }).filter(f => f.endsWith('.js') && !['parts.js', 'try.js'].includes(f))) { const h = handmade(read('js/' + f)); ok(!h.length, `${f}: a control made by hand: ${h}. Use js/parts.js`) }
+const all = STATES().map(s => s[1]).join(''), mark = { w: 'data-words', big: 'class="big"', button: 'class="button"', quiet: 'class="quiet"', menu: 'data-hollow', step: 'class="step"', choice: 'class="choice"', pick: 'class="kind"', dayOf: 'data-day', field: '<input class="field"', area: '<textarea', mistake: 'data-to', ask: 'class="ask"', cake: 'data-cake' }
+for (const k of Object.keys(parts).filter(k => !['esc', 'STATES'].includes(k))) ok(mark[k] && all.includes(mark[k]), `${k} is shown on #/parts`)
+const css = read('style.css').split(/\n\/\* on paper/)[0].split('\n').filter(l => !/^:root|^\.try/.test(l)).join('\n'); ok(!/#[0-9a-f]{3,8}\b(?=[;} ,)])/i.test(css.replace(/url\([^)]*\)/g, '').replace(/#(icing|wrong|date|occasion)\b/g, '')), 'a colour is written outside the list at the top of style.css')
+ok(fs.readFileSync(new URL('../docs/MAP.md', web), 'utf8') === map(), 'docs/MAP.md is up to date (node web/tools/map.mjs)')
+console.log(`${n - bad.length} of ${n} checks of the parts passed`); process.exit(bad.length ? 1 : 0)

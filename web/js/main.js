@@ -6,7 +6,7 @@ import * as ground from './ground.js'
 import * as words from './words.js'
 import * as art from './cakeart.js'
 import { layout, lay, finish, hold, ring, attach, caretAt } from './layout.js'
-import { pageFor, calendar, turnMonth } from './pages.js'
+import { pageFor, calendar, turnMonth } from './pages.js'; import { w, mistake } from './parts.js'
 import { TURNS } from './turns/index.js'
 import { CAKES, bySlug } from './cakes.js'
 import { order, KINDS, missing, after as next, text, mail, sms, iso } from './order.js'
@@ -71,6 +71,7 @@ async function change(first) {
 const focusOn = () => { const h = main.querySelector('h1'); h?.focus({ preventScroll: true }) }
 const madeOnce = new Set(), shownOnce = new Set()
 function after() {
+  if (page.name === 'parts') for (const c of stage.items.cakes) if (c.el.dataset.state === 'turned' && art.turns(c.id)) { c.turner = art.turner(stage.g, c.id, () => stage?.wake(.2)); c.turner.ready.then(() => { c.turner.push(3); c.turner.hold(true) }) }
   if (page.name === 'cake' && !calm.matches) { const c = stage.items.cakes[0], pg = page; if (c && !madeOnce.has(c.id)) art.making(c.id, look.cake).then(m => { if (!m || page !== pg || c.film) return; madeOnce.add(c.id); const f = c.film = art.film(stage.g, m.src, { rate: Math.max(1, m.seconds / 4) * SPEED.cake }); f.fade = 1; c.start = -99; setTimeout(() => { if (page === pg) { f.play(); stage.wake(4) } }, 450) }) }
   const t = main.querySelector('[data-turns]'); if (t) { const c = stage.items.cakes.find(c => c.el === t), say = () => { const n = Math.round(art_?.angle || 0) % 360; t.setAttribute('aria-valuenow', n); t.setAttribute('aria-valuetext', n + ' degrees') }, begin = () => { if (!c.turner) c.turner = art_ = art.turner(stage.g, c.id, () => stage.wake(.2)); return c.turner }, pg = page; t.begin = begin; t.say = say
     t.addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowRight: 1, ArrowDown: -1, ArrowUp: 1 }[e.key]; if (d) { e.preventDefault(); begin().nudge(d * 5.2); setTimeout(say, 900) } if (e.key === 'Home') { e.preventDefault(); begin().home(); setTimeout(say, 900) } })
@@ -89,12 +90,13 @@ document.addEventListener('click', e => {
   if (d.day) { order.set({ date: d.day }); redo($('[data-calendar]'), calendar()); $(`[data-day="${d.day}"]`).focus({ preventScroll: true }); wrong() }
   if (d.by) { const i = $('#people'), v = clamp((parseInt(i.value) || 0) + +d.by, 1, 999); i.value = v; order.set({ people: String(v) }); wrong(); refresh() }
   if (d.clear !== undefined) { order.clear(); visit('#/order') }
+  if (d.undo !== undefined) { order.undo(); visit('#/order/summary') }
   if (d.to) $('#' + d.to)?.focus()
   if (d.send) send(d.send)
 })
 const refresh = () => { if (stage) layout() }
 // what is missing: one thing is said and gone to; more than one is a list, each a way to its field
-function wrong(list) { const p = $('[data-wrong]'); if (!p) return; const all = list || []; if (p.dataset.is === JSON.stringify(all)) return; p.dataset.is = JSON.stringify(all); p.replaceChildren(...all.map(([id, t]) => { const s = Object.assign(document.createElement('span'), { textContent: t }); s.dataset.words = 'brown'; if (all.length === 1) return s; const b = Object.assign(document.createElement('button'), { type: 'button', className: 'quiet' }); b.dataset.to = id; b.append(s); return b }))
+function wrong(list) { const p = $('[data-wrong]'); if (!p) return; const all = list || []; if (p.dataset.is === JSON.stringify(all)) return; p.dataset.is = JSON.stringify(all); p.innerHTML = all.map(([id, t]) => all.length === 1 ? w(t) : mistake(id, t)).join('')
   for (const i of main.querySelectorAll('input,textarea')) { const bad = all.some(([id]) => id === i.id || id === i.name); if (bad) i.setAttribute('aria-invalid', 'true'); else i.removeAttribute('aria-invalid') } refresh() }
 const say = t => { const p = $('[data-done]'); p.innerHTML = '<span data-words="brown"></span>'; p.firstChild.textContent = t; refresh() }
 async function send(way) {

@@ -2,7 +2,8 @@
 import { ORDER } from '../settings.js'
 const KEY = 'cake-order-2', fresh = { occasion: '', date: '', people: '', idea: '', like: '', name: '', reach: '', seen: '' }          // seen: the summary has been reached, so a changed step goes back to it
 let o; try { o = { ...fresh, ...JSON.parse(localStorage.getItem(KEY) || '{}') } } catch { o = { ...fresh } }
-export const order = { get: () => o, set(p) { Object.assign(o, p); try { localStorage.setItem(KEY, JSON.stringify(o)) } catch { } }, clear() { o = { ...fresh }; try { localStorage.removeItem(KEY) } catch { } } }
+let last = null                                                                      // what Start again cleared, until the page is closed or something new is answered
+export const order = { get: () => o, set(p) { last = null; Object.assign(o, p); try { localStorage.setItem(KEY, JSON.stringify(o)) } catch { } }, last: () => last, undo() { if (last) order.set({ ...last }) }, clear() { last = o; o = { ...fresh }; try { localStorage.removeItem(KEY) } catch { } } }
 export const STEPS = ['occasion', 'date', 'people', 'idea', 'contact', 'summary'], TITLES = { occasion: 'Occasion', date: 'Date', people: 'People', idea: 'Idea', contact: 'Contact', summary: 'Summary' }
 export const KINDS = { Birthday: '036', 'Baby shower': '051', Christening: '029', Communion: '035', Wedding: '032', Christmas: '015', 'Something else': '034' }      // each with a cake she made for one
 const pad = n => String(n).padStart(2, '0')
