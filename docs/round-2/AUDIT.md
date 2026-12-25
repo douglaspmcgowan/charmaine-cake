@@ -22,13 +22,23 @@ Taken from real screenshots in both looks (frosting, fondant) at 390x844, 820x11
 | Typing | The fields are dents in the icing | a bowl pressed into it | kept | |
 | Loading | A film, the drawn opening as fallback | | kept | the film is only used where the home picture fills the window; a film that will not play still ends with the cake in place |
 
+## Second pass, 24 December (night)
+
+Played in the real preview page, both looks, phone and computer size.
+
+- Fixed: knife-cut letters faded in and got no real press. Each is now brought in close, laid on one edge, then pushed down by two fingertips that leave a faint dent. Long headings and small text are laid a word at a time.
+- Fixed: the fondant button swelled out of a dot. It is a roll brought in from the front edge, laid down and pressed flat in three places.
+- Fixed: new cakes appeared in the air. They are carried in over the nearest edge, held over their place and lowered, with no rebound.
+- Fixed: a phone that refuses to play films skipped them. Their pictures are stepped through instead.
+
 ## What still looks computer made
 
-- The knife is a roll from the side, not a hand that starts at the press.
-- A new cake is lowered with a rebound, which no hand does.
-- Fondant cakes carried by the palms slide sideways in the air.
-- The tablet in portrait has the hill melting into the page icing at the sides. It needs a wide home picture from job A.
+- `strokes` and `drape` have no films: choosing them only leaves the opening out.
+- The knife starts at the side of the screen, not at the press, and its strokes meet in straight lines for a moment.
+- Letters soften into view over the first few hundredths of a second.
 - Frosting list at 820x1180: the cake grid is regular. A hand would set them a little off.
+- The order pages are plain: words, dents and one button.
+- Not tried on a real phone, in Safari or in Firefox.
 
 ## Pictures
 

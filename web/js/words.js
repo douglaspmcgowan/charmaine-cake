@@ -64,12 +64,14 @@ export function pieces(text, tone) {
   return out.map(([set, g, x, i], k) => { const dot = /[.,]/.test(s[i]), z = 1 + (dot ? 0 : some(i, 40) * size); return { set, turn: dot ? 0 : some(i, 0) * turn / 57.3, uv: g.uv, x: x + g.x + g.w * (1 - z) / 2, y: 1 + (g.y - 1) * z + (dot ? 0 : some(i, 80) * up), w: g.w * z, h: g.h * z, t0: k / n, t1: (k + 1) / n, i } })
 }
 // how a text is put on by hand: when each letter is, and how long it all takes. Sets t0 and t1 (0 to 1 of dur) on the pieces of its rows.
-// Piped: along its length. Knife cut: letters are brought one at a time, small ones three at a time, never evenly, and each is laid and pressed
+// Piped: along its length. Knife cut: letters are brought by hand, never evenly, and each is laid and pressed
 export function hands(rows, cap) {
   const big = cap > 30, all = rows.flatMap(r => r.pieces), chars = rows.reduce((s, r) => s + r.text.length, 0), n = rows.length
   if (!setting()) { const caps = rows.reduce((s, r) => s + (r.pieces[0]?.set.caps ?? r.text.length * 2.2), 0), dur = big ? Math.min(1.7, .30 + .058 * caps) : Math.min(.9, .2 + .034 * chars); return { dur, step: dur * (big ? .72 : .22) } }
-  const each = big ? 1 : .62, few = big ? 1 : 3; let t = 0; const at = all.map((p, i) => { if (i && i % few === 0) t += (big ? .13 : .05) * (.55 + .9 * rnd(i * 3.3 + chars)); return t + (few > 1 ? (i % few) * .012 : 0) }), k = Math.min(1, (big ? 1.1 : .5) / (t || 1)), dur = t * k + .03 + each
-  let i = 0; rows.forEach((r, j) => { r.pieces = r.pieces.map(p => { const a = at[i] * k; i++; return { ...p, own: rnd(i * 5.1 + chars), t0: a / dur * n - j, t1: (a + each) / dur * n - j } }) }); return { dur, step: big ? t * k * .9 + .1 : dur * .2 }        // stage.js spreads the rows over the time; here they share it
+  // a name or a short heading: one letter at a time. Anything longer: a word at a time, its letters kept together as they were cut
+  const single = big && chars <= 17, each = single ? 1.25 : big ? 1.05 : .75, sets = []; rows.forEach(r => { const ws = []; let w = 0; for (const c of r.text) if (c === ' ') w++; else ws.push(w); r.pieces.forEach((p, i) => sets.push(single || ws.length !== r.pieces.length ? '' : r.text + ws[i])) })
+  let t = 0, g = 0; const own = [], at = all.map((p, i) => { if (i && !(sets[i] && sets[i] === sets[i - 1])) { g++; t += (single ? .17 : big ? .24 : .10) * (.6 + .8 * rnd(g * 3.3 + chars)) } own.push(sets[i] ? .42 + .16 * rnd(g * 5.1 + chars) : rnd(i * 5.1 + chars)); return t }), k = Math.min(1, (big ? 2.4 : .6) / (t || 1)), dur = t * k + .03 + each
+  let i = 0; rows.forEach((r, j) => { r.pieces = r.pieces.map(p => { const a = at[i] * k; return { ...p, own: own[i++], t0: a / dur * n - j, t1: (a + each) / dur * n - j } }) }); return { dur, step: big ? t * k * .9 + .1 : dur * .2 }        // stage.js spreads the rows over the time; here they share it
 }
 // break a text into lines no wider than max (capitals 1 high), as even as they can be
 export function wrap(text, max, tone) {

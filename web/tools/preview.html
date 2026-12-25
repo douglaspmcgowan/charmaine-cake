@@ -27,12 +27,13 @@ button:focus-visible,select:focus-visible{outline:3px solid #3d1a10;outline-offs
 <div id="bar"><div id="more" hidden></div><div id="top"><button data-made="frosting">Frosting</button><button data-made="fondant">Fondant</button><button id="opt" aria-expanded="false" aria-controls="more">Options</button><button id="again">Replay</button></div></div>
 <script type="module">
 import { MADE, LOOKS, OPTIONS } from './web/settings.js'
+import { HAVE } from './web/js/have.js'
 const $ = q => document.querySelector(q), NAMES = { load: 'Loading', letters: 'Letters', cake: 'Cake being made', turn: 'Changing page' }
 const SAY = { dollop: 'One dollop', strokes: 'Stroke by stroke', none: 'Off', ball: 'Pressed ball', drape: 'Draped sheet', chunky: 'Chunky piping', loose: 'Loose piping', cutouts: 'Knife-cut capitals', ropes: 'Rolled ropes', scrape: 'Scrape and repaint', smooth: 'Smooth and press', moulded: 'Moulded and dressed', timelapse: 'Stop motion', covered: 'Covered with a sheet' }
 const now = { made: MADE, frosting: { ...LOOKS.frosting }, fondant: { ...LOOKS.fondant } }
 function show() { const old = $('#site'), f = document.createElement('iframe'); f.id = 'site'; f.title = "Charmaine's Cakes"; f.name = '?' + new URLSearchParams({ made: now.made, ...now[now.made] }); f.src = './web/index.html'; old?.remove(); document.body.prepend(f); clearTimeout(show.t); $('#bad').hidden = true; show.t = setTimeout(() => { $('#bad').hidden = f.contentDocument?.documentElement.classList.contains('iced') }, 9000)
   document.querySelectorAll('[data-made]').forEach(b => b.setAttribute('aria-pressed', b.dataset.made === now.made))
-  $('#more').innerHTML = Object.keys(NAMES).map(k => `<label>${NAMES[k]}<select name="${k}">${(k === 'cake' ? OPTIONS.cake : OPTIONS[now.made][k]).map(o => `<option value="${o}" ${o === now[now.made][k] ? 'selected' : ''}>${SAY[o] || o}</option>`).join('')}</select></label>`).join('') }
+  $('#more').innerHTML = Object.keys(NAMES).map(k => `<label>${NAMES[k]}<select name="${k}">${(k === 'cake' ? OPTIONS.cake : OPTIONS[now.made][k]).filter(o => k !== 'load' || o === 'none' || HAVE.load.includes(o)).map(o => `<option value="${o}" ${o === now[now.made][k] ? 'selected' : ''}>${SAY[o] || o}</option>`).join('')}</select></label>`).join('') }
 document.querySelectorAll('[data-made]').forEach(b => b.onclick = () => { now.made = b.dataset.made; show() })
 $('#opt').onclick = () => { const m = $('#more'); m.hidden = !m.hidden; $('#opt').setAttribute('aria-expanded', !m.hidden) }
 $('#again').onclick = show; $('#more').onchange = e => { now[now.made][e.target.name] = e.target.value; show() }
