@@ -1,6 +1,7 @@
 // cakeart.js: the pictures and films of the cakes. A cake's picture is fetched as it nears the screen and let go once it is far away.
 import { HAVE } from './have.js'
 import { picture } from './ground.js'
+import { makes } from '../makes.js'
 const root = new URL('../', import.meta.url).href, pics = new Map()
 let list = null; const films = async () => list ||= HAVE.make?.length ? await fetch(root + 'assets/make/index.json').then(r => r.json()) : {}
 const take = (g, id) => { let p = pics.get(id); if (!p) { p = { tex: null, used: 0 }; pics.set(id, p); picture(`${root}assets/cakes/${id}.webp`).then(i => { if (pics.get(id) !== p) return; p.tex = g.texture(0, 0, { from: i, mips: true }); p.done?.forEach(f => f()) }).catch(() => pics.delete(id)); p.done = [] } return p }
@@ -32,8 +33,8 @@ export function film(g, src, { rate = 1, wrap } = {}) {
     stop() { over = true; at = 1e9; v.pause(); done() }, end_() { films_.delete(f); v.pause(); v.removeAttribute('src'); v.load(); if (tex) g.drop(tex); tex = null } }
   v.addEventListener('error', () => f.stop()); films_.add(f); return f
 }
-export async function making(id, way) {                                              // the film of a cake being made; the timelapse stands in where the chosen way was not baked
-  if (way === 'none') return null; const l = await films(), all = Array.isArray(l) ? l : [], f = all.find(x => x.file === `${id}-${way}.mp4`) || all.find(x => x.file === `${id}-timelapse.mp4`); if (!f || !HAVE.make.includes(f.file.replace('.mp4', ''))) return null
+export async function making(id, way) {                                              // the film of a cake being made. On the home page `way` is the one chosen in settings.js; every other cake has its own way in makes.js
+  if (way === 'none') return null; const l = await films(), all = (Array.isArray(l) ? l : []).filter(x => x.file.startsWith(id + '-') && HAVE.make.includes(x.file.replace('.mp4', ''))), want = id === 'home' ? way : makes[id]?.way, f = all.find(x => x.way === want) || all.find(x => x.way === 'timelapse') || all[0]; if (!f) return null
   const b = f.box_css; return { ...f, src: `${root}assets/make/${f.file}`, box: b ? [b.left / 100, b.top / 100, (b.left + b.width) / 100, (b.top + b.height) / 100] : null }
 }
 export const loading = (name) => HAVE.load?.includes(name) ? `${root}assets/load/${name}.mp4` : null

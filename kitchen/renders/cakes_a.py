@@ -59,7 +59,7 @@ def pillow(w, d, h, m, g, tassels=True, quilted=True, dots=True, mid=.42, p=3.2,
             if sgn < 0: Z = np.maximum(Z, .0)
             return X, Y, Z
         return q
-    top = grid(f(1), 150, 130, m); grid(f(-1), 80, 70, m)
+    top = grid(f(1), 150, 130, m); grid(f(-1), 150, 130, m)
     if dots:
         for i in range(-6, 7):
             for j in range(-6, 7):

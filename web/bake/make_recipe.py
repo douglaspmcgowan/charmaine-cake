@@ -68,7 +68,7 @@ def sort(cake):
     """Flatten the groups, then say what kind of thing each object is."""
     sc = bpy.context.scene; bpy.context.view_layer.update(); L = []
     for o in list(sc.collection.objects):
-        thick = o.type == 'CURVE' and o.data.dimensions == '2D' and min(o.dimensions) > .22 and max(o.dimensions) > 1.2          # a whole cake cut to an outline
+        thick = o.type == 'CURVE' and (o.data.dimensions == '2D' or o.data.bevel_depth > .25) and min(o.dimensions) > .22 and max(o.dimensions) > 1.2          # a whole cake cut to an outline
         if o.type == 'FONT' or thick or (o.type == 'CURVE' and o.data.dimensions == '3D' and len(o.data.splines) != 1):      # letters become solid so each can be moved
             p = o.parent; mw = o.matrix_world.copy(); me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); ms = [x.material for x in o.material_slots]; q = bpy.data.objects.new(o.name.split('.')[0], me); o['new'] = q; q['thick'] = 1 if thick else 0; q['old'] = 1; sc.collection.objects.link(q); q.parent = p; bpy.context.view_layer.update(); q.matrix_world = mw
             if not len(me.materials) and ms: me.materials.append(ms[0])
@@ -79,6 +79,11 @@ def sort(cake):
         while p: g.append(p.name); p = p.parent
         q = o['new'] if 'new' in o else o; L.append((q, g))
         if q is not o: o.hide_render = True
+    for i in range(len(L) - 1, 0, -1):                                                # the top and the bottom half of a pillow are one lump
+        (p, g), (q, h) = L[i - 1], L[i]
+        if p.type == q.type == 'MESH' and g == h and p.data.users == q.data.users == 1 and min(len(p.data.vertices), len(q.data.vertices)) > 5000 and min(p.dimensions[:2]) > 1 and max(abs(p.dimensions[k] - q.dimensions[k]) for k in (0, 1)) < .02 and p.material_slots[0].material == q.material_slots[0].material and (p.matrix_world.translation - q.matrix_world.translation).length < 1e-4 and abs(p.bound_box[0][2] - q.bound_box[0][2]) > .05:
+            with bpy.context.temp_override(active_object=p, selected_editable_objects=[p, q]): bpy.ops.object.join()
+            L.pop(i)
     bpy.context.view_layer.update(); A = [Obj(o, i, g) for i, (o, g) in enumerate(L)]
     for a in A: a.o.parent = None; a.o.matrix_world = a.m
     bpy.context.view_layer.update(); return A
@@ -105,13 +110,17 @@ class Cake:
         vol = lambda a: float(np.prod(np.maximum(a.ext, .05))); solid_ = [a for a in s.A if a.kind in ('body', 'lump')]; top = max([vol(a) for a in solid_] or [1])
         for a in solid_:
             if vol(a) < .07 * top: a.kind = 'lump' if a.kind == 'lump' and a.size > .55 and not a.shared else 'cut'
-        main = [a for a in s.A if a.kind in ('body', 'lump') and vol(a) >= .07 * top] or sorted(s.A, key=vol)[-1:]
+        for a in solid_:                                                              # a bottle or a pram beside or on the cake is brought in made, not grown there
+            if a.name not in ('tier', 'slab') and .07 * top <= vol(a) < (.6 if a.name == 'tube' else .2) * top: a.kind = 'cut'
+        if way == 'pieces':                                                           # nothing is shaped: every part is brought in made, in the order it is built
+            for a in solid_: a.kind = 'cut'
+        main = [] if way == 'pieces' else [a for a in s.A if a.kind in ('body', 'lump') and vol(a) >= .07 * top] or sorted(s.A, key=vol)[-1:]
         for a in main:
             if way == 'moulded' and a.kind == 'body': a.kind = 'lump'                       # shaped from a ball whatever it is
             if way == 'covered' and a.kind == 'lump' and not a.shared and a.name != 'ball' and not a.group: a.kind = 'body'      # a sheet over it, whatever it is
-        main.sort(key=lambda a: (a.kind == 'lump' and bool(a.group), round(a.lo[2] / .12), a.n)); s.main = main; sky = max(a.hi[2] for a in main)
+        main.sort(key=lambda a: (a.kind == 'lump' and bool(a.group), round(a.lo[2] / .12), a.n)); s.main = main; sky = max([a.hi[2] for a in main] or [9])
         # ---- when. Boards; then the bodies one after another; then the rest in the order the model lays them, so whatever a piece rests on is always there first
-        B = [a for a in s.A if a.kind == 'board']; [setattr(a, 't', -1 if a.size > .5 * s.big else .6) for a in B]; nb = len(main); each = float(np.clip(12.5 / nb, .55, 4.4 if nb == 1 else 3.4)); t = 1.
+        B = [a for a in s.A if a.kind == 'board']; [setattr(a, 't', -1 if a.size > .5 * s.big else .6) for a in B]; nb = len(main) or 1; each = float(np.clip(12.5 / nb, .55, 4.4 if nb == 1 else 3.4)); t = 1.
         for a in main: a.t = int(t); a.each = max(1, round(each)); t += each * (.8 + .4 * r.random())
         s.start = t + .3; rest = [a for a in s.A if a.kind != 'board' and a not in main]; units = {}
         for a in rest: units.setdefault(a.group[-1] if a.group else ('o', a.n), []).append(a)
@@ -131,7 +140,7 @@ class Cake:
             if runs and runs[-1][0] == key: runs[-1][1].append(u)
             else: runs.append((key, [u]))
         w = [min(len(q) * (.12 + .5 * max(np.linalg.norm(np.max([a.hi for a in u], 0) - np.min([a.lo for a in u], 0)) for u in q) / s.big), 2.6) if len(q) > 1 else max(.22 + .9 * min(1, np.linalg.norm(np.max([a.hi for a in q[0]], 0) - np.min([a.lo for a in q[0]], 0)) / s.big), min(.7 + .012 * len(q[0]), 3.6) if len(q[0]) > 12 and np.linalg.norm(np.max([a.hi for a in q[0]], 0) - np.min([a.lo for a in q[0]], 0)) > .45 * s.big else 0) for _, q in runs]      # a whole cake of ruffles is made over many pictures, not in two
-        gold = [a for a in s.A if a.kind not in ('board',) and a.size < .95 * s.big and (isgold(a.mat) or (a.type != 'CURVE' and pictured(a.mat)))]; s.painting = 3.4 if gold else 0; end = N - 3.2 - s.painting * .55; k = (end - s.start) / max(sum(w), .01); t = s.start
+        gold = [a for a in s.A if ((a.kind != 'board' and a.size < .95 * s.big) or (a.kind == 'board' and isgold(a.mat) and a.hi[2] - a.lo[2] > .03)) and (isgold(a.mat) or (a.type != 'CURVE' and pictured(a.mat)))]; s.painting = 3.4 if gold else 0; end = N - 3.2 - s.painting * .55; k = (end - s.start) / max(sum(w), .01); t = s.start
         for (key, q), wi in zip(runs, w):
             for j, u in enumerate(q):
                 if len(u) > 4 and any(a.kind == 'petal' for a in u): u.sort(key=lambda a: (a.kind != 'petal', a.n) if len(u) < 24 else (a.kind != 'petal', round(a.c[2] / (.07 * s.big)), math.atan2(a.c[1], a.c[0]) % TAU))       # rows from the bottom up, each row round the cake

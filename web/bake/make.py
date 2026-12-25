@@ -2,7 +2,7 @@
 
   python make.py 025 timelapse                 -> web/assets/make/025-timelapse.mp4
   python make.py 036 timelapse|covered|moulded [--home]
-  python make.py 003 auto                      -> the way web/makes.js chooses (covered, moulded, piped or timelapse)
+  python make.py 003 auto                      -> the way web/makes.js chooses (covered, moulded, piped, timelapse or pieces)
   python make.py 003 covered|moulded|piped|timelapse
 Options: --only 0,4,8 (just those pictures, to look at)  --budget SECONDS (stop and exit 3 when it runs out; the same command carries on)  --samples 8  --size 480  --plan (print what kind each thing is)
 make.sh does the repeating.

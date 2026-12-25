@@ -1,5 +1,5 @@
 // The way each cake is made in its film, and one line on why.
-// way: covered (a sheet of fondant over a block), moulded (shaped from a lump, then dressed), piped (built of buttercream), timelapse (stop motion of many small pieces).
+// way: covered (a sheet of fondant over a block), moulded (shaped from a lump, then dressed), piped (built of buttercream), timelapse (stop motion of many small pieces), pieces (nothing shaped: made parts put together).
 // then: what is done after, on the finished body. null: left out of filming (043 and 050).
 export const makes = {
   '001': { way: 'covered', then: "timelapse", why: "Two smooth tiers under a sheet; the stripes and dots are laid after, one at a time." },
@@ -10,7 +10,7 @@ export const makes = {
   '006': { way: 'covered', then: "moulded", why: "A plain blue drum under a sheet; the ball and bat are modelled and set on." },
   '007': { way: 'covered', then: "timelapse", why: "A book: the pages are stacked, then one sheet folds over them and the small pieces follow." },
   '008': { way: 'covered', then: "timelapse", why: "Three smooth tiers, then rings and quilting added a few at a time." },
-  '009': { way: 'moulded', then: null, why: "A face modelled from one lump, with fans and lace set round it." },
+  '009': { way: 'timelapse', then: null, why: "Tiers first, then a face with fans and lace set round it, a piece at a time." },
   '010': { way: 'covered', then: null, why: "Three plain tiers with bands; a sheet each, then the bow and jewels." },
   '011': { way: 'timelapse', then: null, why: "A garden of many small things: fence, flowers, house, clouds." },
   '012': { way: 'timelapse', then: null, why: "A tower of different parts: bricks, windows, small figures, cupcakes." },
@@ -18,8 +18,8 @@ export const makes = {
   '014': { way: 'timelapse', then: null, why: "A suitcase filled with stack after stack of notes." },
   '015': { way: 'moulded', then: null, why: "A ball shaped from one lump, then its gold band and snowflakes." },
   '016': { way: 'covered', then: "timelapse", why: "Two tiers under sheets, quilted and then ringed with pearls in order." },
-  '017': { way: 'moulded', then: null, why: "A shoe shaped by hand from one lump, then its band and gold rope." },
-  '018': { way: 'moulded', then: null, why: "A rounded bag modelled in one piece, with the small things set beside it." },
+  '017': { way: 'covered', then: "moulded", why: "A black round under one sheet; the shoe is brought in made, then the band and gold rope." },
+  '018': { way: 'pieces', then: null, why: "A bag built from its front, sides and trim, with the small things set beside it." },
   '019': { way: 'moulded', then: null, why: "A controller modelled from one lump; the letters piped after." },
   '020': { way: 'covered', then: "timelapse", why: "A pale round cake under a sheet, the snowflakes laid one by one." },
   '021': { way: 'timelapse', then: null, why: "Quilting, pearls and rings added in sequence." },
@@ -31,7 +31,7 @@ export const makes = {
   '027': { way: 'covered', then: "timelapse", why: "A white tier under a sheet, then film reels, strip and stars added." },
   '028': { way: 'covered', then: null, why: "A flat box of colour, one sheet, then the crayons set on." },
   '029': { way: 'covered', then: "timelapse", why: "A sheet cake under one sheet, then blocks and piped words." },
-  '030': { way: 'moulded', then: null, why: "A solid shape modelled in one lump, then given its band." },
+  '030': { way: 'pieces', then: null, why: "A lipstick put together from its case, collar and colour." },
   '031': { way: 'covered', then: "timelapse", why: "Two tiers with a marbled sheet, then daisies set one at a time." },
   '032': { way: 'covered', then: "timelapse", why: "Three tiers under sheets, then swags draped on." },
   '033': { way: 'covered', then: "moulded", why: "A flat book under a sheet; the bottle and shoe modelled." },
@@ -50,7 +50,7 @@ export const makes = {
   '047': { way: 'covered', then: "moulded", why: "A box under a sheet, striped, with the modelled bow." },
   '048': { way: 'timelapse', then: null, why: "Zigzag bands laid in rows, then the flower." },
   '049': { way: 'timelapse', then: null, why: "A garden of many small pieces: grass, windows, balls, stars." },
-  '051': { way: 'timelapse', then: null, why: "A crib built from separate boards and rails." },
+  '051': { way: 'pieces', then: null, why: "A crib built from separate boards and rails." },
   '052': { way: 'covered', then: "moulded", why: "Two tiers under sheets, then discs pressed on, the shoes modelled." },
   '053': { way: 'moulded', then: null, why: "A pillow modelled from a ball, then the crown and tassels dressed on." },
   '054': { way: 'covered', then: "moulded", why: "A flat sheet over a slab, the collar cut and laid." },

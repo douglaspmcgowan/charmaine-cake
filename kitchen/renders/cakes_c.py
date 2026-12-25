@@ -27,7 +27,7 @@ def hat():
 @cake('004', el=80, az=0)
 def skull():
     w, k = fon('#faf6ec'), fon(BLACK); board(1.55, '#e9dfcf', True); S = 1.0
-    def edge(th): c, s = np.cos(th), np.sin(th); up = np.clip(s, 0, 1); return 1.05 * (1 + .06 * np.cos(2 * th)) * np.where(s < 0, 1 - .075 * np.exp(-((np.abs(c) - .86) / .16) ** 2), 1) * (1 + .26 * np.abs(s) ** 3) * (1 - .05 * np.clip(-s, 0, 1) * np.abs(c))
+    def edge(th): c, s = np.cos(th), np.sin(th); up = np.clip(s, 0, 1); return 1.05 * (1 + .06 * np.cos(2 * th)) * (1 - .075 * np.clip(-s * 3, 0, 1) * np.exp(-((np.abs(c) - .86) / .16) ** 2)) * (1 + .26 * np.abs(s) ** 3) * (1 - .05 * np.clip(-s, 0, 1) * np.abs(c))
     def H(x, y): th = np.arctan2(y, x); q = np.hypot(x, y) / edge(th); h = .62 * np.clip(1 - q ** 5, 0, 1) ** .5; g = lambda a, b, r: np.exp(-(((x - a) ** 2 + (y - b) ** 2) / r ** 2) ** 1.5); return h - .06 * (g(-.40, .12, .26) + g(.40, .12, .26)) - .05 * g(0, -.27, .15) + .05 * g(0, -.72, .4)
     def f(U, W): th = U * TAU; q = (1 - W) * edge(th); x, y = q * np.cos(th), q * np.sin(th); return x, y, H(x * .9999, y * .9999)
     grid(f, 180, 70, w)
