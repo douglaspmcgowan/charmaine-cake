@@ -13,6 +13,6 @@ export default async function (req, res) {
     await write(o); return say(res, 200, { ok: true })
   }
   if (!may(req)) return req.query?.picture === undefined ? say(res, 200, { open: false }) : say(res, 401, { wrong: 'key' })
-  const p = req.query?.picture; if (p !== undefined) { const [id, n] = String(p).split('/'), b = ID.test(id) && /^[1-9]$/.test(n) && await store.get(`pictures/${id}/${n}.jpg`); if (!b) return say(res, 404, { wrong: 'picture' }); res.setHeader('Content-Type', 'image/jpeg'); res.setHeader('Cache-Control', 'private, max-age=600'); return res.status(200).send(b) }
+  const p = req.query?.picture; if (p !== undefined) { const [id, n] = String(p).split('/'), b = ID.test(id) && /^[1-9]$/.test(n) && await store.get(`pictures/${id}/${n}.jpg`); if (!b) return say(res, 404, { wrong: 'picture' }); res.setHeader('Content-Type', 'image/jpeg'); res.setHeader('Cache-Control', 'no-store'); return res.status(200).send(b) }
   const all = (await Promise.all((await store.list('orders')).map(f => store.get(f.name)))).filter(Boolean).map(b => JSON.parse(b)).sort((a, b) => a.at < b.at ? 1 : -1); return say(res, 200, { open: true, orders: all, mail: ready() })
 }

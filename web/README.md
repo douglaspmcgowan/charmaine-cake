@@ -50,3 +50,17 @@ The live site is https://charmaines-cakes.vercel.app (fondant; `?made=frosting` 
     LIVE=https://ADDRESS node web/test/live.mjs
 
 The first writes every page as its own file, the second sends them to Vercel, the third checks the live site. The Vercel project is not joined to this repository, so a push changes nothing that visitors see. To go back, promote the earlier deployment in Vercel. Faults on the live site are lines with `page-problem` in its log.
+
+### Orders
+
+Orders are kept in a private Vercel Blob store and read at `/orders` with a key. The settings are in the Vercel project, under Settings, Environment Variables; a change counts from the next deployment.
+
+| Setting | What it is |
+|---|---|
+| `ORDERS_KEY` | the key to `/orders`, 12 characters or more. Changing it signs everyone out |
+| `BLOB_READ_WRITE_TOKEN` | set by Vercel when the store is connected |
+| `RESEND_API_KEY` | sends the copies by email. Without it orders are kept and nothing is sent |
+| `ORDER_TO` | the address the copies go to |
+| `ORDER_FROM` | optional, the address they come from |
+
+`ORDERS_KEY=… node web/test/walk.mjs` places a sample order on the live site as a visitor would, reads it with the key and deletes it.

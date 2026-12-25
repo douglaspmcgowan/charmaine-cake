@@ -46,6 +46,7 @@ const FAULTS = [
   ['a heading word was never written', 'web/bake/said.mjs', "'Order sent',", "'Order sent', 'Zebra',", 'parts'],
   ['a rolled word lands whole', 'web/js/words.js', 'strand: 1', 'strand: 0', 'f'],
   ['orders are open to everyone', 'web/deploy/api/orders.js', 'if (!may(req)) return req.query', 'if (false) return req.query', 'f'],
+  ['the browser keeps a copy of the pictures sent', 'web/deploy/api/orders.js', "'image/jpeg'); res.setHeader('Cache-Control', 'no-store')", "'image/jpeg'); res.setHeader('Cache-Control', 'private, max-age=600')", 'f'],
   ['an order can be deleted without the key', 'web/deploy/api/orders.js', "if (!may(req)) return say(res, 401, { wrong: 'key' }); if", 'if', 'f'],
   ['orders without end are taken', 'web/deploy/api/order.js', '>= HOUR', '>= 1e9', 'f']
 ]
