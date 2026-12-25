@@ -143,4 +143,6 @@ A reader went through all the code for faults a visitor could meet. Each was see
 | Two windows of the site overwrote each other's answers; strange saved answers broke the order | Neither happens |
 | `?made=constructor` stopped the site; an address with more after a cake opened that cake | The first is ignored, the second is not found |
 
+Looking at the repaired page showed one more: letters with accents were heavier than the rest and cut off at the top. Each is now the letter made by hand with its accent laid on it.
+
 When a browser refuses to save, an order is kept only until the page is closed, and the site does not say so.

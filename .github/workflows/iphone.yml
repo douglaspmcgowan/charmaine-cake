@@ -1,0 +1,35 @@
+# The built site in the iPhone simulator's own Safari, with pictures and a film to look at.
+name: iPhone
+on:
+  pull_request:
+    paths: ['web/**', '.github/workflows/iphone.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: iphone-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  iphone:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node web/tools/build.mjs dist
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+      - name: iPhone
+        run: |
+          x=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1); [ -n "$x" ] && sudo xcode-select -s "$x"; xcodebuild -version
+          sudo safaridriver --enable
+          node web/tools/serve.mjs dist 8200 & sleep 2
+          SITE=http://localhost:8200 OUT=iphone node web/test/iphone.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iphone
+          path: iphone
+          retention-days: 14
