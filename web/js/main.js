@@ -6,10 +6,10 @@ import * as ground from './ground.js'
 import * as words from './words.js'
 import * as art from './cakeart.js'
 import { layout, lay, finish, hold, ring, attach, caretAt } from './layout.js'
-import { pageFor, calendar, turnMonth } from './pages.js'; import { w } from './parts.js'
+import { pageFor, calendar, turnMonth, examples } from './pages.js'; import { pictures, ready as hadPictures } from './pictures.js'; import { inbox, load, tell, look as lookAt } from './inbox.js'; import { w } from './parts.js'
 import { TURNS } from './turns/index.js'
 import { CAKES, bySlug } from './cakes.js'
-import { order, KINDS, missing, after as next, text, mail, sms, iso } from './order.js'
+import { order, KINDS, missing, after as next, text, post, sms, iso } from './order.js'
 import { here, link, visit, watch, place, scrolled, left } from './address.js'
 import { calm } from './calm.js'
 const $ = q => document.querySelector(q), main = $('#main'), cv = $('#icing'), html = document.documentElement, ask = new URLSearchParams(location.search)
@@ -17,7 +17,7 @@ const made = Object.hasOwn(LOOKS, ask.get('made')) ? ask.get('made') : MADE, loo
 let page = null, stage = null, art_ = null, turning = null, seen = 0, stays = null, press = null, carrying = null, pairHint = null
 
 // ---- without WebGL2: the same page, plain
-const face = c => { c.style.backgroundImage = `url(${new URL(`../assets/cakes/${c.dataset.cake}.webp`, import.meta.url)})` }
+const face = c => { if (c.dataset.cake.startsWith('own-')) { const p = art.mine(c.dataset.cake); if (p) c.style.backgroundImage = `url(${p.toDataURL()})`; return } c.style.backgroundImage = `url(${new URL(`../assets/cakes/${c.dataset.cake}.webp`, import.meta.url)})` }
 const TOLD = { role: 'slider', tabindex: 0, 'aria-valuemin': 0, 'aria-valuemax': 359, 'aria-valuenow': 0, 'aria-valuetext': '0 degrees' }, canTurn = (t, on) => { const here = document.activeElement === t; for (const k in TOLD) if (on) t.setAttribute(k, TOLD[k]); else t.removeAttribute(k); if (!on) { t.setAttribute('role', 'img'); if (here) t.tabIndex = -1, t.focus({ preventScroll: true }) } }          // a cake is only said to turn where it does
 function plain() { main.querySelectorAll('[data-turns]').forEach(t => canTurn(t, false)); html.classList.remove('wait', 'soon'); html.style.background = ''; html.classList.add('drawn'); main.querySelectorAll('[data-cake]').forEach(face); const c = main.querySelector('.crown'); if (c) c.style.backgroundImage = `url(${new URL('../assets/cakes/036.webp', import.meta.url)})` }
 
@@ -60,7 +60,7 @@ async function go(first) { try { await change(first) } catch (e) { console.error
 function broken() { html.classList.remove('iced', made, 'wide'); main.style.minHeight = ''; for (const f of art.films_) f.v.pause(); if (stage) { stage.X.on = false; stage = null } try { page = pageFor(here()); main.innerHTML = link(page.html) } catch { main.innerHTML = link('<h1 tabindex="-1">This page did not open</h1><p><a class="button" href="#/cakes">See the cakes</a></p>') } plain() }
 let latest = 0
 async function change(first) {
-  const mine = ++latest
+  const mine = ++latest; if (/^#?\/order\/(idea|summary)/.test(here())) await hadPictures; if (/^#?\/orders/.test(here())) await load(); if (mine !== latest) return
   const next = pageFor(here()), was = page, same = was && was.name === next.name && next.part !== undefined && was.part !== undefined && (!stage || (main.querySelector('h1')?.getBoundingClientRect().top ?? -99) > -8)          // with its heading scrolled away, a step opens from the top like any page
 
   if (!stage) { page = next; main.innerHTML = link(next.html); main.style.minHeight = ''; document.title = titled(next.title); if (!first) { scrollTo(0, place()?.y || 0); focusOn() } if (next.step === 'summary') order.set({ seen: '1' }); plain(); return }
@@ -74,15 +74,17 @@ async function change(first) {
     stage.leave(T, ctx, carried?.id); hold(0); X.done = false; X.arrive = T.arrive.bind(T); X.hintDir = hintDir
     X.after = o => ctx.t0 + ctx.dur * Math.min(.96, T.hit(ctx, o.x + (o.w || 0) * (o.lines ? .3 : .5), o.y - scrollY + (o.h || 0) / 2) + (o.lines ? .03 : .08)) } else { X.after = null; stays = null; X.hintDir = 0; X.arrive = null }
   const oldTurner = art_, look_ = hover; art_ = hover = null; for (const t of [oldTurner, look_?.t]) if (t && !(look_?.t === t && carried?.id === look_.id)) setTimeout(() => t.end(), 1300); X.gen = (X.gen || 0) + 1; X.cakesAt = 0; const [ox, oy] = stage.view.off, r = same ? [ox, oy] : [Math.random() * 7.8, Math.random() * 16.88]; if (!first && !calm.matches) { stage.view.off = [...(same ? [Math.random() * 7.8, Math.random() * 16.88] : r), 0, 1] } if (same && held > 14) stage.view.off = [ox, oy, 0, 1]
-  const were = place(), keep = same && !were && scrollY > 0 ? scrollY : 0; for (const c of stage.items.cakes) if (c.film) { c.film.stop(); c.film.end_(); c.film = null } page = next; if (first && set === location.href) set = null; else main.innerHTML = link(next.html); if (html.classList.contains('soon')) [...main.querySelectorAll('[data-cake]')].slice(0, 4).forEach(face); document.title = titled(next.title); if (next.step === 'summary') order.set({ seen: '1' }); if (were?.y) { main.style.minHeight = were.high + 'px'; scrollTo(0, were.y) } else if (!first && !keep) scrollTo(0, 0)
+  const were = place(), keep = same && !were && scrollY > 0 ? scrollY : 0; for (const c of stage.items.cakes) if (c.film) { c.film.stop(); c.film.end_(); c.film = null } page = next; if (first && set === location.href && !/^order(s|-in)$/.test(next.name)) { set = null; const at = $('[data-pictures]'), t = document.createElement('template'); t.innerHTML = next.html; if (at) at.innerHTML = t.content.querySelector('[data-pictures]').innerHTML } else main.innerHTML = link(next.html); if (html.classList.contains('soon')) [...main.querySelectorAll('[data-cake]')].slice(0, 4).forEach(face); document.title = titled(next.title); if (next.step === 'summary') order.set({ seen: '1' }); if (were?.y) { main.style.minHeight = were.high + 'px'; scrollTo(0, were.y) } else if (!first && !keep) scrollTo(0, 0)
   X.cakeIn = next.name === 'home' && first ? X.cakeIn : next.name === 'home' ? 0 : 0; X.stand = next.name === 'home' && X.cakeIn ? 1 : 0; X.cakeStart = next.name === 'home' && !first ? (calm.matches ? X.time - 9 : X.time + .7) : X.cakeStart
   stage.view.home = -1; X.stayWhen = stays ? w => stays.top && w.el?.closest('.top') || stays.h1 && w.el?.matches('h1') && w.el.textContent === stays.h1 : null; measure(); X.stayWhen = null; main.style.minHeight = ''
   if (carried) { const c = stage.items.cakes.find(c => c.id === carried.id), T = TURNS[way], d = T ? T.dur / SPEED.turn : .7; if (c) { c.carried = 1; c.start = X.time - 99; c.alpha = 1; const t0 = X.time; if (look_?.id === carried.id) { c.turner = art_ = look_.t; art_.home() } c.move = carry(c, carried.r, t0, d, X) } }
   if (!first) focusOn(); after()
 }
 const focusOn = () => { const h = main.querySelector('h1'); h?.focus({ preventScroll: true }) }
+const repicture = () => { if (!stage) main.querySelectorAll('[data-cake]').forEach(face); else { layout(); art.near(stage, lay); lay() } }
 const madeOnce = new Set(), shownOnce = new Set()
 function after() {
+  if (page.name === 'order-in') { const id = here().split('/').pop(), o = inbox.orders.find(o => o.id === id), pg = page; if (o) lookAt(o, () => page === pg && repicture()) }
   if (page.name === 'parts') for (const c of stage.items.cakes) if (c.el.dataset.state === 'turned' && art.turns(c.id)) { c.turner = art.turner(stage.g, c.id, () => stage?.wake(.2)); c.turner.ready.then(() => { c.turner.push(3); c.turner.hold(true) }) }
   if (page.name === 'cake' && !calm.matches) { const c = stage.items.cakes[0], pg = page; if (c && !madeOnce.has(c.id)) art.making(c.id, look.cake).then(m => { if (!m || !stage || page !== pg || c.film) return; madeOnce.add(c.id); const f = c.film = art.film(stage.g, m.src, { rate: Math.max(1, m.seconds / 4) * SPEED.cake }); f.fade = 1; c.start = -99; setTimeout(() => { if (stage && page === pg) { f.play(); stage.wake(4) } }, 450) }) }
   const t = main.querySelector('[data-turns]'); if (t) { canTurn(t, true); const c = stage.items.cakes.find(c => c.el === t), say = () => { const n = Math.round(art_?.angle || 0) % 360; t.setAttribute('aria-valuenow', n); t.setAttribute('aria-valuetext', n + ' degrees') }, begin = () => { if (!c.turner) { c.turner = art_ = art.turner(stage.g, c.id, () => stage?.wake(.2)); c.turner.ready.then(on => { if (!on && page === pg) canTurn(t, false) }) } return c.turner }, pg = page, rest = () => begin().ready.then(on => { clearInterval(t.resting); if (on) t.resting = setInterval(() => { if (page !== pg || !stage) return clearInterval(t.resting); if (c.turner?.still) { clearInterval(t.resting); say() } }, 100) }); t.begin = begin; t.rest = rest          // the angle is told once the cake has come to rest
@@ -102,25 +104,34 @@ document.addEventListener('click', e => {
   if (d.month) { turnMonth(+d.month); redo($('[data-calendar]'), calendar()); ($(`[data-month="${d.month}"]:not(:disabled)`) || $(`[data-month="1"]`))?.focus() }
   if (d.day) { order.set({ date: d.day }); redo($('[data-calendar]'), calendar()); $(`[data-day="${d.day}"]`).focus({ preventScroll: true }); wrong() }
   if (d.by) { const i = $('#people'), v = clamp((parseInt(i.value) || 0) + +d.by, 1, 999); i.value = v; order.set({ people: String(v) }); wrong(); refresh() }
-  if (d.clear !== undefined) { order.clear(); visit('#/order') }
-  if (d.undo !== undefined) { order.undo(); visit('#/order/summary') }
+  if (d.clear !== undefined) { order.clear(); pictures.clear(); visit('#/order') }
+  if (d.undo !== undefined) { order.undo(); pictures.undo(); visit('#/order/summary') }
   if (d.send) send(d.send)
+  if (d.add !== undefined) $('[data-file]').click()
+  if (d.unpicture) { pictures.drop(d.unpicture); order.set({ id: '' }); redo($('[data-pictures]'), examples()); repicture(); $('[data-add]')?.focus({ preventScroll: true }) }
+  if (d.out !== undefined) tell({ out: true }).then(() => go(false))
+  if (d.mark) desk({ state: d.mark }); if (d.mail !== undefined) desk({ mail: true })
+  if (d.remove !== undefined) { if (d.sure === undefined) { d.sure = ''; t.firstChild.textContent = 'Delete for good'; refresh() } else desk({ remove: true }) }
 })
 const refresh = () => { if (stage) layout() }
 // what is missing, said under its own field where there is more than one, and gone to
 let amiss = []
 function wrong(list) { const all = amiss = list || []; let changed = false; for (const p of main.querySelectorAll('[data-wrong]')) { const t = all.filter(([id]) => !p.dataset.wrong || p.dataset.wrong === id).map(m => m[1]).join(' '); if ((p.dataset.is || '') === t) continue; p.dataset.is = t; p.innerHTML = t && w(t); changed = true } if (!changed) return
   for (const i of main.querySelectorAll('input,textarea')) { const bad = all.some(([id]) => id === i.id || id === i.name); if (bad) i.setAttribute('aria-invalid', 'true'); else i.removeAttribute('aria-invalid') } refresh() }
+async function add(files) { if (!files.length) return; tellOf('Adding.'); const wrong = await pictures.add(files); order.set({ id: '' }); if (page.step !== 'idea') return; redo($('[data-pictures]'), examples()); repicture(); tellOf(wrong) }
+const tellOf = t => { const p = $('[data-said]'); if (p) { p.innerHTML = t && w(t); refresh() } }
+// one order that came in: marked, emailed or deleted
+async function desk(v) { const id = here().split('/').pop(), bad = await tell({ id, ...v }); if (bad === 'mail') return say('The email did not go. Try again later.'); if (bad === 'lost') return say('That did not work. Try again.'); v.mail && !bad ? go(false) : visit('#/orders') }
 const say = t => { const p = $('[data-done]'); if (!p) return; p.innerHTML = '<span data-words="brown"></span>'; p.firstChild.textContent = t; refresh() }
-async function send(way) {
-  const body = text(bySlug(order.get().like)?.name); if (way === 'email') { location.href = mail(body); return say('The order is in your email app. Send it from there.') } if (way === 'text') { location.href = sms(body); return say('The order is in your messages. Send it from there.') }
-  if (way === 'share') { try { await navigator.share({ title: 'Cake order', text: body }); say('Shared.') } catch (e) { if (e.name !== 'AbortError') say('Sharing did not work. Copy the order.') } return }
+let sending = false; async function send(way) {
+  const body = text(bySlug(order.get().like)?.name); if (way === 'text') { location.href = sms(body); return say('The order is in your messages. Send it from there.') }
+  if (way === 'send') { if (sending) return; sending = true; say('Sending.'); const wrong = await post(bySlug(order.get().like)?.name, pictures.out()); sending = false; if (wrong) return say(wrong); order.done(); pictures.clear(); return visit('#/order/sent') }
   let ok = true; try { await navigator.clipboard.writeText(body) } catch { const f = document.activeElement, a = Object.assign(document.createElement('textarea'), { value: body }); a.style.cssText = 'position:fixed;opacity:0'; document.body.append(a); a.select(); ok = document.execCommand('copy'); a.remove(); f?.focus({ preventScroll: true }) } say(ok ? 'Copied.' : 'Copying did not work. Try again.')
 }
-document.addEventListener('submit', e => { e.preventDefault(); const s = page.step; if (!s || s === 'summary') return; const m = missing[s](); if (m.length) { wrong(m); ({ occasion: main.querySelector('[name=occasion]'), date: main.querySelector('[data-day][tabindex="0"]') }[m[0][0]] || $('#' + m[0][0]))?.focus(); return } visit('#/order/' + next(s)) })
-document.addEventListener('change', e => { if (e.target.name !== 'occasion') return; order.set({ occasion: e.target.value }); $('[data-undo]')?.remove(); wrong(); for (const l of main.querySelectorAll('.kind .choice')) { const on = l.parentNode.contains(e.target); if (on) l.dataset.button = ''; else delete l.dataset.button } refresh() })
+document.addEventListener('submit', async e => { e.preventDefault(); if (page.name === 'orders') { const k = $('#key'), bad = await tell({ key: k.value.trim() }); if (!bad) return go(false); wrong([['key', bad === 'key' ? 'That key is not right.' : 'That did not work. Try again.']]); return k.focus() } const s = page.step; if (!s || s === 'summary') return; const m = missing[s](); if (m.length) { wrong(m); ({ occasion: main.querySelector('[name=occasion]'), date: main.querySelector('[data-day][tabindex="0"]') }[m[0][0]] || $('#' + m[0][0]))?.focus(); return } visit('#/order/' + next(s)) })
+document.addEventListener('change', e => { if (e.target.matches('[data-file]')) return add([...e.target.files]); if (e.target.name !== 'occasion') return; order.set({ occasion: e.target.value }); $('[data-undo]')?.remove(); wrong(); for (const l of main.querySelectorAll('.kind .choice')) { const on = l.parentNode.contains(e.target); if (on) l.dataset.button = ''; else delete l.dataset.button } refresh() })
 document.addEventListener('keyup', e => { if (e.key === ' ' && e.target.name === 'occasion') order.set({ picked: '1' }) })      // a browser sends no click for a choice that is already made
-document.addEventListener('input', e => { const { name: n } = e.target; if (n === 'people') e.target.value = e.target.value.normalize('NFKC').replace(/\D/g, ''); if (n && n !== 'occasion') { order.set({ [n]: e.target.value }); wrong(amiss.filter(([id]) => id !== n)) } refresh() })
+document.addEventListener('input', e => { const { name: n } = e.target; if (n === 'people') e.target.value = e.target.value.normalize('NFKC').replace(/\D/g, ''); if (page.name === 'orders') return refresh(); if (n && n !== 'occasion') { order.set({ [n]: e.target.value }); wrong(amiss.filter(([id]) => id !== n)) } refresh() })
 addEventListener('storage', () => { const o = order.get(); for (const i of main.querySelectorAll('[data-field]')) if (i !== document.activeElement && i.name in o && i.value !== o[i.name]) i.value = o[i.name]; refresh() })          // answered in another window
 document.addEventListener('keyup', e => /^(Arrow|Home|End)/.test(e.key) && e.target.matches?.('[data-field]') && refresh())                     // not every browser says when the place in a field moves
 document.addEventListener('selectionchange', () => document.activeElement?.matches?.('[data-field]') && refresh())
@@ -173,7 +184,7 @@ async function opening() {
 // An inner page can be read and used before its icing is there. It is set out once, with the answers so far, and is not replaced when the icing comes, so nobody loses their place in a field.
 let set = null
 function setOut() {
-  const was = [...main.querySelectorAll('input,textarea')].filter(i => i.type === 'radio' ? i.checked : i.value).map(i => [i.type === 'radio' ? `input[name="${i.name}"][value="${i.value}"]` : `[name="${i.name}"]`, i.value]), f = document.activeElement, at = main.contains(f) && f.id
+  const was = [...main.querySelectorAll('[name=occasion],[data-field]')].filter(i => i.type === 'radio' ? i.checked : i.value).map(i => [i.type === 'radio' ? `input[name="${i.name}"][value="${i.value}"]` : `[name="${i.name}"]`, i.value]), f = document.activeElement, at = main.contains(f) && f.id
   main.innerHTML = link(page.html); set = location.href
   for (const [q, v] of was) { const i = $(q); if (!i) continue; if (i.type === 'radio') { i.checked = true; i.dispatchEvent(new Event('change', { bubbles: true })) } else if (i.value !== v) { i.value = v; i.dispatchEvent(new Event('input', { bubbles: true })) } }
   if (at) $('#' + at)?.focus({ preventScroll: true })

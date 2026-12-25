@@ -13,6 +13,8 @@ export const pick = (name, value, on, id) => `<label class="kind"><input type="r
 export const dayOf = (n, date, { off, on, stop, say, first }) => `<button type="button" ${first ? `style="grid-column:${first}"` : ''} data-day="${date}" ${off ? 'disabled' : on ? 'data-button aria-pressed="true"' : 'aria-pressed="false"'} tabindex="${stop ? 0 : -1}" aria-label="${say}">${one(String(n))}</button>`
 export const field = (id, value = '', more = '', kind = 'field') => `<input class="${kind}" data-field id="${id}" name="${id}" ${more} value="${esc(value)}">`
 export const area = (id, value = '', more = '') => `<textarea class="field" data-field id="${id}" name="${id}" ${more}>${esc(value)}</textarea>`
+export const files = () => '<input type="file" data-file accept="image/*" multiple hidden>'                                          // opened by a button of our own
+export const user = name => `<input type="text" name="user" autocomplete="username" value="${esc(name)}" hidden>`                 // whose key it is, for the browser that keeps it
 export const wrong = id => `<div class="wrong${id ? ' at' : ''}" id="wrong${id ? '-' + id : ''}" role="alert" data-wrong="${id || ''}"></div>`                                 // what is missing: under its own field, or under the step
 export const ask = (id, text) => `<label class="ask" for="${id}">${w(text)}</label>`
 export const cake = (id, says) => `<span class="cake" data-cake="${id}" ${says ? `role="img" aria-label="${esc(says)}"` : 'aria-hidden="true"'}></span>`
@@ -25,5 +27,5 @@ export const STATES = () => [
   ['Choice', choice('Birthday 32', '#/parts')], ['Choice, chosen', choice('Birthday 32', '#/parts', true)], ['Occasion, chosen', pick('sample', 'Birthday', true, '036')],
   ['Day', `<div class="days">${dayOf(5, '', { say: 'A day' })}</div>`], ['Day, chosen', `<div class="days">${dayOf(6, '', { on: true, say: 'A chosen day' })}</div>`], ['Day, past', `<div class="days">${dayOf(4, '', { off: true, say: 'A past day' })}</div>`],
   ['Field', ask('a', 'Name') + field('a')], ['Field, filled', ask('b', 'Name') + field('b', 'Ana')], ['Field, being typed in', ask('c', 'Name') + field('c', 'Ana', 'data-state="focus"')],
-  ['Long field', ask('d', 'Idea') + area('d', 'Two tiers in blue')], ['Mistake', wrong('a').replace('></', `>${w('Enter your name.')}</`)], ['Words', `<p>${w('Painted wood grain')}</p>`],
+  ['Long field', ask('d', 'Idea') + area('d', 'Two tiers in blue')], ['Pictures and keys, asked for by a button and a browser', files() + user('Sample')], ['Mistake', wrong('a').replace('></', `>${w('Enter your name.')}</`)], ['Words', `<p>${w('Painted wood grain')}</p>`],
   ['Large words', '<p class="big" data-words="brown">Cakes</p>'], ['Name of the site', '<p class="big" data-words="cream">Cakes</p>'], ['Cake', cake('036', 'A cake')], ['Cake, being turned', cake('025', 'A cake seen from its side').replace('<span ', '<span data-state="turned" ')]]

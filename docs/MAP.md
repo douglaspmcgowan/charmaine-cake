@@ -13,6 +13,7 @@ Made by `node web/tools/map.mjs`; do not edit. The parts are in `web/js/parts.js
 | Order: date | `/order/date` | Menu, Button, Link, Day, Words, Mistakes |
 | Order: people | `/order/people` | Menu, Button, Link, Less and more, Field, Words, Mistakes |
 | Order: idea | `/order/idea` | Menu, Button, Link, Long field, Words, Mistakes |
+| Order: details | `/order/details` | Menu, Button, Link, Long field, Words, Mistakes |
 | Order: contact | `/order/contact` | Menu, Button, Link, Field, Words, Mistakes |
 | Order: summary | `/order/summary` | Menu, Button, Link, Words |
 | Privacy | `/privacy` | Menu, Link, Words |

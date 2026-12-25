@@ -1,8 +1,16 @@
 // serve.mjs [DIR] [PORT]: shows the site on this computer. Without a DIR it serves the source, at /web/index.html. A built DIR is served the way the host serves it: /cakes is cakes.html, and wrong addresses get 404.html.
-import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import zlib from 'node:zlib'; import { fileURLToPath } from 'node:url'
+import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import zlib from 'node:zlib'; import os from 'node:os'; import { fileURLToPath, pathToFileURL } from 'node:url'
 const repo = fileURLToPath(new URL('../../', import.meta.url)), dir = path.resolve(process.argv[2] || repo), port = +(process.argv[3] || 8124), built = fs.existsSync(dir + '/vercel.json'), TYPE = { html: 'text/html; charset=utf-8', js: 'text/javascript', css: 'text/css', json: 'application/json', webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', mp4: 'video/mp4', woff2: 'font/woff2', txt: 'text/plain', xml: 'application/xml' }
 const heads = () => built ? JSON.parse(fs.readFileSync(dir + '/vercel.json')).headers : []                                     // read each time: a new build brings new ones
-http.createServer((q, r) => { let u; try { u = decodeURIComponent(new URL(q.url, 'http://x').pathname) } catch { r.writeHead(400); return r.end() } if (/\/\./.test(u)) { r.writeHead(404); return r.end() } if (built && u.startsWith('/api/')) { r.writeHead(204); return r.end() }
+// the host's functions, run here on a folder of their own instead of the real store: ORDERS_DIR, or a new one each time. ORDERS_KEY opens /orders
+process.env.ORDERS_DIR ||= fs.mkdtempSync(path.join(os.tmpdir(), 'orders-')); process.env.ORDERS_KEY ||= 'a-key-for-this-computer'
+async function api(u, q, r) {
+  const m = /^\/api\/([a-z]+)$/.exec(u), f = m && path.join(dir, 'api', m[1] + '.js'); if (!f || !fs.existsSync(f)) { r.writeHead(404); return r.end() } const parts = []; let size = 0; for await (const c of q) { size += c.length; if (size > 4.5e6) { r.writeHead(413); return r.end() } parts.push(c) }
+  q.query = Object.fromEntries(new URL(q.url, 'http://x').searchParams); q.body = Buffer.concat(parts).toString(); if (/json/.test(q.headers['content-type'])) try { q.body = JSON.parse(q.body) } catch { r.writeHead(400); return r.end() }
+  r.status = c => { r.statusCode = c; return r }; r.json = v => { r.setHeader('content-type', 'application/json'); r.end(JSON.stringify(v)) }; r.send = v => r.end(v); try { await (await import(pathToFileURL(f).href)).default(q, r) } catch (e) { console.error(e); if (!r.headersSent) r.writeHead(500); r.end() }
+}
+http.createServer((q, r) => { let u; try { u = decodeURIComponent(new URL(q.url, 'http://x').pathname) } catch { r.writeHead(400); return r.end() } if (/\/\./.test(u)) { r.writeHead(404); return r.end() } if (built && u.startsWith('/api/')) return api(u, q, r)
+  if (built && /^\/orders\/[^/]+$/.test(u)) u = '/orders'
   for (const h of heads()) if (new RegExp('^' + h.source + '$').test(u)) for (const { key, value } of h.headers) r.setHeader(key, value)
   if (!built && u === '/') { r.writeHead(302, { location: '/web/index.html' }); return r.end() }
   let f = path.join(dir, u), code = 200; if (!f.startsWith(dir + path.sep)) { r.writeHead(400); return r.end() } if (f.endsWith('/')) f += 'index.html'; if (built && !path.extname(f)) f += '.html'; if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) { code = 404; f = dir + '/404.html'; if (!fs.existsSync(f)) { r.writeHead(404); return r.end() } }
