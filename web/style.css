@@ -45,7 +45,7 @@ h1{outline:none}
 @media(min-width:1020px){.cakes{grid-template-columns:repeat(4,minmax(0,1fr));gap:60px 48px}}
 
 .one-cake .cake{width:min(100%,46svh,440px);aspect-ratio:1;margin:4px auto 22px;touch-action:pan-y}.one-cake .big{font-size:clamp(31px,9vw,54px);margin:12px 0 10px}
-[data-turns]{cursor:grab}
+.iced [data-turns]{cursor:grab}
 .about{text-align:center;font-size:18px}.about .details{margin:12px 0 28px;font-size:17px}.about li{margin:7px 0}
 .pair{display:flex;justify-content:center;gap:36px;margin-top:14px}
 @media(min-width:900px){.one-cake{display:grid;grid-template-columns:1.1fr 1fr;grid-template-rows:auto auto auto 1fr;column-gap:70px;margin-top:4vh}.one-cake .cake{grid-row:1/5;width:min(100%,72vh);align-self:center;margin:0 auto}.one-cake .big,.about{text-align:left}.one-cake .big{margin-top:5vh}.about .button{margin:0}.pair{justify-content:start;margin-left:-10px}.about{font-size:20px}}

@@ -24,6 +24,8 @@ const FAULTS = [
   ['a cake turned by key swings back by itself', 'web/js/main.js', '&& !t.used', '', 'b'],
   ['a slow device flips to and fro', 'web/js/stage.js', '&& !spared', '', 'd'],
   ['a slow device is made to leap too far', 'web/js/stage.js', 'advance(3)', 'advance(30)', 'd'],
+  ['a cake is said to turn where it cannot', 'web/js/main.js', 't => canTurn(t, false)', '() => { }', 'b'],
+  ['a box of no width breaks its words into letters', 'web/js/words.js', 'if (!(max > 0)) return [word];', '', 'd'],
   ['the opening cannot be skipped', 'web/js/main.js', "if (skip()) return; if (e.button", 'if (e.button', 'pages'],
 ]
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'faults-')), missed = []; let n = 0

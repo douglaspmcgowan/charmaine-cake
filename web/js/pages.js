@@ -23,7 +23,7 @@ const cakes = occasion => {
 const cake = (s, occasion) => {
   const pick = groupOf(occasion), list = listOf(pick), i = list.findIndex(c => c.slug === s), c = list[i]; if (!c || occasion && !pick) return lost(); const n = list.length, p = list[(i + n - 1) % n], x = list[(i + 1) % n], at = '#/cakes' + (pick ? '/for/' + slug(pick) : '')
   return { name: 'cake', title: c.name, about: `${alt(c)}. ${c.occasion ? c.occasion + ' cake' : 'Cake'} made by Charmaine in ${c.year}.`, same: '#/cakes/' + c.slug, picture: c.id, html: `${top('cakes')}<div class="one-cake">${big(c.name)}
-<div class="cake" data-cake="${c.id}" ${SIDES[c.id] ? `data-turns tabindex="0" role="slider" aria-label="${esc(alt(c))}" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0" aria-valuetext="0 degrees"` : `role="img" aria-label="${esc(alt(c))}"`}></div>
+<div class="cake" data-cake="${c.id}" ${SIDES[c.id] ? 'data-turns ' : ''}role="img" aria-label="${esc(alt(c))}"></div>
 <div class="about">${c.occasion ? `<p>${w(`${c.occasion}, ${c.year}`)}</p>` : `<p>${w(String(c.year))}</p>`}<ul class="details" aria-label="Details">${c.details.slice(0, 3).map(d => `<li>${w(d)}</li>`).join('')}</ul>
 ${button('Make one like this', '#/order', `data-like="${c.slug}"`)}</div>
 ${n > 1 ? `<nav class="pair" aria-label="More cakes">${quiet('Previous', at + '/' + p.slug, `aria-label="Previous: ${esc(p.name)}"`)}${quiet(`${i + 1} of ${n}`, at, `aria-label="${i + 1} of ${n}, back to the list"`)}${quiet('Next', at + '/' + x.slug, `aria-label="Next: ${esc(x.name)}"`)}</nav>` : ''}</div>${foot()}` }
