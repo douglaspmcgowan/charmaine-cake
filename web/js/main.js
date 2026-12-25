@@ -24,11 +24,13 @@ function plain() { main.querySelectorAll('[data-turns]').forEach(t => canTurn(t,
 // ---- the size of things
 // The wide home picture (13.4 x 5.6 units) fills the window from top to bottom and its middle is in the middle; the tall one (3.9 x 8.44) fills it from side to side. gap: how much more than the picture the window shows
 const homeView = (w, h) => { const wide = w / h > .95; if (wide) { const k = Math.max(w / 13.4, Math.min(h / 5.6, w / 7)); return { wide, k, x: w / 2 - 6.7 * k, y: (h - 5.6 * k) / 2, gap: [0, Math.max(0, (h / k - 5.6) / 2)] } } let k = Math.min(w / 3.9, h / 7.5); if (h > 8.44 * k && w / (h / 8.44) >= 3.6) k = h / 8.44; const full = 8.44 * k, x = w / 2 - 1.95 * k, y = h < full ? -(full - h) * .745 : (h - full) / 2; return { wide, k, x, y, gap: [Math.max(0, x / k), Math.max(0, y / k)] } }
+// how far down the page the drawing begins. It stays with the window, but an iPhone moves it along with the page while its keyboard is open
+const down = () => scrollY + cv.getBoundingClientRect().top
 function measure() {
   if (!stage) return
   const w = html.clientWidth, h = innerHeight, tall = Math.max(h, cv.clientHeight || h); stage.size(w, tall); const home = page.name === 'home'
   if (home) { const v = homeView(w, h); html.classList.toggle('wide', v.wide); ground.across(v.wide); if (ground.G0.home && v.wide !== ground.G0.size[0] > 5) ground.home(stage.g, made).then(() => stage.wake(.3)); for (const [k, x] of [['--k', v.k], ['--x', v.x], ['--y', v.y]]) main.style.setProperty(k, x); stage.look({ k: v.k, ox: -v.x / v.k, oy: -v.y / v.k, home: 1, gap: v.gap, scroll: 0, off: [stage.view.off[0], stage.view.off[1], 0, v.k / 100] }) }
-  else { html.classList.remove('wide'); stage.look({ k: 100, ox: 0, oy: 0, home: 0, scroll: scrollY, off: [stage.view.off[0], stage.view.off[1], 0, 1] }) }
+  else { html.classList.remove('wide'); stage.look({ k: 100, ox: 0, oy: 0, home: 0, scroll: down(), off: [stage.view.off[0], stage.view.off[1], 0, 1] }) }
   layout(); art.near(stage, lay)
 }
 
@@ -181,7 +183,7 @@ async function begin() {
   html.classList.add('iced', made); html.classList.remove('wait'); stage.X.kind = made; stage.X.gen = 1; stage.X.waiting = true; attach(stage, main); ground.blank(stage.g); try { ground.across(innerWidth / innerHeight > .95); await Promise.all([ground.page(stage.g, made), words.open(stage.g, look.letters)]); do { late = false; await go(true) } while (late); ready = true }   // an address changed while the icing was still coming is followed here
   catch (e) { console.error(e); html.classList.remove('iced', made); stage = null; go(true); return }
   hands(); let last = [html.clientWidth, innerHeight]; new ResizeObserver(() => { const n = [html.clientWidth, innerHeight]; if (n[0] !== last[0] || page.name === 'home' && Math.abs(n[1] - last[1]) > 1) { last = n; measure() } }).observe(html); addEventListener('resize', () => { const n = [html.clientWidth, innerHeight]; if (n[0] !== last[0] || Math.abs(n[1] - last[1]) > 90 || page.name === 'home') { last = n; measure() } })
-  addEventListener('scroll', () => { if (!stage || page.name === 'home') return; stage.view.scroll = scrollY; stage.wake(.05); art.near(stage, lay); lay() }, { passive: true }); document.addEventListener('visibilitychange', () => { if (!stage) return; for (const f of art.films_) { if (document.hidden) f.v.pause(); else if (!f.over && f.v.paused && f.v.currentTime > 0) f.v.play().catch(() => f.stop()) } stage.wake(.3) })
+  const moved = () => { if (!stage || page.name === 'home') return; stage.view.scroll = down(); stage.wake(.05); art.near(stage, lay); lay() }; addEventListener('scroll', moved, { passive: true }); for (const t of ['scroll', 'resize']) window.visualViewport?.addEventListener(t, moved); document.addEventListener('visibilitychange', () => { if (!stage) return; for (const f of art.films_) { if (document.hidden) f.v.pause(); else if (!f.over && f.v.paused && f.v.currentTime > 0) f.v.play().catch(() => f.stop()) } stage.wake(.3) })
   cv.addEventListener('webglcontextlost', e => { e.preventDefault(); if (!stage) return; skipping = null; stage.X.load?.end(); stage.X.on = false; html.classList.remove('iced', made); stage = null; plain() })
   try { await opening() } catch (e) { console.error(e); if (window.PROBLEMS?.length < 10) window.PROBLEMS.push({ what: String(e?.message).slice(0, 300), where: 'opening' }); window.TELL(); skipping = null; broken(); return }
   if (ask.has('try') && !('real' in html.dataset)) (await import('./try.js')).panel({ made, look, stage })

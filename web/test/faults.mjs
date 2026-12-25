@@ -37,6 +37,7 @@ const FAULTS = [
   ['an accented letter is of another kind', 'web/js/words.js', "MARKS[d[1]] ? d : [ch]", 'false ? d : [ch]', 'e'],
   ['long nonsense holds up the place problems are told', 'web/deploy/api/problem.js', '.slice(0, n * 3)', '', 'parts'],
   ['a box of no width breaks its words into letters', 'web/js/words.js', 'if (!(max > 0)) return [word];', '', 'd'],
+  ['the drawing leaves the page when the keyboard opens', 'web/js/main.js', 'const down = () => scrollY + cv.getBoundingClientRect().top', 'const down = () => scrollY', 'e'],
   ['the opening cannot be skipped', 'web/js/main.js', "if (skip()) return; if (e.button", 'if (e.button', 'pages'],
 ]
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'faults-')), missed = []; let n = 0
