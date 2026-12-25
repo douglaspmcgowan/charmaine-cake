@@ -1,23 +1,10 @@
-# Films of cakes being made: where it stands (24 December 2026, after round two began)
+# Films of cakes being made: where it stands (25 December 2026)
 
-Round two (see `docs/round-2/NOTES-C.md`): `web/makes.js` gives a way for every cake. `python make.py ID auto` draws it; `ID covered|moulded|piped|timelapse` forces one. The crown has three ways (`make_crown.py`), every other cake goes through `make_recipe.py`. The table below is from before round two and is kept for the numbers.
+Every cake on the site has a film in `web/assets/make/`, listed in `index.json`, except 043 and 050 (children in the photos). `web/makes.js` gives the way for each; `python make.py ID auto` draws it. The crown (036) has its own file, `make_crown.py`; every other cake goes through `make_recipe.py`.
 
-## Done, in `web/assets/make/` (listed in `index.json`)
+After drawing, `python closeup.py [ID...]` takes out the pictures where almost nothing changes, so the making never seems to stop. Then `web/tools/have.sh`. A film drawn again comes back at its full length, so run `closeup.py` on it again.
 
-| File | Cake | Pictures | Speed |
-|---|---|---|---|
-| `home-timelapse.mp4` | 036 crown, home page pose | 35 | 8 fps |
-| `home-covered.mp4` | 036, home page pose | 44 | 11 fps |
-| `home-moulded.mp4` | 036, home page pose, the first way | 46 | 12 fps |
-| `005`, `009`, `021`, `025`, `048` `-timelapse.mp4` | gallery pose | 31 | 8 fps |
-
-All are 170 to 290 KB. Stills from every one were looked at on flat pink; none has been played on the site.
-
-## Left
-
-- `012-timelapse`: not started. A small rough strip looked good.
-- `036-timelapse` in the gallery pose: stopped part way; start it again. `036-covered` in the gallery pose: not started.
-- The other cakes: not started, as asked. 043 and 050 were to be left alone.
+Every film was looked at as eleven stills on flat pink. The giant cupcake, crib and tuxedo were also watched on their own pages at phone, tablet and computer size. Not tried on a real phone.
 
 ## Commands
 

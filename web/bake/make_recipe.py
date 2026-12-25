@@ -118,7 +118,7 @@ class Cake:
         for a in main:
             if way == 'moulded' and a.kind == 'body': a.kind = 'lump'                       # shaped from a ball whatever it is
             if way == 'covered' and a.kind == 'lump' and not a.shared and a.name != 'ball' and not a.group: a.kind = 'body'      # a sheet over it, whatever it is
-        main.sort(key=lambda a: (a.kind == 'lump' and bool(a.group), round(a.lo[2] / .12), a.n)); s.main = main; sky = max([a.hi[2] for a in main] or [9])
+        main.sort(key=lambda a: (a.kind == 'lump' and bool(a.group), a.name == 'ros', round(a.lo[2] / .12), a.n)); s.main = main; sky = max([a.hi[2] for a in main] or [9])
         # ---- when. Boards; then the bodies one after another; then the rest in the order the model lays them, so whatever a piece rests on is always there first
         B = [a for a in s.A if a.kind == 'board']; [setattr(a, 't', -1 if a.size > .5 * s.big else .6) for a in B]; nb = len(main) or 1; each = float(np.clip(12.5 / nb, .55, 4.4 if nb == 1 else 3.4)); t = 1.
         for a in main: a.t = int(t); a.each = max(1, round(each)); t += each * (.8 + .4 * r.random())
