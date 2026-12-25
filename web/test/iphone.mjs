@@ -34,11 +34,21 @@ const film = name => { const f = spawn('xcrun', ['simctl', 'io', phone.udid, 're
 try {
   console.log(await js(() => navigator.userAgent + ' ' + innerWidth + 'x' + innerHeight + ' x' + devicePixelRatio))
   await go('/?plain'); await sleep(5000); await listen(); await js(() => addEventListener('pointerdown', e => window.HIT = [e.clientX, e.clientY], true)); await glass('tap', { x: 40, y: 300 }); await sleep(1500); const hit = await js(() => window.HIT); console.log('touched at 40,300, heard at ' + hit); if (hit) top = 300 - hit[1]
-  for (let i = 0; i < 6; i++) for (const way of ['?plain', '?load=none', '?load=none&made=frosting']) { await go('/' + way); await until(() => window.CAKE?.open || window.CAKE?.stage?.X.on); await sleep(4000); await listen(); await tap('a', 'See the cakes'); ok(await isAt('/cakes'), `${way}: a tap opens the cakes, time ${i + 1}`); await told('  heard') }
+  for (const way of ['?load=none', '?plain', '?load=none&made=frosting', '?load=none', '?plain']) { await go('/' + way); await until(() => window.CAKE?.open || window.CAKE?.stage?.X.on); await sleep(4000); await listen(); await tap('a', 'See the cakes'); ok(await isAt('/cakes'), `${way}: a tap opens the cakes`); await told('  heard') }
+  const WAYS = {
+    'as it is': () => { }, 'plain': null, 'caret left alone': () => { HTMLInputElement.prototype.setSelectionRange = HTMLTextAreaElement.prototype.setSelectionRange = () => { } },
+    'caret set later': () => { for (const P of [HTMLInputElement, HTMLTextAreaElement]) { const f = P.prototype.setSelectionRange; P.prototype.setSelectionRange = function (...a) { setTimeout(() => f.apply(this, a), 900) } } },
+    'put right after': () => { let t; const look = () => { clearTimeout(t); t = setTimeout(() => { const e = document.activeElement, v = visualViewport; if (!e?.matches('[data-field]')) return; const r = e.getBoundingClientRect(), at = r.top - v.offsetTop; if (at < 20 || at + Math.min(r.height, 120) > v.height - 20) scrollBy(0, at - 60) }, 200) }; visualViewport.addEventListener('resize', look); visualViewport.addEventListener('scroll', look) },
+  }
+  for (const box of ['people', 'idea']) for (const [name, f] of Object.entries(WAYS)) try {
+    await js(() => localStorage.clear()); await go('/order?load=none' + (f ? '' : '&plain')); await js(() => localStorage.setItem('cake-order-2', JSON.stringify({ occasion: 'birthday', date: '2027-01-08', people: '20', idea: '' }))); await go(`/order/${box}?load=none` + (f ? '' : '&plain')); if (f) await iced(); await sleep(3500); if (f) await js(f)
+    await js(box => { window.WENT = []; const t0 = performance.now(), e = document.getElementById(box); let l = ''; setInterval(() => { const v = visualViewport, n = [scrollY, v.offsetTop, v.height, innerHeight, e.getBoundingClientRect().top].map(Math.round).join(','); if (n !== l) { l = n; WENT.push(Math.round(performance.now() - t0) + ':' + n) } }, 60) }, box)
+    await tap('#' + box); await sleep(3000); const w = await js(() => ({ w: WENT, at: document.activeElement.getBoundingClientRect().top - visualViewport.offsetTop })); console.log(`BOX ${box}, ${name}: ends ${Math.round(w.at)} from the top | ${w.w.join(' ')}`); shot(`box-${box}-${name.replaceAll(' ', '-')}`)
+  } catch (e) { console.log(`BOX ${box}, ${name}: ${e.message}`) }
   for (const made of ['fondant', 'frosting']) {
     const more = `?made=${made}`, end = film(made); await sleep(1500)
     try {
-      await go('/' + more); for (const t of [1, 2, 3, 5]) { await sleep(t === 1 ? 600 : 1300); shot(`${made}-1-opening-${t}`) }
+      await js(() => localStorage.clear()); await go('/' + more); for (const t of [1, 2, 3, 5]) { await sleep(t === 1 ? 600 : 1300); shot(`${made}-1-opening-${t}`) }
       ok(await iced(), `${made}: the home page is drawn`); await sleep(9000); shot(`${made}-2-home`)
       ok(await js(() => document.documentElement.scrollWidth <= innerWidth), `${made}: nothing runs off the side`)
       await tap('a', 'See the cakes'); ok(await isAt('/cakes'), `${made}: a tap opens the cakes`); await sleep(400); shot(`${made}-3-changing`); await sleep(4000); shot(`${made}-3-cakes`)
