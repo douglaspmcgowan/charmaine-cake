@@ -24,6 +24,8 @@ jobs:
       - name: iPhone
         run: |
           x=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1); [ -n "$x" ] && sudo xcode-select -s "$x"; xcodebuild -version
+          app=$(find "$(xcode-select -p)" /Applications/Xcode*.app/Contents/Developer/Applications -maxdepth 3 -name Simulator.app 2>/dev/null | head -1); echo "$app"
+          /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$app"; open "$app" || true
           sudo safaridriver --enable
           node web/tools/serve.mjs dist 8200 & sleep 2
           SITE=http://localhost:8200 OUT=iphone node web/test/iphone.mjs
