@@ -1,6 +1,6 @@
 # The surfaces and the opening films
 
-Each surface is one `.json` (the page by `kitchen/ground/page.py`, the yellow of the home page by `home.py`, the home page itself with its ledge and the shadow on it by `ledge.py tall KIND draw`, then `pack`; layout in `kitchen/ground/bins.py`). One unit is 100 css px at scale 1.
+Each surface is one `.json` (the page by `kitchen/ground/page.py`, the yellow of the home page by `home.py`, the home page itself with its ledge and the shadow on it by `ledge.py tall KIND draw`, then `pack`. Run `ledge.py` last: `home.py pack` writes the same file with an older shadow; layout in `kitchen/ground/bins.py`). One unit is 100 css px at scale 1.
 
 | file | size in units | where the cake stands | the yellow |
 |---|---|---|---|

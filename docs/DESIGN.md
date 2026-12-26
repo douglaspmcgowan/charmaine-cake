@@ -70,7 +70,7 @@ Everything arrives by the same steps: the ground, then the words of a heading, t
 | `label` | 1.55 frosting, 2.35 fondant | its words go on once there is something to put them on |
 | `page` | 3 frosting, 3.8 fondant at most | one letter at a time, never more than half a letter away from its own place: held just over it, lowered, one edge touches, laid down, nudged straight twice, pressed at the top, the middle and the foot |
 | `next` | 0.13 | cakes are set down one after another: held over the place, lowered, aimed, let down. Taken away, they are lifted straight up. Nothing comes in or goes out over an edge of the screen |
-| `board` | 0.78 | a cake's own page: its board is set down empty, and the cake is built on it |
+| `board` | 0.78 | a cake that is made as you watch, on its own page and on the front page: its board is set down empty, and the cake is built on it |
 | `rest` | 0.11 | a cake under the mouse is lifted a little and turned, push after push |
 | `small` | 1 | a change inside a page lays only what is new. What was there stays |
 | `hurry` | 4 times | a tap on the opening makes the hands quicker. Nothing is jumped over |

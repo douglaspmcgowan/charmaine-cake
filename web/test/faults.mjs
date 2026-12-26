@@ -61,7 +61,9 @@ const FAULTS = [
   ['the answers of a sent order are forgotten', 'web/js/order.js', 'answers = rows(name)', 'answers = [].concat([])', 'f'],
   ['orders without end are taken', 'web/deploy/api/order.js', 'late.length >= HOUR', 'late.length >= 1e9', 'f'],
   ['letters fly in from afar', 'web/js/shaders.js', 'float up=.42*', 'float up=4.2*', 'parts'],
-  ['a cake comes in over the edge', 'web/js/turns/hands.js', 'by: [.045 * s * aim', 'by: [3 * s * aim', 'parts']
+  ['a cake comes in over the edge', 'web/js/turns/hands.js', 'by: [.045 * s * aim', 'by: [3 * s * aim', 'parts'],
+  ['the links at the end float in the middle of a short page', 'web/style.css', 'position:sticky;top:calc(100svh - 92px)', '', 'pages'],
+  ['a tap builds the cake before its board is down', 'web/js/main.js', 'if (front?.film?.laid)', 'if (front?.film)', 'pages']
 ]
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'faults-')), missed = []; let n = 0
 try {
