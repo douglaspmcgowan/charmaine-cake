@@ -51,9 +51,14 @@ async function load(name) {
   const all = Object.entries(index[name] || {}); if (all.some(([, e]) => e.brown?.word)) script = new Map(all.filter(([, e]) => e.brown?.word).map(([text, { brown: e }]) => { const c = e.cap; return [text, { e, used: 0, coming: null, set: { ink: null, cast: null, tint: e.tint, brown: true, caps: e.long / c, rate: .115 * c / e.long }, adv: (e.ink[1] - e.ink[0]) / c, x: -e.ink[0] / c, y: 1 - e.baseline[0] / c, w: e.size[0] / c, h: e.size[1] / c }] }))
   await Promise.all(all.flatMap(([text, e]) => e.big ? [['cream', text, e.big]] : e.brown && text === 'See the cakes' ? [['brown', text, e.brown]] : []).map(async ([tone, text, e]) => {
     const [w, h] = e.px, c = e.cap, set = { ...await pair(e.file, w, h), tint: e.tint, brown: tone === 'brown', caps: e.long && e.long / c, rate: e.long && .115 * c / e.long, adv: (e.ink[1] - e.ink[0]) / c }, y = 1 - e.baseline[0] / c, x0 = -e.ink[0] / c, P = (l, r, t0, t1) => ({ set, uv: [l, 0, r, 1], x: x0 + l * e.size[0] / c, y, w: (r - l) * e.size[0] / c, h: e.size[1] / c, t0, t1 })
-    if (e.path) set.when = timed(e, w, h)
-    set.pieces = e.pieces && style !== 'ropes' ? e.pieces.map((p, i) => { const L = e.pieces, l = i ? (L[i - 1][3] + p[1]) / 2 / w : 0, r = i < L.length - 1 ? (p[3] + L[i + 1][1]) / 2 / w : 1; return P(l, r, p[0] * .8, p[0] * .8 + .2) }) : [P(0, 1, 0, 1)]; lines.set(tone + spell(text), set)
+    if (e.path && style !== 'ropes') set.when = timed(e, w, h)
+    set.pieces = e.pieces && style !== 'ropes' ? e.pieces.map((p, i) => { const L = e.pieces, l = i ? (L[i - 1][3] + p[1]) / 2 / w : 0, r = i < L.length - 1 ? (p[3] + L[i + 1][1]) / 2 / w : 1; return P(l, r, p[0] * .8, p[0] * .8 + .2) }) : letters(e).map(l => ({ ...P(l.u[0], l.u[1], 0, 1), cut: l.cut })); lines.set(tone + spell(text), set)
   }))
+}
+// a rolled word as the letters it is put down in: where each is in the picture, and the two lines it was cut along, left and right, each at eight places from the top edge to the bottom
+function letters(e) {
+  if (style !== 'ropes' || !e.cuts) return [{ u: [0, 1] }]; const c = [Array(8).fill(-1), ...e.cuts, Array(8).fill(2)], m = .10 * e.cap / e.size[0]
+  return c.slice(1).map((r, i) => { const l = c[i]; return { u: [Math.max(0, Math.min(...l) - m), Math.min(1, Math.max(...r) + m)], cut: [...l, ...r] } })
 }
 // when each spot of a piped line is covered, from the nozzle's own path: the first moment the round end of the rope reaches it
 function timed(e, w, h) {
@@ -77,23 +82,22 @@ export const ready = w => w.lines.every(l => l.pieces.every(p => { if (p.set.ink
 export function measure(text, tone) { if (tone === 'script') { const ws = parted(text); return ws.reduce((s, w) => s + script.get(w).adv, 0) + SPACE * Math.max(0, ws.length - 1) } const l = lines.get(tone + spell(text)); return l ? l.adv : run(text, tone).w }
 export const stops = text => { const { at } = run(text, 'brown'), out = [0]; let k = 0; for (const ch of text) { k += [...spell(ch)].length; for (let i = 0; i < ch.length; i++) out.push(at[k]) } return out }                                  // where each letter starts, for the mark that shows where typing goes
 export function pieces(text, tone) {
-  if (tone === 'script') { const ws = parted(text), all = ws.reduce((s, w) => s + script.get(w).set.caps, 0); let x = 0, t = 0, i = 0; return ws.map(w => { const o = script.get(w), n = o.set.caps / all, p = { set: o.set, word: o, uv: [0, 0, 1, 1], x: x + o.x, y: o.y, w: o.w, h: o.h, t0: t, t1: t + n, i }; x += o.adv + SPACE; t += n; i += w.length + 1; return p }) }
+  if (tone === 'script') { const ws = parted(text), all = ws.reduce((s, w) => s + script.get(w).set.caps, 0); let x = 0, t = 0, i = 0; return ws.flatMap((w, j) => { const o = script.get(w), n = o.set.caps / all, p = letters(o.e).map(({ u, cut }, k) => ({ set: o.set, word: o, cut, uv: [u[0], 0, u[1], 1], x: x + o.x + u[0] * o.w, y: o.y, w: o.w * (u[1] - u[0]), h: o.h, t0: t, t1: t + n * (j < ws.length - 1 ? .9 : 1), i: i + k, new: !k })); x += o.adv + SPACE; t += n; i += w.length + 1; return p }) }
   const l = lines.get(tone + spell(text)); if (l) return l.pieces; const { out, s } = run(text, tone), n = out.length || 1
   // no two letters sit quite alike: a little turned, raised and larger or smaller, the same each time for the same text
   const seed = [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 9973, 7), cut = setting(), [turn, up, size] = cut ? [1.2, .015, .02] : [.8, .012, .015], some = (i, k) => Math.max(-2, Math.min(2, (rnd(seed + i * 3.1 + k) + rnd(seed + i * 5.7 + k + 9) + rnd(seed + i * 7.3 + k + 21) - 1.5) * 2))
   return out.map(([set, g, x, i], k) => { const dot = /[.,]/.test(s[i]), z = 1 + (dot ? 0 : some(i, 40) * size); return { set, turn: dot ? 0 : some(i, 0) * turn / 57.3, uv: g.uv, x: x + g.x + g.w * (1 - z) / 2, y: 1 + (g.y - 1) * z + (dot ? 0 : some(i, 80) * up), w: g.w * z, h: g.h * z, t0: k / n, t1: (k + 1) / n, i } })
 }
-// how a text is put on by hand: when each letter is, and how long it all takes. Sets t0 and t1 (0 to 1 of dur) on the pieces of its rows.
-// Piped: along its length. Knife cut: letters are brought by hand, never evenly, and each is laid and pressed
+// how a text is put on by hand: when each letter is, and how long it all takes. Sets t0 and t1 (0 to 1 of dur) on the pieces of its rows. step: how long until the next text is begun.
+// Piped: along its length, the nozzle lifted between words. Cut or rolled: one letter is brought, laid and pressed while the other hand fetches the next, so two are in the air at most, and never at an even pace.
+// Small capitals are too many for that: they go down a word at a time, kept together as they were cut
 export function hands(rows, cap) {
   const big = cap > 30, all = rows.flatMap(r => r.pieces), chars = rows.reduce((s, r) => s + r.text.length, 0), n = rows.length
-  if (!setting()) { const caps = rows.reduce((s, r) => s + (r.pieces[0]?.set.caps ? r.pieces.reduce((s, p) => s + p.set.caps, 0) : r.text.length * 2.2), 0), dur = big ? Math.min(1.7, .30 + .058 * caps) : Math.min(.9, .2 + .034 * chars); return { dur, step: dur * (big ? .72 : .22) } }
-  // a word made of one rolled strand: held up by its far end and laid down along its length, the next one begun as the last is nearly down
-  if (all.every(p => p.set.caps)) { let t = 0, end = 0; const at = all.map(p => { const each = .55 + .032 * p.set.caps * (big ? 1 : .8), a = t; t += each * .72; end = a + each; return [a, end] }); let i = 0; rows.forEach((r, j) => { r.pieces = r.pieces.map(p => { const [a, b] = at[i]; return { ...p, strand: 1, own: rnd(i++ * 5.1 + chars), t0: a / end * n - j, t1: b / end * n - j } }) }); return { dur: end, step: end * .8 } }
-  // a name or a short heading: one letter at a time. Anything longer: a word at a time, its letters kept together as they were cut
-  const single = big && chars <= 17, each = single ? 1.25 : big ? 1.05 : .75, sets = []; rows.forEach(r => { const ws = [], by = []; let w = 0; for (const c of spell(r.text)) { if (c === ' ') w++; else ws.push(w); by.push(w) } const known = r.pieces.every(p => p.i >= 0); r.pieces.forEach((p, i) => sets.push(single ? '' : known ? r.text + by[p.i] : ws.length !== r.pieces.length ? '' : r.text + ws[i])) })
-  let t = 0, g = 0; const own = [], at = all.map((p, i) => { if (i && !(sets[i] && sets[i] === sets[i - 1])) { g++; t += (single ? .17 : big ? .24 : .10) * (.6 + .8 * rnd(g * 3.3 + chars)) } own.push(sets[i] ? .42 + .16 * rnd(g * 5.1 + chars) : rnd(i * 5.1 + chars)); return t }), k = Math.min(1, (big ? 2.4 : .6) / (t || 1)), dur = t * k + .03 + each
-  let i = 0; rows.forEach((r, j) => { r.pieces = r.pieces.map(p => { const a = at[i] * k; return { ...p, own: own[i++], t0: a / dur * n - j, t1: (a + each) / dur * n - j } }) }); return { dur, step: big ? t * k * .9 + .1 : dur * .2 }        // stage.js spreads the rows over the time; here they share it
+  if (!setting()) { const caps = rows.reduce((s, r) => s + (r.pieces[0]?.set.caps ? r.pieces.reduce((s, p) => s + p.set.caps, 0) : r.text.length * 2.2), 0), dur = big ? Math.min(2.4, .35 + .080 * caps) : Math.min(1, .2 + .038 * chars); return { dur, step: dur * (big ? .97 : .3) } }
+  const rolled = all.every(p => p.cut || p.word), single = rolled || big && chars <= 17, each = single ? big ? .86 : .70 : big ? .90 : .64, gap = single ? big ? .20 : .10 : big ? .24 : .12, sets = []
+  rows.forEach(r => { const ws = [], by = []; let w = 0; for (const c of spell(r.text)) { if (c === ' ') w++; else ws.push(w); by.push(w) } const known = r.pieces.every(p => p.i >= 0); r.pieces.forEach((p, i) => sets.push(single ? '' : known ? r.text + by[p.i] : ws.length !== r.pieces.length ? '' : r.text + ws[i])) })
+  let t = 0, g = 0; const own = [], at = all.map((p, i) => { if (i && !(sets[i] && sets[i] === sets[i - 1])) { g++; const q = rnd(g * 3.3 + chars); t += gap * (.62 + .60 * q + (q > .86 ? .5 : 0) + (p.new ? .5 : 0)) } own.push(sets[i] ? .42 + .16 * rnd(g * 5.1 + chars) : rnd(i * 5.1 + chars)); return t }), k = Math.min(1, (big ? 3.4 : 1) / (t || 1)), dur = t * k + .03 + each
+  let i = 0; rows.forEach((r, j) => { r.pieces = r.pieces.map(p => { const a = at[i] * k; return { ...p, own: own[i++], t0: a / dur * n - j, t1: (a + each) / dur * n - j } }) }); return { dur, step: t * k + (big ? gap * 1.4 : .12) }        // stage.js spreads the rows over the time; here they share it
 }
 // break a text into lines no wider than max (capitals 1 high), as even as they can be
 // a word longer than the line is cut where the line ends

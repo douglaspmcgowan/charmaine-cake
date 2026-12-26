@@ -13,34 +13,29 @@ float n2(vec2 x){vec2 i=floor(x),f=x-i;f=f*f*(3.-2.*f);float a=i.x+i.y*57.;retur
 const PREC = 'precision highp float;precision highp sampler2D;\n'
 // V: units per canvas pixel, unit at the left, unit at the top, canvas height. SM: the piece of page the state covers: left, top, width, height.
 const HEAD = V3 + PREC + `in vec2 v;uniform float fr,home;uniform vec4 V,SM;uniform vec2 HP;` + NOISE + `
-uniform sampler2D field;
 vec2 tor(vec2 p){return vec2((p.x-SM.x)/SM.z,p.y/SM.w);}
 vec2 here(){return vec2(SM.x+v.x*SM.z,SM.y+mod(v.y*SM.w-SM.y,SM.w));}
-float away(vec2 p){return home<.5?9.:(texture(field,p/HP).r-.5)*2.;}         // distance from the cake sunk in the icing
-float footing(vec2 p){return home<.5?0.:texture(field,p/HP).g;}
-vec2 out_(vec2 p){if(home<.5)return vec2(0.,1.);float e=.03;vec2 g=vec2(away(p+vec2(e,0.))-away(p-vec2(e,0.)),away(p+vec2(0.,e))-away(p-vec2(0.,e)));return g/max(length(g),1e-4);}
 `
 export const STEP = HEAD + `out vec4 o;
-uniform sampler2D s;uniform vec4 seg,tool,extra;uniform float dt,heal,relax;uniform vec4 lean;
+uniform sampler2D s;uniform vec4 seg,tool,extra;uniform float dt,heal,relax;
 // seg: from, to. tool: half width, depth, pressure (0 when only settling), -. extra: depth and half width where this piece starts, -, -
 vec4 S(vec2 p){return texture(s,tor(p));}
-void main(){vec2 p=here(),c1=SM.zw/vec2(textureSize(s,0));vec4 c=S(p);float sd=away(p);vec2 n=out_(p);float foot=footing(p);
+void main(){vec2 p=here(),c1=SM.zw/vec2(textureSize(s,0));vec4 c=S(p);
  if(tool.z>0.){vec2 a=seg.xy,b=seg.zw,d=b-a;float L=length(d);vec2 dir=L>1e-4?d/L:vec2(0.,1.);float k=L>1e-4?clamp(dot(p-a,dir)/L,0.,1.):0.;vec2 near=a+d*k,off=p-near;float w=tool.x,on=tool.z;
   if(fr>.5){
    float deep=mix(extra.x,tool.y,k);w=mix(extra.y,tool.x,k)*(1.+.07*n2(p*1.7));float r=length(off)/w;
-   vec4 av=vec4(0.);for(int i=0;i<8;i++){float t=float(i)*.7854;av+=S(p+vec2(cos(t),sin(t))*(i%2==0?.125:.06));}av*=.125;c=mix(c,av,(1.-exp(-(L/.07+on*.15)))*smoothstep(2.1,.6,r)*smoothstep(-.02,.08,sd));
+   vec4 av=vec4(0.);for(int i=0;i<8;i++){float t=float(i)*.7854;av+=S(p+vec2(cos(t),sin(t))*(i%2==0?.125:.06));}av*=.125;c=mix(c,av,(1.-exp(-(L/.07+on*.15)))*smoothstep(2.1,.6,r));
    float q=clamp(1.-r*r,0.,1.),dug=smoothstep(-.035,-.004,c.r);c.r=min(c.r,-deep*q*sqrt(q));
-   float lip=min(.024,deep*.36)*exp(-sq((r-1.20)/.27))*dug*(1.+1.2*foot*smoothstep(.16,.04,sd));c.a=max(c.a*smoothstep(.72,1.12,r),lip);
-   vec2 pull=d*exp(-r*r*.75)*.8;pull+=n*max(0.,-dot(pull,n))*smoothstep(.20,.02,sd);float far=length(c.gb+pull);if(dot(pull,c.gb)>0.)pull*=1.-smoothstep(.03,.10,far);c.gb+=pull*smoothstep(-.03,.07,sd);c.gb*=min(1.,.10/max(length(c.gb),1e-4));
+   float lip=min(.024,deep*.36)*exp(-sq((r-1.20)/.27))*dug;c.a=max(c.a*smoothstep(.72,1.12,r),lip);
+   vec2 pull=d*exp(-r*r*.75)*.8;float far=length(c.gb+pull);if(dot(pull,c.gb)>0.)pull*=1.-smoothstep(.03,.10,far);c.gb+=pull;c.gb*=min(1.,.10/max(length(c.gb),1e-4));
   }else{float r=length(off)/w,dip=-tool.y*exp(-r*r*1.5);c.r=mix(c.r,min(c.r,dip),.30*on);c.a=max(c.a,-c.r);}
   o=c;return;}
  vec2 ex=vec2(c1.x,0.),ey=vec2(0.,c1.y);vec4 l=S(p-ex),R=S(p+ex),t=S(p-ey),e=S(p+ey);
- vec4 wall=step(vec4(-.004),vec4(away(p-ex),away(p+ex),away(p-ey),away(p+ey)));vec4 df=(vec4(l.r,R.r,t.r,e.r)-c.r)*wall;
+ vec4 df=vec4(l.r,R.r,t.r,e.r)-c.r;
  float hold=fr>.5?.62:.40;vec4 over=sign(df)*max(abs(df)-hold*c1.x,0.);c.r+=.13*dot(over,vec4(1.));
  float bend=dot(df,vec4(1.)),lim=.012;c.r+=.10*sign(bend)*max(abs(bend)-lim,0.);
  if(fr<.5){float keep=-min(c.a*.42,.040);c.r=mix(c.r,keep,relax*(1.-exp(-dt*.55)));c.gb*=exp(-dt*1.2);}
- if(fr>.5){c.gb=mix(c.gb,.25*(l.gb+R.gb+t.gb+e.gb),.30);c.a+=.12*dot((vec4(l.a,R.a,t.a,e.a)-c.a)*wall,vec4(1.));c.a*=exp(-dt*2.8);c.r*=exp(-dt*relax);c.gb*=exp(-dt*heal);}
- if(lean.z>0.){float push=dot(n,lean.xy);float band=smoothstep(.16,.03,sd)*smoothstep(-.06,.0,sd)*foot;c.r=mix(c.r,max(c.r,.040*max(push,0.)),band*lean.z*.35);}
+ if(fr>.5){c.gb=mix(c.gb,.25*(l.gb+R.gb+t.gb+e.gb),.30);c.a+=.12*dot(vec4(l.a,R.a,t.a,e.a)-c.a,vec4(1.));c.a*=exp(-dt*2.8);c.r*=exp(-dt*relax);c.gb*=exp(-dt*heal);}
  c.r=clamp(c.r,-.40,.17);o=c;}`
 
 // Hollows pressed in for fields, choices and buttons, and the ring round whatever the keyboard is on. One soft rounded shape each, added up.
@@ -59,24 +54,23 @@ void main(){if(p.y<SM.y-.05||p.y>SM.y+SM.w+.05)discard;float sd=b.x*3.1+b.y*7.7,
  if(h.z>0.)z-=h.z*.085*(.8+.35*n1(atan(y,x)*2.3+sd))*exp(-sq((g-.10)/(.036+.010*n1(atan(y,x)*3.1+sd+4.))));
  o=vec4(z,0.,0.,0.);}`
 
-// Everything passing (a finger resting on fondant, the cake rocking) is added here and never stored. Out come the slope, the shade and what has been carried.
+// Everything passing (a finger resting on fondant, a palm) is added here and never stored. Out come the slope, the shade and what has been carried.
 export const LIVE = HEAD + `layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;
-uniform sampler2D s,hol;uniform vec4 fin,pull,lean;uniform float wr;
-float extra(vec2 p,float sd){float h=0.;
+uniform sampler2D s,hol;uniform vec4 fin,pull;uniform float wr;
+float extra(vec2 p){float h=0.;
  if(fin.z>0.){vec2 d=p-fin.xy;float r=length(d)/fin.w;float m=length(pull.xy);vec2 f=m>1e-4?pull.xy/m:vec2(0.,1.);float al=dot(d,f),ac=dot(d,vec2(-f.y,f.x));float lop=1.+.25*clamp(al/fin.w,-1.,1.)*min(1.,m*8.);
   h-=fin.z*(exp(-r*r*1.6)*.80+.20*exp(-r*r*.35))*lop;h+=fin.z*.10*exp(-sq((r-1.9)/.55));
   if(wr>.001){float R=length(vec2(al,ac*.82)),A=al/max(R,1e-3);float x=(R-fin.w*.92)/.15*(1.+.22*n1(ac*4.+al*1.3+7.));float e=smoothstep(.0,1.,x)*exp(-x*.62)*smoothstep(.50,.97,A+.16*n1(ac*5.+3.))*(.65+.6*n2(p*4.+2.))*wr;float ph=x*3.1+1.5*n2(p*3.2)-ac*ac*2.;float cr=.5+.5*sin(ph);h+=e*.080*(cr*cr*cr-.3);
    float y=(-al-fin.w*.9)/.5;if(y>0.)h+=wr*.010*smoothstep(0.,.5,y)*exp(-y*1.6)*sin(ac*30./(1.+y*.9)+n1(y*2.)*1.5)*exp(-ac*ac*9.);}}
- if(lean.z>.0){vec2 n=out_(p);float f=footing(p);h+=.035*dot(n,lean.xy)*f*exp(-sq((sd-.05)/.07))*lean.z;}
  return h;}
 float top(vec2 p){vec4 c=texture(s,tor(p));return c.r+c.a*fr+texture(hol,tor(p)).r;}
-float H(vec2 p){return top(p)+extra(p,away(p));}
+float H(vec2 p){return top(p)+extra(p);}
 void main(){vec2 p=here();vec2 e=SM.zw/vec2(textureSize(s,0));vec4 c=texture(s,v);float h=H(p);
  float a=H(p-vec2(e.x,0.)),b=H(p+vec2(e.x,0.)),t=H(p-vec2(0.,e.y)),d=H(p+vec2(0.,e.y));vec2 g=vec2(b-a,d-t)/(2.*e);
  float hh=top(p);float oc=0.;for(int i=1;i<7;i++){float x=float(i*i)*.0045+.008;vec2 q=p+vec2(-.6,-.8)*x;oc=max(oc,(top(q)-hh-x*.62)/(.012+x*.30));}
  float ao=0.;for(int i=0;i<6;i++){float w=float(i)*1.047+.3;ao+=max(0.,top(p+.075*vec2(cos(w),sin(w)))-hh);}
  float shade=(1.-.42*clamp(oc,0.,1.))*(1.-min(.30,ao*.9));if(fin.z>0.){vec2 q=(p-fin.xy)/fin.w;shade*=1.-.9*fin.z*exp(-dot(q,q)*1.1);}
- vec2 D=c.gb;if(fin.z>0.){vec2 q=p-fin.xy;float r=dot(q,q)/(fin.w*fin.w);D+=pull.xy*exp(-r*.32)*smoothstep(-.02,.12,away(p));}
+ vec2 D=c.gb;if(fin.z>0.){vec2 q=p-fin.xy;float r=dot(q,q)/(fin.w*fin.w);D+=pull.xy*exp(-r*.32);}
  o0=vec4(g,shade,h);o1=vec4(D,mix(c.a,smoothstep(.0,.05,-c.r),fr),1.);}`
 
 const CUBIC = `
@@ -97,42 +91,37 @@ vec3 bare(vec2 p,vec2 B,float worn,out vec2 g0){float m=hill(p);vec2 q=p*off.w+o
  if(m<1.){c=texture(pl,q).rgb*(mix(texture(pd,q-d).rgb,vec3(.5),worn)+.5);g0=(texture(ps,q).rg-.5)*4.;}
  if(m>0.){vec2 u=clamp(p/HP,0.,1.);vec2 f=clamp(u-B/HP,.0005,.9995);c=mix(c,texture(hl,u).rgb*(mix(texture(hd,f).rgb,vec3(.5),worn)+.5),m);g0=mix(g0,(texture(hs,u).rg-.5)*4.,m);}return c;}
 float grain(){return (fract(sin(dot(gl_FragCoord.xy,vec2(12.99,78.23)))*43758.5)-.5)/255.;}`
-export const PAGE = HEAD + CUBIC + LAMP + GROUND + `out vec4 o;uniform sampler2D a0,a1,shadow;uniform vec2 rock;uniform float stand;
+export const PAGE = HEAD + CUBIC + LAMP + GROUND + `out vec4 o;uniform sampler2D a0,a1;
 void main(){vec2 p=vec2(gl_FragCoord.x,V.w-gl_FragCoord.y)*V.x+V.yz;vec4 A=cub(a0,tor(p)),B=cub(a1,tor(p));vec2 g0;vec3 c=bare(p,B.xy,B.z*.25*fr,g0);vec3 e=touched(c,g0,A,0.);
- if(home>.5&&stand>0.){vec2 u=p/HP;float in_=step(0.,u.x)*step(u.x,1.)*step(0.,u.y)*step(u.y,1.);vec2 su=u+(vec2(.55,.7)*A.w*.8-rock*.35)/HP;e*=mix(vec3(1.),texture(shadow,su).rgb*1.25,in_*stand);}
  o=vec4(e+grain(),1.);}`
 
 // Things that lie on the icing go with it when it is dragged, and take the light of any new mark under them.
 const LIE = V3 + PREC + 'uniform float fr;uniform vec4 V,SM;' + NOISE + `vec2 tor(vec2 p){return vec2((p.x-SM.x)/SM.z,p.y/SM.w);}` + CUBIC + LAMP + 'uniform sampler2D a0,a1;'
 const PUT = `uniform vec4 V;uniform vec2 C;vec4 put(vec2 p){vec2 u=(p-V.yz)/(V.x*C);return vec4(u.x*2.-1.,1.-u.y*2.,0.,1.);}`
 // Words: many pieces in one go. Each piece has its place, where it is in the picture, when it is laid, and its icing.
-export const WORDV = V3 + `in vec2 q;in vec4 box,uv,when,how,more;flat out vec4 b,t,w,h,m4;flat out vec3 lie;flat out vec2 lean;out vec2 p;` + PUT + `uniform float clock,setting,lay;
+export const WORDV = V3 + `in vec2 q;in vec4 box,uv,when,how,more,l0,l1,r0,r1;flat out vec4 b,t,w,h,m4,cl0,cl1,cr0,cr1;flat out vec3 lie;flat out vec2 lean;out vec2 p;` + PUT + `uniform float clock,setting,lay;
 // more: how high a capital is, a number of its own (0 to 1), and for piped letters how much of its time the nozzle takes to go its own width
 // lie: a set letter's height off the icing, how much it still leans on one edge, and how far through its setting down it is (1: done)
-void main(){b=box;m4=more;lie=vec3(0.,0.,1.);t=uv;w=when;h=how;h.w=0.;lean=vec2(cos(how.w),sin(how.w));float k=clamp((clock-when.x)/max(when.y,.001),0.,1.);vec2 mid=box.xy+box.zw*.5;
+void main(){b=box;m4=more;cl0=l0;cl1=l1;cr0=r0;cr1=r1;lie=vec3(0.,0.,1.);t=uv;w=when;h=how;h.w=0.;lean=vec2(cos(how.w),sin(how.w));float k=clamp((clock-when.x)/max(when.y,.001),0.,1.);vec2 mid=box.xy+box.zw*.5;
  if(setting>.5&&when.y>0.&&k<1.){float a=clamp((k-when.z)/max(when.w-when.z,.001),0.,1.),q0=1.-clamp(a/.34,0.,1.),sd=more.y*2.-1.;   // brought in close from in front, one edge touches, it is laid down, then pressed twice
   float up=.64*pow(q0,1.2),tip=1.-smoothstep(.34,.50,a),sq=smoothstep(.52,.60,a)*(1.-smoothstep(.62,.72,a))+smoothstep(.72,.80,a)*(1.-smoothstep(.82,.94,a));lie=vec3(up,tip,a);
-  float below=V.z+V.w*V.x-b.y+.3*more.x;if(more.w>.5){q0=1.-clamp(a/.20,0.,1.);b.y+=below*pow(q0,2.3);lie=vec3(q0,1.,a);}else{b.xy+=vec2(.40*sd*pow(q0,1.3)*more.x,below*pow(q0,2.3));mid=b.xy+b.zw*.5;                                                                                    // it comes in over the front edge of the board, fast, and slows as it nears its place
-  }if(lay>.5&&more.w<.5){float g=(1.+.85*up)*(1.+.035*sq+.055*(1.-.5*smoothstep(.52,.60,a)-.5*smoothstep(.72,.80,a)));    // it stands a little proud until the fingertips have pushed it down
+  float below=V.z+V.w*V.x-b.y+.3*more.x;b.xy+=vec2(.40*sd*pow(q0,1.3)*more.x,below*pow(q0,2.3));mid=b.xy+b.zw*.5;                                                                                    // it comes in over the front edge of the board, fast, and slows as it nears its place
+  if(lay>.5){float g=(1.+.85*up)*(1.+.035*sq+.055*(1.-.5*smoothstep(.52,.60,a)-.5*smoothstep(.72,.80,a)));    // it stands a little proud until the fingertips have pushed it down
    b.w*=1.-.06*tip;b.y+=box.w*.06*tip*step(0.,sd);vec2 c=b.xy+b.zw*.5;b.zw*=g;b.xy=c-b.zw*.5;float r=how.w+sd*(.11*tip+.30*q0);lean=vec2(cos(r),sin(r));}}
- vec2 m=b.zw*.5+.14+(setting>.5&&lay<.5&&lie.z<.34?1.6*more.x:0.)+(more.w>.5&&lie.z<1.?1.1*more.x:0.);p=b.xy+b.zw*.5+q*m;if(clock<when.x+when.y*when.z&&when.y>0.)p=vec2(-99.);gl_Position=put(p);}`
-export const WORDF = LIE + `flat in vec4 b,t,w,h,m4;flat in vec3 lie;flat in vec2 lean;in vec2 p;uniform sampler2D ink,shed,timing;uniform float clock,setting,exact;uniform vec2 tone;uniform float lay;out vec4 o;   // lay 0: only the shade, 1: only the icing, so no letter darkens its neighbour
+ vec2 m=b.zw*.5+.14+(setting>.5&&lay<.5&&lie.z<.34?1.6*more.x:0.);p=b.xy+b.zw*.5+q*m;if(clock<when.x+when.y*when.z&&when.y>0.)p=vec2(-99.);gl_Position=put(p);}`
+export const WORDF = LIE + `flat in vec4 b,t,w,h,m4,cl0,cl1,cr0,cr1;flat in vec3 lie;flat in vec2 lean;in vec2 p;uniform sampler2D ink,shed,timing;uniform float clock,setting,exact;uniform vec2 tone;uniform float lay;out vec4 o;   // lay 0: only the shade, 1: only the icing, so no letter darkens its neighbour
 // h: icing (0 cream, 1 chocolate), how far the button under it is pushed in (2 more when it is on a button), fading, and for a set piece how far it still is from the icing
-// a strand: how far each spot of it is still held up, in capitals (x along it, 0 to 1), and where it has been laid to. It goes down a letter at a time: laid, pressed, on to the next
-float laid(){float n=max(1.,b.z/(.60*m4.x)),x=clamp((lie.z-.16)/.78,0.,1.)*n,i=floor(x);return(i+smoothstep(0.,.72+.2*fract(sin(i*7.7+m4.y*31.)*91.),x-i))/n*1.06-.03;}
-float held(float x,float f){float d=max(0.,(x-f)*b.z/m4.x);return .62*(1.-exp(-d*d*.30))*(1.-smoothstep(.93,1.,lie.z))+.25*lie.x;}
-void main(){vec4 A=cub(a0,tor(p)),B=texture(a1,tor(p));vec2 l=p-B.xy-b.xy-b.zw*.5;if(m4.w>.5&&lie.z<1.){l=l/b.zw+.5;vec2 z=m4.x/b.zw;float f=laid(),up=held(l.x,f),cv=0.;
-  if(lay<.5){vec2 o0=l-vec2(.42,.55)*up*z;float r=.03+.20*up,lod=max(0.,log2(r*.5*z.y*(t.w-t.y)*float(textureSize(ink,0).y)));for(int i=0;i<14;i++){float q=sqrt((float(i)+.5)/14.),g=float(i)*2.39996;vec2 e=o0+vec2(cos(g),sin(g))*q*r*z;if(e.x>0.&&e.y>0.&&e.x<1.&&e.y<1.)cv+=textureLod(ink,mix(t.xy,t.zw,e),lod).a;}
-   float dk=cv/14.*.36*smoothstep(.0,.10,up)*h.z,s1=1.;if(l.x>0.&&l.y>0.&&l.x<1.&&l.y<1.)s1=mix(1.,pow(min(texture(shed,mix(t.xy,t.zw,l)).r*1.25,1.),1.3),(1.-smoothstep(.0,.12,up))*h.z);s1*=1.-dk;vec3 un=mix(vec3(.93,.62,.68),vec3(.93,.70,.17),step(1.5,h.y)),ti=vec3(pow(s1,tone.x),s1,pow(s1,tone.y))-s1;o=vec4(un*max(ti,0.),1.-s1);return;}
-  l.y+=.62*up*z.y;if(l.x<0.||l.y<0.||l.x>1.||l.y>1.)discard;vec4 c=texture(ink,mix(t.xy,t.zw,l));float d=(l.x-f)/z.x,pr=exp(-pow((d+.34)/.26,2.))*step(.15,lie.z)*(1.-smoothstep(.93,1.,lie.z));vec3 col=c.rgb;
-  if(h.x>.5){float y=dot(col,vec3(.35,.45,.2));col=vec3(.40,.165,.085)*(.22+.86*y*y)+vec3(.55,.42,.36)*smoothstep(.90,1.,y)*.45;}col=touched(col,vec2(0.),vec4(A.xy*.8,mix(1.,A.z,.8),A.w),.75)*(1.-.10*max(0.,h.y-2.))*(1.+.05*min(up,.5))*mix(vec3(1.),vec3(.985,.925,.88),pr);float a=c.a*h.z;o=vec4(col*a,a);return;}
+// one letter out of a written word: how much of a spot is on its side of both cuts. soft: over how much of the picture's width it goes from one letter to the next
+float bent(vec4 a,vec4 c,float y){float f=clamp(y,0.,1.)*7.,i=min(floor(f),6.);int k=int(i);float p=k<4?a[k]:c[k-4],q=k<3?a[k+1]:c[k-3];return mix(p,q,f-i);}
+float mine(vec2 u,float soft){if(cr0.x>1.5&&cl0.x<-.5)return 1.;return clamp((u.x-bent(cl0,cl1,u.y))/soft+.5,0.,1.)*clamp((bent(cr0,cr1,u.y)-u.x)/soft+.5,0.,1.);}
+void main(){vec4 A=cub(a0,tor(p)),B=texture(a1,tor(p));vec2 l=p-B.xy-b.xy-b.zw*.5;float wide=(t.z-t.x)/b.z*m4.x;     // wide: a capital's height, as a share of the picture's width
  l=vec2(l.x*lean.x+l.y*lean.y,l.y*lean.x-l.x*lean.y)/b.zw+.5;
  if(setting>.5&&lay<.5&&lie.z<.50){                                   // its shadow while it is held above the icing: away from the light and soft, drawn in as it comes down
   float L=lie.x/.64,cv=0.;vec2 z=m4.x/b.zw,o0=l-vec2(.58,.77)*L*z,px=(t.zw-t.xy)*vec2(textureSize(ink,0));float r=mix(.07,.28,L),lod=max(0.,log2(r*.5*z.y*px.y));
-  for(int i=0;i<14;i++){float f=sqrt((float(i)+.5)/14.),g=float(i)*2.39996;vec2 e=o0+vec2(cos(g),sin(g))*f*r*z;if(e.x>0.&&e.y>0.&&e.x<1.&&e.y<1.)cv+=textureLod(ink,mix(t.xy,t.zw,e),lod).a;}
+  for(int i=0;i<14;i++){float f=sqrt((float(i)+.5)/14.),g=float(i)*2.39996;vec2 e=o0+vec2(cos(g),sin(g))*f*r*z;if(e.x>0.&&e.y>0.&&e.x<1.&&e.y<1.){vec2 ue=mix(t.xy,t.zw,e);cv+=textureLod(ink,ue,lod).a*mine(ue,.10*wide);}}
   float dk=cv/14.*mix(.42,.34,L)*lie.y*h.z;vec3 un=mix(vec3(.93,.62,.68),vec3(.93,.70,.17),step(1.5,h.y));float q1=1.-dk;vec3 ti=vec3(pow(q1,tone.x),q1,pow(q1,tone.y))-q1;o=vec4(un*max(ti,0.),dk);
-  if(lie.z<.34||l.x<0.||l.y<0.||l.x>1.||l.y>1.)return;float s1=pow(min(texture(shed,mix(t.xy,t.zw,l)).r*1.25,1.),1.3),on=1.-lie.y;s1=mix(1.,s1,on*h.z)*(1.-dk);ti=vec3(pow(s1,tone.x),s1,pow(s1,tone.y))-s1;o=vec4(un*max(ti,0.),1.-s1);return;}
- if(l.x<0.||l.y<0.||l.x>1.||l.y>1.)discard;vec2 u=mix(t.xy,t.zw,l);vec4 c=setting>.5&&lie.x>.03?texture(ink,u,lie.x*4.):texture(ink,u);vec4 s=texture(shed,u);float a=c.a,sh=pow(min(s.r*1.25,1.),1.3);
+  if(lie.z<.34||l.x<0.||l.y<0.||l.x>1.||l.y>1.)return;vec2 u1=mix(t.xy,t.zw,l);float s1=mix(1.,pow(min(texture(shed,u1).r*1.25,1.),1.3),mine(u1,.16*wide)),on=1.-lie.y;s1=mix(1.,s1,on*h.z)*(1.-dk);ti=vec3(pow(s1,tone.x),s1,pow(s1,tone.y))-s1;o=vec4(un*max(ti,0.),1.-s1);return;}
+ if(l.x<0.||l.y<0.||l.x>1.||l.y>1.)discard;vec2 u=mix(t.xy,t.zw,l);vec4 c=setting>.5&&lie.x>.03?texture(ink,u,lie.x*4.):texture(ink,u);vec4 s=texture(shed,u);float a=c.a,sh=pow(min(s.r*1.25,1.),1.3);{float px=1./float(textureSize(ink,0).x);float so=px*3.+.12*wide*(setting>.5?lie.x:0.);a*=clamp(mine(u,so)*3.,0.,1.);sh=mix(1.,sh,mine(u,.16*wide));}
  float k=w.y>0.?clamp((clock-w.x)/w.y,0.,1.):1.;
  if(k<1.){if(setting<.5){                                                         // piped: the end of the rope is round and a little fuller where the nozzle is
    float ro=max(m4.z,.002),px=(t.w-t.y)*float(textureSize(ink,0).y)/b.w*m4.x,mid=clamp(textureLod(ink,u,max(0.,log2(px*.16))).a*1.5-.5,0.,1.),kk=(k-w.z)/max(w.w-w.z,.001)*(1.+2.6*ro);
@@ -198,22 +187,6 @@ export const FILMF = V3 + PREC + `in vec2 w,p;uniform sampler2D film;uniform vec
 void main(){if(w.x<.002||w.y<.002||w.x>.998||w.y>.998)discard;vec2 e=vec2(.5/960.,0.);vec3 c=texture(film,vec2(clamp(w.x*.5,e.x,.5-e.x*2.),w.y)).rgb;float a=texture(film,vec2(clamp(.5+w.x*.5,.5+e.x*2.,1.),w.y)).r;a=smoothstep(.02,.98,a);float dark=(1.-smoothstep(.06,.30,max(c.r,max(c.g,c.b))))*(1.-smoothstep(.70,.92,a));o=vec4(c*a+dark*a*vec3(.44,.0,.06),a)*pose.w;   // its shadow is pink, like every other one here
 }`
 
-// The home cake: solid, a little loose on its foot. Icing heaped against the foot covers the bottom of it.
-export const CAKEV = V3 + `in vec2 q;uniform vec4 box;uniform vec3 tilt;out vec2 w,at;` + PUT + `
-void main(){w=q*.5+.5;vec2 p=mix(box.xy,box.zw,w),f=vec2(1.95,4.62),d=p-f;d=vec2(d.x*cos(tilt.z)-d.y*sin(tilt.z),d.x*sin(tilt.z)+d.y*cos(tilt.z));p=f+d+tilt.xy;at=p;gl_Position=put(p);}`
-export const CAKEF = HEAD.replace('in vec2 v;', 'const vec2 v=vec2(0.);') + CUBIC + LAMP + `in vec2 w,at;out vec4 o;uniform sampler2D cake,a0,hl,hs,shadow;uniform float alpha;
-void main(){vec4 c=texture(cake,w);if(c.a<.004)discard;float sd=away(at);
- if(sd>-.10){vec2 n=out_(at);float f=smoothstep(.1,.7,footing(at));if(f>.01){vec2 q=at+n*(max(-sd,0.)+.04);vec4 A=cub(a0,tor(q));
-  float pile=.042*(1.-exp(-max(0.,A.w-.014)*14.))*f*(1.+.35*n2(at*9.)),d=-sd,k=smoothstep(pile+.005,pile-.007,d)*smoothstep(.004,.014,pile);
-  c.rgb*=1.-.30*smoothstep(pile+.05,pile,d)*smoothstep(.0,.02,pile);
-  if(k>0.){float t=clamp(d/max(pile,.01),0.,1.);vec2 g0=(texture(hs,q/HP).rg-.5)*4.,g=mix(A.xy*.6,n*.55,t*t);vec3 r_=pow(clamp(lit(g0+g)/lit(g0),vec3(.4),vec3(1.7)),vec3(.35,.66,.58));
-   vec3 e=(texture(hl,q/HP).rgb*r_*mix(vec3(.82,.5,.55),vec3(1.),A.z)+max(0.,shine(g0+g)-shine(g0))*.15)*texture(shadow,q/HP).rgb*1.25;c=mix(c,vec4(e,1.)*c.a,k*step(.0,c.a));}}}
- o=c*alpha;}`
-// The gold flowers lie on the icing, so they ride with it, whole.
-export const BITV = V3 + `in vec2 q;uniform vec3 bit;uniform vec4 SM;uniform sampler2D a1,field;out vec2 w;uniform vec2 HP;` + PUT + `vec2 tor(vec2 p){return vec2((p.x-SM.x)/SM.z,p.y/SM.w);}
-void main(){vec2 c=bit.xy,x=c;for(int i=0;i<7;i++)x=c+textureLod(a1,tor(x),0.).xy;for(int i=0;i<4;i++){float s=(textureLod(field,x/HP,0.).r-.5)*2.;if(s<.11){vec2 e=vec2(.04,0.),g=vec2(textureLod(field,(x+e)/HP,0.).r-textureLod(field,(x-e)/HP,0.).r,textureLod(field,(x+e.yx)/HP,0.).r-textureLod(field,(x-e.yx)/HP,0.).r);x+=g/max(length(g),1e-4)*(.11-s);}}w=vec2((bit.z+q.x*.5+.5)/3.,q.y*.5+.5);gl_Position=put(x+q*.16);}`
-export const BITF = V3 + PREC + `in vec2 w;uniform sampler2D bits;uniform float alpha;out vec4 o;void main(){vec3 c=texture(bits,vec2(w.x,w.y*.5)).rgb;float a=texture(bits,vec2(w.x,w.y*.5+.5)).r;o=vec4(c*a,a)*alpha;}`
-
 // Reworking the page. The picture of the old page lies on top of the new icing and is taken away by the tool.
 // Scrape: a slanted knife is put down where the finger was; the blade pushes a roll of icing with the old words in it and leaves a thin smear.
 // org: where the finger was (units), which way the knife runs, and how far the farthest corner is.
@@ -254,7 +227,6 @@ export const COPY = V3 + PREC + `in vec2 v;uniform sampler2D c;out vec4 o;void m
 // A loading film laid exactly where the home icing will be, going over into it at the end; outside the picture it is not drawn: nothing is flipped.
 export const LOAD = V3 + PREC + `in vec2 v;uniform vec4 V;uniform sampler2D film;uniform float alpha;out vec4 o;uniform vec2 HP;
 void main(){vec2 p=vec2(gl_FragCoord.x,V.w-gl_FragCoord.y)*V.x+V.yz;vec2 u=p/HP;float in_=step(0.,u.x)*step(u.x,1.)*step(0.,u.y)*step(u.y,1.);o=vec4(texture(film,clamp(u,.002,.998)).rgb*alpha*in_,alpha*in_);}`
-export const SMOOTH = V3 + PREC + `in vec2 v;uniform sampler2D c;out vec4 o;void main(){vec2 e=1./vec2(textureSize(c,0));vec4 s=vec4(0.);float w=0.;for(int i=-3;i<4;i++)for(int j=-3;j<4;j++){float k=exp(-float(i*i+j*j)*.22);s+=k*texture(c,v+vec2(i,j)*e);w+=k;}o=s/w;}`
 export const JOIN = V3 + PREC + `in vec2 v;uniform sampler2D c,a;out vec4 o;void main(){float k=texture(a,v).r;k=k<.008?0.:k;o=vec4(texture(c,v).rgb*k,k);}`
 // a baked picture of words has colour, then cover, then shade and time below each other: put them where the word shader reads them
 export const SPLIT = V3 + PREC + `in vec2 v;uniform sampler2D c;uniform float half_;out vec4 o;void main(){if(half_<.5)o=vec4(texture(c,vec2(v.x,v.y*.4)).rgb,texture(c,vec2(v.x,.4+v.y*.4)).r);else o=vec4(texture(c,vec2(v.x*.5,.8+v.y*.2)).r,texture(c,vec2(.5+v.x*.5,.8+v.y*.2)).r,0.,1.);}`

@@ -1,6 +1,7 @@
 // cakeart.js: the pictures and films of the cakes. A cake's picture is fetched as it nears the screen and let go once it is far away.
 import { HAVE } from './have.js'
 import { picture } from './ground.js'
+import { pushes, glide } from './hand.js'
 import { makes } from '../makes.js'
 import { SIDES } from './sides.js'
 const root = new URL('../', import.meta.url).href, pics = new Map()
@@ -16,15 +17,13 @@ export function near(st, then) {                                                
 // her cakes that can be turned: sixteen pictures from round it on one sheet, and how far back every point is on another. sides.js lists them
 export const VIEWS = 16, turns = id => id in SIDES
 export function turner(g, id, wake) {
-  const s = SIDES[id]; let a = 0, v = 0, held = false, sheet = null, dep = null, over = false, mode = '', t0 = 0
+  const s = SIDES[id]; let a = 0, v = 0, held = false, sheet = null, dep = null, over = false, mode = '', plan = [], from = 0, t0 = 0, n = 0
   const ready = Promise.all([picture(`${root}assets/turn/${id}.webp`), picture(`${root}assets/turn/${id}.d.webp`)]).then(([i, d]) => { if (over) return; sheet = g.texture(0, 0, { from: i }); dep = g.texture(0, 0, { from: d }); wake(); return true }).catch(() => false)
-  const part = i => [(i % 4) / 4, (i >> 2) / 4, .25, .25], go = m => { mode = m; t0 = 0; wake() }
-  return { ready, get still() { return !held && !mode.match(/show|round|home/) && !v && a === Math.round(a) }, get angle() { return ((a * 360 / VIEWS) % 360 + 360) % 360 }, hold(on) { held = on; mode = ''; if (on) v = 0 }, push(d) { a += d; v = v * .5 + d * 30; wake() }, nudge(d) { mode = ''; v += d; wake() },
-    show() { go('show') }, round() { go('round') }, home() { a = ((a + VIEWS / 2) % VIEWS + VIEWS) % VIEWS - VIEWS / 2; go('home') },                      // show: a look to one side and the other. round: round and round, while the mouse is on it. home: back to the front
+  const part = i => [(i % 4) / 4, (i >> 2) / 4, .25, .25], go = m => { mode = m; plan = pushes[m](a, n = 0); from = a; t0 = 0; v = 0; wake() }
+  return { ready, get still() { return !held && !mode && !v && a === Math.round(a) }, get angle() { return ((a * 360 / VIEWS) % 360 + 360) % 360 }, hold(on) { held = on; mode = ''; if (on) v = 0 }, push(d) { a += d; v = v * .5 + d * 30; wake() }, nudge(d) { mode = ''; v += d; wake() },
+    show() { go('show') }, round() { go('round') }, home() { a = ((a + VIEWS / 2) % VIEWS + VIEWS) % VIEWS - VIEWS / 2; go('home') },                      // show: a look to one side and the other. round: push after push, while the mouse is on it. home: back to the front
     tick(dt) { if (!sheet) return false; t0 += dt; if (held) { v *= .8; return false }
-      if (mode === 'show') { const e = Math.min(1, t0 / 4.6), q = e * e * (3 - 2 * e); a = 2.1 * Math.sin(q * Math.PI * 2); if (e >= 1) { a = 0; mode = '' } return true }
-      if (mode === 'round') { v = 2.1 * Math.min(1, t0 / .8); a += v * dt; return true }
-      if (mode === 'home') { a *= Math.exp(-dt * 5); if (Math.abs(a) < .012) { a = v = 0; mode = 'rest' } return true }
+      if (mode) { const [to, long, rest] = plan[0]; a = from + (to - from) * glide(t0 / long); if (t0 < long + rest) return true; a = from = to; t0 = 0; plan.shift(); if (!plan.length) { if (mode === 'round') plan = pushes.round(a, ++n); else mode = '' } if (!mode && a % VIEWS === 0) a = 0; return true }
       if (Math.abs(v) < .14) { v = 0; const to = Math.round(a), d = to - a; if (!d) return false; a = Math.abs(d) < .004 ? to : a + d * (1 - Math.exp(-dt * 5)); if (a % VIEWS === 0) a = 0; return true }          // it settles on the nearest finished picture, which is the sharpest
       a += v * dt; v *= Math.exp(-dt * 2.6); return true },
     now() { if (!sheet || a === 0) return null; const th = ((a % VIEWS) + VIEWS) % VIEWS, i = Math.floor(th) % VIEWS; return { a: sheet, dep, th, pa: part(i), pb: part((i + 1) % VIEWS), mix: th - Math.floor(th), eye: s.slice(0, 3), geo: s.slice(3, 6), fit: s.slice(6) } },
@@ -45,8 +44,8 @@ export function film(g, src, { rate = 1, wrap } = {}) {
     stop() { over = true; at = 1e9; v.pause(); done() }, end_() { films_.delete(f); v.pause(); v.removeAttribute('src'); v.load(); if (own) URL.revokeObjectURL(own); if (tex) g.drop(tex); tex = null } }
   v.addEventListener('error', () => { if (v.src || v.currentSrc) straight() }); films_.add(f); return f
 }
-export async function making(id, way) {                                              // the film of a cake being made. On the home page `way` is the one chosen in settings.js; every other cake has its own way in makes.js
-  if (way === 'none') return null; const l = await films(), all = (Array.isArray(l) ? l : []).filter(x => x.file.startsWith(id + '-') && HAVE.make.includes(x.file.replace('.mp4', ''))), want = id === 'home' ? way : makes[id]?.way, f = all.find(x => x.way === want) || all.find(x => x.way === 'timelapse') || all[0]; if (!f) return null
+export async function making(id) {                                                   // the film of a cake being made, in its own way: makes.js
+  const l = await films(), all = (Array.isArray(l) ? l : []).filter(x => x.file.startsWith(id + '-') && HAVE.make.includes(x.file.replace('.mp4', ''))), want = makes[id]?.way, f = all.find(x => x.way === want) || all.find(x => x.way === 'timelapse') || all[0]; if (!f) return null
   const b = f.box_css; return { ...f, src: `${root}assets/make/${f.file}`, box: b ? [b.left / 100, b.top / 100, (b.left + b.width) / 100, (b.top + b.height) / 100] : null }
 }
 export const loading = (name) => HAVE.load?.includes(name) ? `${root}assets/load/${name}.mp4` : null

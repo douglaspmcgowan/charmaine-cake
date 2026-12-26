@@ -1,4 +1,4 @@
-// ground.js: loads the bare icing of a kind and puts it where the shaders expect it. KIND-page repeats both ways; KIND-home has the hill, the cake and the yellow button.
+// ground.js: loads the bare icing of a kind and puts it where the shaders expect it. KIND-page repeats both ways; KIND-home has the shelf the front cake stands on, and the yellow button.
 import { HAVE } from './have.js'
 import * as S from './shaders.js'
 import { relief } from './relief.js'
@@ -13,9 +13,9 @@ const root = new URL('../', import.meta.url).href, has = n => HAVE.ground?.inclu
 let P, loaded = '', wide = false
 export const across = on => { wide = on }                                        // the window is wider than tall: use the wide home picture
 const homeOf = kind => kind + (wide && has(kind + '-home-wide') ? '-home-wide' : '-home')
-export const G0 = { far: null, box: [.595, 2.78, 3.31, 5.565], bits: [], button: [.66, 7.0, 3.25, 7.75], home: false, size: HP }
+export const G0 = { button: [.66, 7.0, 3.25, 7.75], home: false, size: HP }
 const dot = (g, r, gr, b) => g.texture(1, 1, { from: new ImageData(new Uint8ClampedArray([r, gr, b, 255]), 1, 1) })
-function join(g, c, a) { P ||= { join: g.program(S.VS, S.JOIN), smooth: g.program(S.VS, S.SMOOTH) }; const w = c.naturalWidth, h = c.naturalHeight, ct = g.texture(0, 0, { from: c }), at = g.texture(0, 0, { from: a }), t = g.texture(w, h), f = g.frame(t); g.draw(P.join, { c: ct, a: at }, f, w, h); g.mips(t); g.gl.texParameteri(g.gl.TEXTURE_2D, g.gl.TEXTURE_MIN_FILTER, g.gl.LINEAR_MIPMAP_LINEAR); g.gl.deleteFramebuffer(f); g.drop(ct, at); return t }
+function join(g, c, a) { P ||= { join: g.program(S.VS, S.JOIN) }; const w = c.naturalWidth, h = c.naturalHeight, ct = g.texture(0, 0, { from: c }), at = g.texture(0, 0, { from: a }), t = g.texture(w, h), f = g.frame(t); g.draw(P.join, { c: ct, a: at }, f, w, h); g.mips(t); g.gl.texParameteri(g.gl.TEXTURE_2D, g.gl.TEXTURE_MIN_FILTER, g.gl.LINEAR_MIPMAP_LINEAR); g.gl.deleteFramebuffer(f); g.drop(ct, at); return t }
 const swap = (g, k, t) => { if (g.G[k]) g.drop(g.G[k]); g.G[k] = t }
 
 export async function page(g, kind) {                                            // the seamless page and the button
@@ -26,15 +26,12 @@ export async function page(g, kind) {                                           
 }
 export async function home(g, kind) {
   const n_ = homeOf(kind); if (loaded === n_) return; const real = has(n_), d = await get(url(n_)), first = !loaded; loaded = n_; if (!first && real) await button(g, kind)
-  for (const [k, n] of [['hl', 'low'], ['hd', 'detail'], ['hs', 'slope'], ['shadow', 'shadow'], ['bits', 'bits']]) if (d.pic[n]) swap(g, k, g.texture(0, 0, { from: d.pic[n] }))
-  P ||= { join: g.program(S.VS, S.JOIN), smooth: g.program(S.VS, S.SMOOTH) }
-  const raw = g.texture(0, 0, { from: d.pic.field }), [fw, fh] = (d.head.size || HP).map(v => Math.round(v * 80)), t = g.texture(fw, fh, { half: true }), f = g.frame(t); g.draw(P.smooth, { c: raw }, f, fw, fh); g.drop(raw); g.gl.deleteFramebuffer(f); swap(g, 'field', t)
-  swap(g, 'cake', join(g, d.pic.cake, d.pic.cakea)); const i = d.pic.field, c = Object.assign(document.createElement('canvas'), { width: i.naturalWidth, height: i.naturalHeight }), x = c.getContext('2d'); x.drawImage(i, 0, 0); const q = x.getImageData(0, 0, c.width, c.height).data
-  g.G.HP = d.head.size || HP; Object.assign(G0, { size: g.G.HP, far: { w: c.width, h: c.height, d: Float32Array.from({ length: c.width * c.height }, (_, n) => q[n * 4] / 255 * 2 - 1) }, box: d.head.box, bits: d.pic.bits ? d.head.bits : [], home: true })
+  for (const [k, n] of [['hl', 'low'], ['hd', 'detail'], ['hs', 'slope']]) if (d.pic[n]) swap(g, k, g.texture(0, 0, { from: d.pic[n] }))
+  g.G.HP = d.head.size || HP; Object.assign(G0, { size: g.G.HP, home: true })
 }
 export function forget(g) { loaded = ''; G0.home = false }
 // before a home ground is loaded the shaders still need something in every place
-export function blank(g) { for (const [k, c] of Object.entries({ pl: [240, 156, 170], pd: [128, 128, 128], ps: [128, 128, 128], hl: [240, 156, 170], hd: [128, 128, 128], hs: [128, 128, 128], field: [255, 0, 0], shadow: [204, 204, 204], cake: [0, 0, 0], bits: [0, 0, 0] })) if (!g.G[k]) g.G[k] = dot(g, ...c); g.G.PG ||= HP; g.G.HP ||= HP; g.G.fr ??= 1 }
+export function blank(g) { for (const [k, c] of Object.entries({ pl: [240, 156, 170], pd: [128, 128, 128], ps: [128, 128, 128], hl: [240, 156, 170], hd: [128, 128, 128], hs: [128, 128, 128] })) if (!g.G[k]) g.G[k] = dot(g, ...c); g.G.PG ||= HP; g.G.HP ||= HP; g.G.fr ??= 1 }
 
 async function button(g, kind) {
   const f = kind + '-button'

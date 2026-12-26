@@ -5,7 +5,8 @@ import glob, json, math, os, sys
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 from PIL import Image
-from scipy.ndimage import binary_dilation, distance_transform_edt, gaussian_filter, minimum_filter
+from scipy.ndimage import binary_dilation, distance_transform_edt, gaussian_filter, map_coordinates, minimum_filter
+from scipy.optimize import minimize
 src, only = sys.argv[1], sys.argv[2:]; CELL, N, COLS = 480, 16, 4; out = 'web/assets/turn'; os.makedirs(out, exist_ok=True); SKIP = set(json.load(open('web/tools/no-turn.json')) if os.path.exists('web/tools/no-turn.json') else [])
 def clean(f, z):                                                                 # the cake alone: its painted shadow has no depth behind it
     a = np.asarray(Image.open(f).convert('RGBA')).astype(np.float32); d = np.asarray(Image.open(z)); al = a[..., 3] / 255; solid = d > 0
@@ -16,6 +17,10 @@ def grow(d):                                                                    
     return d
 def past(g):                                                                     # the cake's own colour goes on past its edge: enlarging mixes in what lies just outside, and black there made a dark, ragged rim
     far, (r, c) = distance_transform_edt(g[..., 3] < 200, return_indices=True); f = g.copy(); f[..., :3] = g[r, c, :3]; f[..., :3] += (g[g[..., 3] > 200][:, :3].mean(0) - f[..., :3]) * np.clip((far - 6) / 10, 0, 1)[..., None]; return f
+def settle(still, first, fit):                                                   # moves the first picture by parts of a point until it covers the still one: the outlines alone leave the cake a step to one side, which shows as a jump when it begins to turn
+    grey = lambda a: (a[..., :3] / 255. * (a[..., 3:] / 255.)) @ [.3, .5, .2] + a[..., 3] / 255. * .6; st, v = grey(still.astype(float)), grey(first.astype(float)); n, c = len(st), len(v); y, x = (np.mgrid[0:n, 0:n] + .5) / n
+    far = lambda f: np.abs(map_coordinates(v, [(y - f[1]) / f[2] * c - .5, (x - f[0]) / f[2] * c - .5], order=1) - st).mean(); f0 = np.array(fit)
+    return f0 + minimize(lambda q: far(f0 + q / n), np.zeros(3), method='Nelder-Mead', options=dict(xatol=.02, fatol=1e-6, initial_simplex=np.vstack([np.zeros(3), np.eye(3) * 1.5]), maxiter=400)).x / n
 def one(p):
     id = os.path.basename(p); fs = sorted(glob.glob(p + '/[0-9][0-9].webp')); ds = sorted(glob.glob(p + '/[0-9][0-9].d.png')); to = f'{out}/{id}.webp'
     if len(fs) != N or len(ds) != N or id in SKIP: return None
@@ -30,7 +35,8 @@ def one(p):
     # where a sheet's first picture must lie for the cake to stand exactly where its still picture does (shares of the still's square)
     s = bounds(np.asarray(Image.open(f'web/assets/cakes/{id}.webp').convert('RGBA'))[..., 3] * 1.0); S = 640; v = bounds(page[:CELL, :CELL, 3] * 1.0); z = ((s[3] - s[1]) / S) / ((v[3] - v[1]) / CELL); fit = [(s[0] + s[2]) / 2 / S - (v[0] + v[2]) / 2 / CELL * z, s[3] / S - v[3] / CELL * z, z]
     print(id, 'widths', round((s[2] - s[0]) / S / ((v[2] - v[0]) / CELL) / z, 3), os.path.getsize(to) // 1000, os.path.getsize(to[:-5] + '.d.webp') // 1000, 'KB', flush=True)
-    return id, [round(float(q), 4) for q in (CELL / k * T, (mid + oy / k) * T, math.radians(cam['el']), cam['z'], cam['dist'], cam['M'], *fit)]
+    fit = settle(np.asarray(Image.open(f'web/assets/cakes/{id}.webp').convert('RGBA').resize((320, 320), Image.LANCZOS)), page[:CELL, :CELL], fit)
+    return id, [round(float(q), 4) for q in (CELL / k * T, (mid + oy / k) * T, math.radians(cam['el']), cam['z'], cam['dist'], cam['M'])] + [round(float(q), 5) for q in fit]
 js = 'web/js/sides.js'; got = json.loads(open(js).read().split('=', 1)[1]) if os.path.exists(js) else {}
 with ThreadPoolExecutor(2) as p: got.update(x for x in p.map(one, [f'{src}/{i}' for i in only] if only else sorted(glob.glob(src + '/0[0-9][0-9]'))) if x)
 got = {k: got[k] for k in sorted(got) if k not in SKIP and os.path.exists(f'{out}/{k}.webp')}
