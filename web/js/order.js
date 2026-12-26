@@ -16,7 +16,7 @@ export const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.get
 export const missing = {
   occasion: () => o.occasion ? [] : [['occasion', 'Choose an occasion.']],
   date: () => o.date && o.date >= iso(new Date()) ? [] : [['date', 'Choose a day.']],
-  people: () => +o.people >= 1 && +o.people <= 999 ? [] : [['people', 'Enter a number of people, such as 30.']],
+  people: () => +o.people >= 1 && +o.people <= 999 ? [] : [['people', +o.people > 999 ? 'Enter 999 people or fewer.' : 'Enter a number of people, such as 30.']],
   idea: () => o.idea.trim() || o.like ? [] : [['idea', 'Describe the cake, such as two tiers in blue.']],
   contact: () => [...o.name.trim() ? [] : [['name', 'Enter your name.']], ...reachable(o.reach) ? [] : [['reach', 'Enter a phone number or an email, such as name@example.com.']]],
   details: () => [],

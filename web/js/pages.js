@@ -46,10 +46,10 @@ export const examples = () => prints(true) + (pictures.get().length < MOST ? `<p
 const ASK = {
   occasion: o => `<div role="radiogroup" aria-label="Occasion" id="occasion"><ul class="kinds">${Object.entries(KINDS).map(([k, id]) => kind(k, id, k === o.occasion)).join('')}</ul></div>`,
   date: o => `<div data-calendar id="date">${calendar()}</div>`,
-  people: o => `<div class="count">${step('-5', 'data-by="-5" aria-label="-5 people"')}${field('people', o.people, `inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" aria-label="People" ${said}`, 'field number')}${step('+5', 'data-by="5" aria-label="+5 people"')}</div>`,
+  people: o => `<div class="count">${step('-5', 'data-by="-5" aria-label="-5 people"')}${field('people', o.people, `inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" aria-label="People" ${said}`, 'field number')}${step('+5', 'data-by="5" aria-label="+5 people"')}</div>`,
   idea: o => { const c = o.like && bySlug(o.like); return `${c ? `<div class="like">${picture(c.id, alt(c))}<p>${w('Like ' + c.name)}</p>${quiet('Remove', '', `data-unlike aria-label="Remove ${esc(c.name)}"`)}</div>` : ''}${ask('idea', c ? 'Changes, optional' : 'What the cake should be')}${area('idea', o.idea, `maxlength="1500" ${c ? 'aria-describedby="wrong"' : said}`)}<div data-pictures>${examples()}</div>` },
   details: o => DETAILS.map(([k, t]) => ask(k, t + ', optional') + area(k, o[k], `maxlength="${k === 'budget' ? 100 : 200}" rows="1" autocomplete="off"`)).join(''),
-  contact: o => `${ask('name', 'Name')}${field('name', o.name, `autocomplete="name" ${own('name')}`)}${wrong('name')}${ask('reach', 'Phone or email')}${field('reach', o.reach, `autocomplete="email" autocapitalize="off" spellcheck="false" ${own('reach')}`)}${wrong('reach')}`,
+  contact: o => `${ask('name', 'Name')}${field('name', o.name, `maxlength="100" autocomplete="name" ${own('name')}`)}${wrong('name')}${ask('reach', 'Phone or email')}${field('reach', o.reach, `maxlength="200" autocomplete="email" autocapitalize="off" spellcheck="false" ${own('reach')}`)}${wrong('reach')}`,
   summary: o => { const c = o.like && bySlug(o.like); return `<dl class="summary">${rows(c?.name).map(([a, b, s]) => `<div><dt>${w(a)}</dt><dd>${w(b || 'Not answered')}</dd><dd class="alter">${quiet(b ? 'Change' : 'Add', '#/order/' + s, `aria-label="${b ? 'Change' : 'Add'} ${a.toLowerCase()}"`)}</dd></div>`).join('')}</dl><div data-pictures>${prints()}</div>` }
 }
 const orderPage = s => {

@@ -47,8 +47,8 @@ export const PRESSF = V3 + PREC + NOISE + `flat in vec4 b,h;in vec2 p;uniform fl
 float two(float a,float far,float v){return mix(n1(a),n1(a+far),smoothstep(-.7,.7,v));}   // the upper edge wanders one way, the lower another
 void main(){if(p.y<SM.y-.05||p.y>SM.y+SM.w+.05)discard;float sd=b.x*3.1+b.y*7.7,small=min(1.,b.w/.30),x=p.x-b.x,y=p.y-b.y,u=clamp(x/b.z,-1.,1.);float H=b.w,W=b.z,floor_=1.,lip=1.;
  float bow=small*(.020*n1(x*1.1+sd)+.008*n1(x*3.1+sd));y-=bow;
- if(fr>.5){H*=1.+small*(.03*cos(u*2.6+.7)-.05*smoothstep(.2,1.,u))+.05*small*two(x*1.9+sd*1.7,9.,y/b.w);floor_=1.10-.22*smoothstep(-1.,1.,u)-.06*n2(vec2(p.x*1.1,p.y*11.))-.035*n2(vec2(p.x*.5+3.,p.y*27.));lip=.45+.5*two(x*1.3+sd,5.,y/b.w)+2.6*smoothstep(.72,1.02,x/W)*(1.+.3*n1(p.y*9.+sd));}
- else{H*=1.+small*(.075*two(x*1.55+sd*1.3,7.,y/b.w)+.03*two(x*3.6+sd,3.,y/b.w));W*=1.+.02*n1(y*4.+sd+step(0.,x)*5.);floor_=1.+.20*small*n1(x*1.5+sd*2.1)+.10*n2(p*vec2(1.9,2.7)+sd);lip=.75+.9*two(x*1.7+sd,5.,y/b.w);}
+ if(fr>.5){H+=min(H,.6)*small*(.03*cos(u*2.6+.7)-.05*smoothstep(.2,1.,u))+.05*small*min(b.w,.6)*two(x*1.9+sd*1.7,9.,y/b.w);floor_=1.10-.22*smoothstep(-1.,1.,u)-.06*n2(vec2(p.x*1.1,p.y*11.))-.035*n2(vec2(p.x*.5+3.,p.y*27.));lip=.45+.5*two(x*1.3+sd,5.,y/b.w)+2.6*smoothstep(.72,1.02,x/W)*(1.+.3*n1(p.y*9.+sd));}
+ else{H+=min(H,.6)*small*(.075*two(x*1.55+sd*1.3,7.,y/b.w)+.03*two(x*3.6+sd,3.,y/b.w));W*=1.+.02*n1(y*4.+sd+step(0.,x)*5.);floor_=1.+.20*small*n1(x*1.5+sd*2.1)+.10*n2(p*vec2(1.9,2.7)+sd);lip=.75+.9*two(x*1.7+sd,5.,y/b.w);}
  float R=min(min(W,H),max(h.y,mix(.17,.24,small*fr)));vec2 d=abs(vec2(x,y))-vec2(W,H)+R;float g=length(max(d,0.))+min(max(d.x,d.y),0.)-R+mix(.007,.012,fr)*n2(p*mix(2.2,3.4,fr)+b.xy);float z=0.;
  if(h.x!=0.){float t=smoothstep(.040,mix(-.165,-.105,fr),g);z-=h.x*t*floor_;z+=abs(h.x)*.075*max(lip,0.)*exp(-sq((g-.07)/.048));}
  if(h.z>0.)z-=h.z*.085*(.8+.35*n1(atan(y,x)*2.3+sd))*exp(-sq((g-.10)/(.036+.010*n1(atan(y,x)*3.1+sd+4.))));
