@@ -1,0 +1,6 @@
+<!doctype html><meta charset="utf-8"><title>Cake test</title><style>body{margin:0;background:#8fa3dc;display:flex;flex-wrap:wrap}canvas{width:426px;height:520px}</style><script>window.CC={}</script><script src="../js/data.js"></script><script src="../js/glyphs.js"></script><script type="module">
+await import('../js/cake3d.js'); const q=new URLSearchParams(location.search).get('q')||'order'; const add=(f,o)=>{const c=document.createElement('canvas');document.body.append(c);const v=new CC.View(c,o);v.size(426,520);f(v);v.dirty=true;v.tick()};
+const O={tiers:3,finish:'strokes',colour:'sky',second:'chalk',flowers:'persimmon',message:'Happy birthday',sponge:'vanilla',filling:'raspberry'};
+if(q==='order')for(const p of[{},{tiers:2,finish:'petals',colour:'lilac',second:'butter',flowers:'butter'},{tiers:1,finish:'smooth',colour:'persimmon',flowers:'cornflower'}])add(v=>v.show(CC.orderCake({...O,...p})),{ground:1});
+if(q==='cut')for(const t of[2,5.1,7.2])add(v=>{const g=CC.orderCake({...O,tiers:t>6?1:3});v.show(g);CC.cutCake(g,v).at(t)},{ground:1});
+window.ok=1</script>

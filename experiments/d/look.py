@@ -1,0 +1,3 @@
+"""look.py NAME 1,5,9 OUT [x0,y0,x1,y1]: chosen frames in rows of six, cut to the cake"""
+import sys; from PIL import Image; import os
+n, f, out = sys.argv[1:4]; c = [float(q) for q in (sys.argv[4] if len(sys.argv) > 4 else '0.05,.2,.95,.72').split(',')]; L = [Image.open(f'{os.environ["EXP_WORK"]}/{n}/{int(i):03d}.png').convert('RGB') for i in f.split(',')]; w, h = L[0].size; L = [i.crop((int(c[0] * w), int(c[1] * h), int(c[2] * w), int(c[3] * h))) for i in L]; w, h = L[0].size; k = int(sys.argv[5]) if len(sys.argv) > 5 else 6; r = -(-len(L) // k); o = Image.new('RGB', (min(k, len(L)) * (w + 4), r * (h + 4)), 'white'); [o.paste(i, (j % k * (w + 4), j // k * (h + 4))) for j, i in enumerate(L)]; o.save(out)

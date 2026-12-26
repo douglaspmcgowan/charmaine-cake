@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Crafty Cakes: The Cake Theater</title>
+<meta name="description" content="Custom cakes by Crafty Cakes, each on its own stage in a theater made of cake.">
+<link rel="stylesheet" href="theater.css">
+</head>
+<body class="loading" data-act="birthday">
+<main id="house">
+  <h1 class="sr">Crafty Cakes</h1>
+  <section id="stage" aria-label="Stage" aria-roledescription="carousel">
+    <div id="cam">
+      <div id="back" aria-hidden="true"></div>
+      <div id="floor" aria-hidden="true"></div>
+      <div id="flats" aria-hidden="true"></div>
+      <div id="light" aria-hidden="true"></div>
+      <div id="actors"></div>
+      <canvas id="curtain" width="1060" height="575" aria-hidden="true"></canvas>
+      <div id="encore"></div>
+      <img id="title" alt="" hidden>
+      <i class="wall l" aria-hidden="true"></i><i class="wall r" aria-hidden="true"></i>
+      <img class="col l" src="assets/column.webp" alt=""><img class="col r" src="assets/column.webp" alt="">
+      <div id="front" aria-hidden="true"><i></i><i></i><i></i></div>
+    </div>
+  </section>
+  <div id="rail">
+    <div class="now"><button class="disc" id="prev" aria-label="Previous cake"><img src="assets/ui-left.webp" alt=""></button><button class="ticket" id="read">Open the programme</button><button class="disc" id="next" aria-label="Next cake"><img src="assets/ui-right.webp" alt=""></button></div>
+    <div class="tickets" id="acts" role="group" aria-label="Occasions"></div>
+  </div>
+  <p id="say" class="sr" role="status"></p>
+</main>
+<header id="top">
+  <button class="logo" data-go="stage"><img src="assets/logo.webp" alt="Crafty Cakes, back to the first cake"></button>
+  <nav aria-label="Main">
+    <button data-go="stage" aria-current="page"><img src="assets/nav-stage.webp" alt="The stage"></button>
+    <button data-go="gallery"><img src="assets/nav-gallery.webp" alt="Gallery"></button>
+    <button data-go="order"><img src="assets/nav-order.webp" alt="Order a cake"></button>
+  </nav>
+</header>
+<aside id="prog" class="wafer" hidden aria-labelledby="ph">
+  <h2 id="ph" tabindex="-1"></h2>
+  <p class="when"></p>
+  <p class="txt"></p>
+  <div id="knife" hidden><p>Drag across the cake, or move the cherry.</p><input id="cut" type="range" min="0" max="100" value="0" aria-label="Slice position"></div>
+  <div class="acts"><button class="ticket choc" id="docut" hidden>Cut the cake</button><button class="ticket choc" id="like">Order one like this</button><button class="ticket" data-close>Go back</button></div>
+  <p class="fine" id="made" hidden>This cake is computer-made. It stands in until there is film of one of Charmaine’s.</p>
+</aside>
+<section id="gallery" class="cloth" hidden aria-labelledby="gh">
+  <div class="roll">
+    <div class="wafer bill"><h2 id="gh" tabindex="-1">Gallery</h2><div class="tickets" role="group" aria-label="Filter by occasion"></div><p id="count" class="sr" role="status"></p></div>
+    <ul id="grid"></ul>
+    <p class="wafer note">These are photographs of Charmaine’s own cakes, taken from her Instagram feed. Larger copies will replace them. The cakes standing on the stage without a frame are computer-made.</p>
+  </div>
+  <i class="hem" aria-hidden="true"></i>
+</section>
+<section id="order" class="cloth" hidden aria-labelledby="oh">
+  <div class="roll">
+    <form class="wafer" novalidate>
+      <div class="left"><div class="mini" aria-hidden="true"><img class="set" alt=""><i class="fl"></i><img class="ck" alt=""><i class="ed"></i></div><p id="line" aria-live="polite"></p></div>
+      <div class="ask">
+        <h2 id="oh" tabindex="-1">Order a cake</h2>
+        <fieldset><legend>Occasion</legend><div class="tickets radios"></div></fieldset>
+        <div class="two">
+          <label>Date<input class="well" type="date" name="date"></label>
+          <label>Guests<input class="well" type="number" name="guests" min="1" max="500" inputmode="numeric" placeholder="40"></label>
+        </div>
+        <label>Cake to work from<select class="well" name="like"></select></label>
+        <label>Notes<textarea class="well tall" name="note" rows="3" placeholder="Colours, flavours, a hobby, a favourite object"></textarea></label>
+        <div class="acts"><button class="ticket choc" type="submit">Ice the invitation</button><button class="ticket" type="button" data-close>Go back</button></div>
+        <p class="fine" id="sent" role="status">Ordering opens later. This page is a preview, so nothing you write is sent or saved.</p>
+      </div>
+    </form>
+  </div>
+  <i class="hem" aria-hidden="true"></i>
+</section>
+<noscript><p style="padding:2em;background:#fdf1de;position:relative;z-index:99">This page needs JavaScript to raise the curtain.</p></noscript>
+<script src="data.js"></script>
+<script src="theater.js"></script>
+</body>
+</html>

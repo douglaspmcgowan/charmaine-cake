@@ -1,0 +1,9 @@
+<!DOCTYPE html><meta charset=utf-8><title>Shared cake test</title><style>body{margin:0;background:#22131a}canvas{display:block;width:100vw;height:100vh}</style><canvas id=c></canvas><script type=module>
+import {T,makeCake,makeStand,studio,STYLES} from './cakes.js';
+const r=new T.WebGLRenderer({canvas:c,antialias:true,preserveDrawingBuffer:true});r.setSize(innerWidth,innerHeight,false);
+const s=new T.Scene();s.background=new T.Color('#3a1f2b');studio(r,s);
+const cam=new T.PerspectiveCamera(28,innerWidth/innerHeight,.1,50);cam.position.set(0,2.6,9.2);cam.lookAt(0,.72,.3);
+const t0=performance.now();Object.keys(STYLES).forEach((k,i)=>{const x=(i%6-2.5)*1.35;const st=makeStand(.7,.25);st.position.x=x;s.add(st);const q=makeCake(k,{detail:location.hash==='#low'?'low':'high'});q.position.set(x,.25,0);if(i%2)q.setCut(.75);s.add(q)});
+const f=new T.Mesh(new T.PlaneGeometry(40,40),new T.MeshStandardMaterial({color:'#5b2a3a',roughness:.7}));f.rotation.x=-Math.PI/2;f.receiveShadow=true;s.add(f);
+r.render(s,cam);document.title='ok '+Math.round(performance.now()-t0)+'ms tris '+r.info.render.triangles+' calls '+r.info.render.calls;
+</script>

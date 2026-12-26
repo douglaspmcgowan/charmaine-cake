@@ -1,0 +1,2 @@
+if(TOUCH.X.kind=='fondant'){stroke([[3.2,6.3],[2.2,6.35],[1.1,6.2]],.6,1);await shot('drag');TOUCH.up();wait(.25);stroke([[3.4,3.0],[3.35,3.3],[3.3,3.6]],.3,1);wait(.8);await shot('hold');TOUCH.up();wait(.5);await shot('let')}
+else{stroke([[.5,6.3],[2.0,6.35],[3.1,6.25]],.9,1);await shot('drag');TOUCH.up();TOUCH.down(3.5,3.6);wait(1);TOUCH.up();wait(.3);await shot('hold')}

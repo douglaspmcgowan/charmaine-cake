@@ -1,0 +1,37 @@
+# The live site in the iPhone simulator's own Safari, with pictures and a film to look at.
+name: iPhone
+on:
+  pull_request:
+    paths: ['web/**', '.github/workflows/iphone.yml']
+  workflow_dispatch:
+    inputs:
+      site:
+        description: The address to try
+permissions:
+  contents: read
+concurrency:
+  group: iphone-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  iphone:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: iPhone
+        run: |
+          x=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1); if [ -n "$x" ]; then sudo xcode-select -s "$x"; fi; xcodebuild -version
+          npm install -g appium@3 && appium driver install xcuitest
+          node web/test/iphone.mjs
+        env:
+          SITE: ${{ inputs.site || 'https://charmaines-cakes.vercel.app' }}
+          OUT: iphone
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iphone
+          path: iphone
+          retention-days: 14

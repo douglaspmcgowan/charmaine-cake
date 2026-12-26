@@ -1,0 +1,11 @@
+#!/bin/bash
+# far a/script.py ARGS...: run an experiment's script on the computer with the graphics card, one at a time, and bring its pictures back into EXP_WORK.
+# Needs EXP_WORK set as usual. FAR_LIMIT is the most seconds it may take there (default 200). Encoding needs the same script run here once all frames are back.
+set -u; here=$(cd "$(dirname "$0")" && pwd); script=experiments/$1; shift; who=$(basename "$EXP_WORK"); limit=${FAR_LIMIT:-200}; tmp=${TMPDIR:-/tmp}
+[ -f "$here/../$script" ] || { echo "no $script"; exit 1; }
+exec 8>"$tmp/cake-far"; flock 8
+host=${FAR_HOST:-$(cat "$(dirname "$EXP_WORK")/far/host")}   # its name stays out of the repository
+ssh_() { ssh -o BatchMode=yes -o ConnectTimeout=15 -o ServerAliveInterval=10 "$host" "$@"; }
+tar -C "$here/.." --exclude=__pycache__ -czf - $(cd "$here/.." && ls experiments/*.py experiments/?/*.py kitchen/scene/*.py kitchen/renders/*.py site/js/glyphs.js) | ssh_ "tar -C cake-render\\repo -xzf -" || { echo "the computer did not answer"; exit 9; }
+timeout -k 5 $((limit + 60)) ssh -o BatchMode=yes "$host" "cake-render\\b45\\blender.exe -b --factory-startup --python cake-render\\run.py -- $who $script $limit $*" 2>&1 | grep -vE "initialization failed|Saved:|^Blender |\| *$|Fra:|^\s*$" | tail -40; code=${PIPESTATUS[0]}
+ssh_ "cd cake-render\\w\\$who && tar -czf - -T made.txt" 2>/dev/null | tar -C "$EXP_WORK" -xzf - 2>/dev/null; exit $code

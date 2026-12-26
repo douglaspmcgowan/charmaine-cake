@@ -1,0 +1,13 @@
+{
+  "name": "charmaine-cake",
+  "private": true,
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node web/tools/serve.mjs",
+    "build": "node web/tools/build.mjs dist",
+    "live": "npm run build && node web/tools/serve.mjs dist 8125",
+    "test": "node web/test/all.mjs",
+    "test:faults": "node web/test/faults.mjs"
+  },
+  "devDependencies": { "axe-core": "4.10.3", "playwright": "1.61.1" }
+}
