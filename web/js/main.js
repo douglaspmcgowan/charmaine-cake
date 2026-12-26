@@ -11,7 +11,7 @@ import { TURNS } from './turns/index.js'
 import { CAKES, bySlug } from './cakes.js'
 import { order, KINDS, missing, after as next, text, post, sms, iso } from './order.js'
 import { here, link, visit, watch, place, scrolled, left } from './address.js'
-import { calm } from './calm.js'
+import { calm } from './calm.js'; import { PACE } from './pace.js'
 const $ = q => document.querySelector(q), main = $('#main'), cv = $('#icing'), html = document.documentElement, ask = new URLSearchParams(location.search)
 const made = Object.hasOwn(LOOKS, ask.get('made')) ? ask.get('made') : MADE, look = { ...LOOKS[made] }; for (const k of ['load', 'letters', 'cake', 'turn']) { const v = ask.get(k), all = k === 'cake' ? OPTIONS.cake : OPTIONS[made][k]; if (all.includes(v)) look[k] = v }
 let page = null, stage = null, art_ = null, turning = null, seen = 0, stays = null, press = null, carrying = null, pairHint = null
@@ -90,7 +90,7 @@ async function build(c, coming) {
   const f = await Promise.race([coming, late]); if (!f || !ok() || !stage.items.cakes.includes(c)) { coming.then(f => f?.end_()); return stand() }
   f.pace(.1); f.play(); c.film = f; await Promise.race([new Promise(r => { const t = setInterval(() => { f.tick(); if (f.ready || f.over || !ok()) { clearInterval(t); r() } }, 30) }), late]); if (!ok()) return
   if (!f.ready || f.over) { c.film = null; f.end_(); return stand() }
-  await (stage.X.turn ? new Promise(r => setTimeout(r, 1000 * (1 - stage.X.turn.t) * stage.X.turn.dur * .8)) : 0); if (!ok()) return; c.awaits = false; c.start = stage.X.time; c.from = 1; stage.wake(2); setTimeout(() => { if (ok()) { f.pace(stage.X.fast); stage.wake(4) } }, 780 / SPEED.cake / stage.X.fast); return f.end
+  await (stage.X.turn ? new Promise(r => setTimeout(r, 1000 * (1 - stage.X.turn.t) * stage.X.turn.dur * .8)) : 0); if (!ok()) return; c.awaits = false; c.start = stage.X.time; c.from = 1; stage.wake(2); setTimeout(() => { if (ok()) { f.pace(stage.X.fast); stage.wake(4) } }, PACE.board * 1000 / SPEED.cake / stage.X.fast); return f.end
 }
 // the film of the cake under the mouse or the finger is sent for before the press
 const ahead = async id => { if (!tobuild(id)) return; const m = await art.making(id); if (m) (window.PRELOAD ||= {})[m.src] ||= fetch(m.src).catch(() => null) }
@@ -105,7 +105,7 @@ function after(first) {
     const wait = setInterval(async () => { if (page !== pg || !stage) return clearInterval(wait); if (c.film || c.start == null || stage.X.time < c.start + 1.3 || document.hidden) return; clearInterval(wait); if (navigator.connection?.saveData) return; if (await begin().ready && stage && page === pg && !calm.matches && !t.used && !shownOnce.has(c.id)) { shownOnce.add(c.id); c.turner.show() } }, 300) }
 }
 // small changes inside a page: the pieces that stay are left alone
-function redo(el, inner) { const t = document.createElement('template'); t.innerHTML = inner; match(el, t.content); within(1); refresh() }
+function redo(el, inner) { const t = document.createElement('template'); t.innerHTML = inner; match(el, t.content); within(); refresh() }
 // what is there is made like what is wanted: only what differs is touched, so letters that say the same are not laid again. Days, cakes and pictures are told apart by what they are, the rest by their place
 const keyOf = e => e.nodeType !== 1 ? '#' : e.dataset.day || e.dataset.unpicture || e.dataset.cake || e.id || e.nodeName + '.' + e.className
 function match(el, want) {
@@ -166,7 +166,7 @@ document.addEventListener('keydown', e => { const b = e.target.closest?.('[data-
 
 // a cake in the list turns round while the mouse rests on it
 let hover = null
-function round(c) { if (calm.asked || !art.turns(c.id)) return; setTimeout(() => { if (!c.over || !stage?.items.cakes.includes(c)) return; if (hover?.c !== c) { if (hover) { hover.t.end(); hover.c.turner = null } hover = { c, id: c.id, t: art.turner(stage.g, c.id, () => stage?.wake(.2)) }; c.turner = hover.t } hover.left = 0; hover.t.round() }, 110) }
+function round(c) { if (calm.asked || !art.turns(c.id)) return; setTimeout(() => { if (!c.over || !stage?.items.cakes.includes(c)) return; if (hover?.c !== c) { if (hover) { hover.t.end(); hover.c.turner = null } hover = { c, id: c.id, t: art.turner(stage.g, c.id, () => stage?.wake(.2)) }; c.turner = hover.t } hover.left = 0; hover.t.round() }, PACE.rest * 1000) }
 
 // ---- the finger. Up and down scrolls, as anywhere; sideways, or resting, marks the icing
 function hands() {
@@ -201,7 +201,7 @@ async function opening() {
     X.load = { tick(dt) { f.tick(); if (f.over || f.length && f.time > f.length - .25 * f.rate) icingDone(); if (f.over) { fade -= dt / .22; if (fade <= 0) { X.load = null; f.end_() } } }, draw(g, P, v, w, h, under) { if (!f.ready) { g.clear(null, w, h, [.95, .93, .90, 1]); return true } under(); g.blend('over'); g.draw(P('load', S.VS, S.LOAD), { film: f.tex, film0: f.tex0, go: f.k, alpha: clamp(fade), V: v }, null, w, h); g.blend(null); return true } }; X.load.fast = () => f.pace(3 * base); X.load.end = () => { f.stop(); f.end_(); X.load = null; icingDone() } }
   const front = stage.items.cakes[0], made_ = home && front ? await filmed(front.id) : null
   if (!stage) return; const pg = page, on = () => stage && page === pg, over = () => { if (cut === stop) cut = null; skipping = null; X.fast = 1 }, stop = () => { X.waiting = X.cakeLater = false; X.load?.end(); if (made_ && front.film !== made_) made_.end_(); over() }; cut = stop
-  skipping = () => { X.fast = 4; X.load?.fast(); if (front?.film && front.alpha) front.film.pace(4); stage.wake(4) }                     // a tap: the hands work four times as fast, and nothing is jumped over
+  skipping = () => { X.fast = PACE.hurry; X.load?.fast(); if (front?.film && front.alpha) front.film.pace(PACE.hurry); stage.wake(4) }                     // a tap: the hands work four times as fast, and nothing is jumped over
   X.on = true; stage.wake(1); shown(() => !first || first.ready || first.over); await iced; if (!on()) return; if (src && !words.setting()) for (const b of stage.items.buttons) { b.start = X.time - 99; b.show = 1 }   // the frosting film ends with the button laid; on fondant it is laid here
   X.waiting = false; lay(); stage.wake(3); if (!home) { setTimeout(() => on() && over(), 900); return }
   const start = X.time + (Math.max(0, ...stage.items.words.map(w => (w.start ?? 0) + w.dur)) - X.time) * .5; await new Promise(r => { const t = setInterval(() => { if (!on() || X.time >= start) { clearInterval(t); r() } }, 30) }); if (!on()) return

@@ -6,6 +6,7 @@ import * as words from './words.js'
 import { clamp } from './stage.js'
 import { SPEED } from '../settings.js'
 import { calm } from './calm.js'
+import { PACE } from './pace.js'
 const CAP = .78, LEAD = 1.62, TALL = 1.86, known = new WeakMap()
 let st, root, focusRing = null, pressed = ''
 export const attach = (stage, el) => { st = stage; root = el; words.on.arrived = () => { lay(); st.wake(.3) } }
@@ -63,16 +64,16 @@ export function ring() {
 
 // decide when each thing is laid: in reading order, as it comes near the screen, one flowing into the next
 let queue = 0, most = null
-export function within(s) { most = s }                                                // the next things are laid in this many seconds: small changes inside a page
+export function within(s = PACE.small) { most = s }                                              // the next things are laid in this many seconds: small changes inside a page
 export function hold(until) { queue = until }                                        // nothing is laid before this
 export function lay() {
   const { items, X, view } = st, now = X.time, still = calm.matches || X.done, near = o => o.y - view.scroll < view.h - 8 && o.y + o.h - view.scroll > -40
   const todo = [...items.buttons.filter(b => b.start == null && near(b)), ...items.words.filter(w => w.start == null && near(w) && words.ready(w))].sort((a, b) => (a.y + (a.lines ? 6 : 0)) - (b.y + (b.lines ? 6 : 0)) || a.x - b.x); if (X.waiting) return
-  const step = t => t.lines ? t.step ?? t.dur * .5 : .10, all = todo.reduce((s, t) => s + step(t), 0), quick = Math.min(1, (most ?? (words.setting() && !X.after ? 3.8 : 3)) / SPEED.letters / (all || 1))      // a full page is laid faster, not over a longer time, and only then by more hands
+  const step = t => t.lines ? t.step ?? t.dur * .5 : .10, all = todo.reduce((s, t) => s + step(t), 0), quick = Math.min(1, (most ?? PACE.page[X.after ? 'frosting' : X.kind]) / SPEED.letters / (all || 1))      // a full page is laid faster, not over a longer time, and only then by more hands
   const pace = X.after ? 1 : Math.max(.62, quick); most = null
-  for (const t of todo) { if (still) { t.start = now - 99; if (t.lines) { t.dur = 0; known.get(t.el).start = t.start } else t.show = 1; continue } const at = Math.max(now, queue, X.after?.(t) ?? 0, t.button?.start > now - 1 ? t.button.start + (words.setting() ? .95 : .62) : 0); t.start = at; if (t.lines) t.dur *= pace; queue = at + step(t) * quick * (X.after ? .08 : 1); if (t.lines) known.get(t.el).start = at }
+  for (const t of todo) { if (still) { t.start = now - 99; if (t.lines) { t.dur = 0; known.get(t.el).start = t.start } else t.show = 1; continue } const at = Math.max(now, queue, X.after?.(t) ?? 0, t.button?.start > now - 1 ? t.button.start + PACE.label[X.kind] : 0); t.start = at; if (t.lines) t.dur *= pace; queue = at + step(t) * quick * (X.after ? .08 : 1); if (t.lines) known.get(t.el).start = at }
   if (queue > now) st.wake(queue - now + 1); if (!X.cakeLater) for (const c of items.cakes) if (c.awaits) continue; else if (c.start == null && c.tex && !near(c)) c.start = now - 99; else if (c.start == null && c.tex) {   // one that is not on the screen yet simply stands there when it is reached
-    c.from = X.hintDir ? -X.hintDir : c.x + c.w / 2 < view.w / 2 ? -1 : 1; c.start = still ? now - 99 : Math.max(now, X.after?.(c) ?? 0, X.cakesAt || 0); X.cakesAt = c.start + .13; st.wake(c.start - now + 1) }
+    c.from = X.hintDir ? -X.hintDir : c.x + c.w / 2 < view.w / 2 ? -1 : 1; c.start = still ? now - 99 : Math.max(now, X.after?.(c) ?? 0, X.cakesAt || 0); X.cakesAt = c.start + PACE.next; st.wake(c.start - now + 1) }
 }
 export function keep(pred) {                                          // things that are the same on both pages are simply there, not laid again
   const { items, X } = st; for (const w of items.words) if (pred(w)) { w.start = X.time - 99; w.dur = 0; const m = known.get(w.el); if (m) m.start = w.start }

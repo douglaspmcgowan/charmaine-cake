@@ -5,7 +5,7 @@ import * as S from './shaders.js'
 import { G0 } from './ground.js'
 import * as words from './words.js'
 import { SPEED, TOUCH } from '../settings.js'
-import { calm } from './calm.js'
+import { calm } from './calm.js'; import { PACE } from './pace.js'
 import { held } from './hand.js'
 export const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t, smooth = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x) }
 const ARRIVE = e => ({ slide: 0, drop: 1.05 * (1 - smooth(0, .78, e)), tilt: 0 })
@@ -70,7 +70,7 @@ export function makeStage(cv) {
   const toward = (o, k, to, dt, rate) => { const d = to - (o[k] ?? to); if (Math.abs(d) < .002) { const ch = o[k] !== to; o[k] = to; return ch } o[k] = quiet() ? to : (o[k] ?? to) + d * (1 - Math.exp(-dt * rate)); return true }
   function things(dt) {
     let busy = false; for (const h of items.hollows) if (toward(h, 'd', h.depth, dt, 16) | toward(h, 'r', h.ring || 0, dt, 22)) { busy = true; stale = true }
-    for (const b of items.buttons) if (toward(b, 'z', b.press || 0, dt, b.press ? 30 : 12) | toward(b, 'show', b.start == null ? 0 : strokes(clamp((X.time - b.start) / (frost() ? .85 : 1.15))), 1, 99)) busy = true
+    for (const b of items.buttons) if (toward(b, 'z', b.press || 0, dt, b.press ? 30 : 12) | toward(b, 'show', b.start == null ? 0 : strokes(clamp((X.time - b.start) / PACE.button[X.kind])), 1, 99)) busy = true
     for (const w of items.words) if (w.dur && w.start != null && X.time < w.start + w.dur + .05) busy = true; else if (w.dur && w.start != null) w.dur = 0
     for (const c of items.cakes) { if (c.move) busy = true; if (!c.tex) continue; if (c.start != null) { const e = quiet() ? 1 : clamp((X.time - c.start) / (1.05 / SPEED.cake)); if (X.time < c.start && !quiet()) { busy = true; c.alpha = 0; c.drop = c.slide = 0 } else if (e < 1) { busy = true; const a = (X.arrive || ARRIVE)(e, { from: c.from || 1, enter: X.hintDir }); c.slide = a.slide; c.drop = a.drop; c.tilt = a.tilt; c.alpha = 1 } else if (c.drop !== 0 || c.alpha !== 1 || c.tilt) { c.drop = c.slide = c.tilt = 0; c.alpha = 1; busy = true } } else { c.alpha = 0 }
       if (held(c, dt, X.time, quiet())) busy = true

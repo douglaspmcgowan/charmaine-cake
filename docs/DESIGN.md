@@ -33,6 +33,49 @@ The whole screen is one piece of cake work. A sheet of icing covers everything; 
 
 Outlines, borders, trims, piped edges, patterns, layers of sponge behind things, rooms, hands or tools, boxes round pictures, mirrored edges.
 
+## Sizes
+
+Every letter and every space on an inner page is one of these, set at the top of `web/style.css`. They grow with the window (1.2 times from 1100 px, 1.45 from 1500, 1.8 from 2000). The home page is measured in the size of its scene instead.
+
+| Letters | Size | For |
+|---|---|---|
+| `title` | 38px to 64px, with the width | the heading of a page |
+| `name` | 31px to 54px, with the width | the name of a cake |
+| `count` | 56px | the number of people |
+| `press` | 25px | buttons, and headings inside a text |
+| `lead` | 21px | what is typed or answered |
+| `text` | 18px | text, links, days, questions |
+| `small` | 16px | labels, notes, choices |
+
+| Space | Size | Between |
+|---|---|---|
+| `s1` | 4px | a cake and its label, days |
+| `s2` | 8px | things that belong together, such as a mistake and its field |
+| `s3` | 14px | answers in a list, a question and its field |
+| `s4` | 24px | one group and the next |
+| `s5` | 38px | rows of cakes, parts of a text |
+| `s6` | 60px | columns, and the last links |
+| `hit` | 48px | the least height of a thing to press |
+
+Under a heading there is always .26 of its own size, so that the tails of its letters stay clear.
+
+## Movement
+
+Everything arrives by the same steps: the ground, then the words of a heading, then buttons and cakes in reading order. Seconds, in `web/js/pace.js`:
+
+| Pace | Takes | What is seen |
+|---|---|---|
+| `button` | 0.85 frosting, 1.15 fondant | frosting: the knife goes over it twice, a narrow stroke and then the full width. Fondant: a ball is put down and pressed out in two pushes |
+| `label` | 0.62 frosting, 0.95 fondant | its words go on once there is something to put them on |
+| `page` | 3 frosting, 3.8 fondant at most | words one at a time: each is brought down, touches, and is pressed at two places |
+| `next` | 0.13 | cakes are set down one after another, with a small settle |
+| `board` | 0.78 | a cake's own page: its board is set down empty, and the cake is built on it |
+| `rest` | 0.11 | a cake under the mouse is lifted a little and turned, push after push |
+| `small` | 1 | a change inside a page lays only what is new. What was there stays |
+| `hurry` | 4 times | a tap on the opening makes the hands quicker. Nothing is jumped over |
+
+One thing never replaces another between two frames. A film ends on the picture it hands over to, a resting picture is a view of the turning cake, and shadows are drawn by the same rule in both.
+
 ## Parts
 
 All in `web/js/parts.js`, shown in every state at `#/parts`. [MAP.md](MAP.md) lists which page uses which.
@@ -41,8 +84,18 @@ All in `web/js/parts.js`, shown in every state at `#/parts`. [MAP.md](MAP.md) li
 |---|---|
 | Button | resting, pressed (sinks), reached by keyboard (a groove round it) |
 | Link | resting, reached by keyboard, off |
+| Less and more | resting, pressed |
 | Menu | resting, where you are (pressed in) |
-| Choice, occasion, day | resting, chosen (lemon), day past |
-| Field, long field | empty, filled, being typed in (deeper, with a mark of icing at the caret) |
+| Choice, Occasion, Day | resting, chosen (lemon), day past |
+| Field, Long field | empty, filled, being typed in (deeper, with a mark of icing at the caret) |
+| Chosen text | on a strip of lemon, one to a row |
+| Words | text |
+| Large words | headings, in the hand written letters |
+| Name of the site | cream, on the home page only |
+| Pictures and keys | asked for by a button of the site, never by the browser's own control |
 | Mistake | one, or several that lead to their fields |
 | Cake | standing, picked up, being turned, being made |
+
+## Checks
+
+`npm test` fails when a page makes its own control, when a colour, a size or a space is outside the lists above, when a rule in the style sheet belongs to nothing, when this page and the code disagree, and when any two things touch on any page at six window sizes. `npm run test:faults` breaks each of these on purpose to see that it is noticed.

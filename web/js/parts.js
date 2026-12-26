@@ -21,7 +21,7 @@ export const cake = (id, says) => `<span class="cake" data-cake="${id}" ${says ?
 
 // every part in every state. The address #/parts opens it where the site is worked on; the built site does not have it
 export const STATES = () => [
-  ['Button', button('Press', '#/parts')], ['Button, being pressed', button('Press', '#/parts', 'data-state="pressed"')], ['Button, reached by keyboard', button('Press', '#/parts', 'data-state="focus"')],
+  ['Button', button('Continue', '#/parts')], ['Button, being pressed', button('Continue', '#/parts', 'data-state="pressed"')], ['Button, reached by keyboard', button('Continue', '#/parts', 'data-state="focus"')],
   ['Link', quiet('Open', '#/parts')], ['Link, reached by keyboard', quiet('Open', '#/parts', 'data-state="focus"')], ['Link, off', quiet('Open', '', 'disabled')],
   ['Menu', menu('Cakes', '#/parts')], ['Menu, where you are', menu('Cakes', '#/parts', true)], ['Less and more', `<span class="count">${step('-5', 'aria-label="Less"')}${step('+5', 'aria-label="More"')}</span>`],
   ['Choice', choice('Birthday 32', '#/parts')], ['Choice, chosen', choice('Birthday 32', '#/parts', true)], ['Occasion, chosen', pick('sample', 'Birthday', true, '036')],
