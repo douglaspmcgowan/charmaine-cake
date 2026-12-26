@@ -62,6 +62,18 @@ These lead over anything older on this page.
 - **Ordering** on the site, with example pictures and a time frame, and a copy by email.
 - **Trinidad:** being explored. Only things that can be made in sugar, checked to be right, and never a claim about Charmaine that nobody has made.
 
+## Asked for on 26 December
+
+- **All of it moves, none of it clicks into place.** The opening, the cakes and the buttons are made from start to finish. A tap makes the hands quicker and never jumps to the end. Nothing flashes, and nothing moves once it has been put down.
+- **A cake is never shown before it is made.** Press a cake that is new to the visitor and its empty board comes first.
+- **Letters go down one at a time**, each brought, touched down and pressed.
+- **The mouse gets a hand's answer.** Resting on a cake lifts it and turns it at once. Resting on a button presses it a little.
+- **More small movements** in how a button is spread and a cake is built.
+- **A small change stays small.** Choosing a day changes that day. The rest of the page is not made again.
+- **Nothing touches anything it should not**, at any size, and chosen text looks like part of the cake.
+- **One design system** ([DESIGN.md](DESIGN.md)), checked by the tests.
+- **The front page has a cake with sugar flowers** that looks most like a cake.
+
 ## Questions to ask of every part
 
 - What would she have done here, with her hands and her tools?

@@ -111,7 +111,7 @@ export function makeStage(cv) {
   }
   function ground(to, w, h, v) { g.blend(null); g.draw(P('page', S.VS, S.PAGE), { a0: live[0], a1: live[1], V: v, SM, home: view.home, gap: view.gap, off: view.off }, to, w, h) }
   function fresh() {                                                               // the icing as it is now, where the page is now
-    follow(); if (!stale) return; const v = V(), m = Math.hypot(fin.px, fin.py); G.fr = frost() ? 1 : 0; G.home = view.home; hollows(); g.draw(P('live', S.VS, S.LIVE), { s: sim[0].t, hol: hol.t, SM, V: v, fin: [fin.x, fin.y, fin.z, .27], pull: [fin.px, fin.py, 0, 0], wr: smooth(.02, .11, m) * smooth(.01, .06, fin.z) }, liveF, ...N); stale = false
+    follow(); if (!stale) return; g.blend(null); const v = V(), m = Math.hypot(fin.px, fin.py); G.fr = frost() ? 1 : 0; G.home = view.home; hollows(); g.draw(P('live', S.VS, S.LIVE), { s: sim[0].t, hol: hol.t, SM, V: v, fin: [fin.x, fin.y, fin.z, .27], pull: [fin.px, fin.py, 0, 0], wr: smooth(.02, .11, m) * smooth(.01, .06, fin.z) }, liveF, ...N); stale = false
   }
   function paint() {
     X.frames++; fresh(); const v = V(), w = cv.width, h = cv.height; G.fr = frost() ? 1 : 0; G.home = view.home

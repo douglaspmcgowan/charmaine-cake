@@ -47,6 +47,7 @@ const FAULTS = [
   ['all letters land together', 'web/js/words.js', 't += gap * (', 't += 0 * (', 'f'],
   ['choosing a day lays the whole month again', 'web/js/main.js', "t.innerHTML = inner; match(el, t.content)", 'el.innerHTML = inner', 'pages'],
   ['a cake shows before its board is set down', 'web/js/layout.js', 'if (c.awaits) continue; else ', '', 'pages'],
+  ['the icing burns out when the page is scrolled', 'web/js/stage.js', 'if (!stale) return; g.blend(null);', "if (!stale) return; g.blend('over');", 'pages'],
   ['a heading comes down on the line under it', 'web/style.css', 'margin:var(--s3) 0 .26em}', 'margin:var(--s3) 0 -.7em}', 'pages'],
   ['a size of letter outside the scale', 'web/style.css', '.about{text-align:center;font-size:var(--text)}', '.about{text-align:center;font-size:19px}', 'parts'],
   ['a space outside the scale', 'web/style.css', 'margin:0 0 var(--s4)}\n.choice{', 'margin:0 0 31px}\n.choice{', 'parts'],
