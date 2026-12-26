@@ -24,7 +24,7 @@ Her work is the subject. These are showpiece cakes, so well made they look unrea
 
 ## Where the cakes go
 
-- **Home:** one of her cakes (the striped one with sugar flowers) stands on the icing. Its board is set down and it is made there.
+- **Home:** one of her cakes (the crown on its pillow) sits on a ledge in the icing and is made there.
 - **Gallery:** each cake floats clear of the icing, turns, and can be turned by hand. It takes the same light as the page and drops its shadow on it.
 
 ## Picked on 24 December

@@ -40,6 +40,7 @@ The HTML is real: links, headings, fields. One canvas behind it draws all of it 
 | File | What |
 |---|---|
 | `js/main.js`, `js/address.js` | the opening, page changes, the finger, faults; addresses and going back |
+| `js/get.js` | fetching a file, asked for again when a connection drops |
 | `js/ground.js`, `js/words.js`, `js/cakeart.js` | the baked icing, letters and cakes |
 | `js/shaders.js`, `js/gl.js`, `js/turns/` | the drawing itself, and how one page becomes the next |
 
