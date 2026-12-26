@@ -144,7 +144,7 @@ void main(){vec4 A=cub(a0,tor(p)),B=texture(a1,tor(p));vec2 l=p-B.xy-box.xy;if(f
  float ld=max(0.,log2(float(textureSize(but,0).x)/(cut.x*hs)*V.x));vec4 c=mix(textureLod(but,u,ld),textureLod(butp,u,ld),pressin);
  float near=min(e*.8,.22),mix_=smoothstep(-near,near,x-box.z*.5);if(box.z<e*2.6&&mix_>0.&&mix_<1.){vec2 ul=vec2(src.x+x/(cut.x*hs),u.y),ur=vec2(src.x+(W-far)/(cut.x*hs),u.y);c=mix(mix(textureLod(but,ul,ld),textureLod(butp,ul,ld),pressin),mix(textureLod(but,ur,ld),textureLod(butp,ur,ld),pressin),mix_);}   // a small one: its two ends run into each other
  float a=c.a;
- if(show<1.){float on=1.;if(fr>.5){float y=(l.y-box.w*.5)/(box.w*.5),d=show*(box.z+.5)-.12-l.x-.10*y*y+.035*n1(l.y*3.7+box.x)+.012*n1(l.y*11.);on=smoothstep(-.012,.012,d);c.rgb*=1.+(.13*exp(-pow((d-.09)/.05,2.))-.26*exp(-max(d,0.)*26.))*step(show,.999);}c*=on;a=c.a;}      // laid by the knife: a round lip runs ahead of the stroke
+ if(show<1.){float on=1.;if(fr>.5){float y=(l.y-box.w*.5)/(box.w*.5),wob=-.12-l.x+.035*n1(l.y*3.7+box.x)+.012*n1(l.y*11.),d1=min(show/.5,1.)*(box.z+.5)+wob-.22*(y-.1)*(y-.1),d2=max(show-.46,0.)/.54*(box.z+.5)+wob-.10*y*y,thin=.52-abs(y-.1)+.10*n1(l.x*2.3+box.y)+.04*n1(l.x*7.),on1=smoothstep(-.012,.012,d1)*smoothstep(-.05,.05,thin),on2=smoothstep(-.012,.012,d2),d=d2>-.012?d2:min(d1,thin*.5);on=max(on1,on2);c.rgb*=1.+(.13*exp(-pow((d-.09)/.05,2.))-.26*exp(-max(d,0.)*26.))*step(show,.999);}c*=on;a=c.a;}      // laid by the knife in two strokes, a narrow one and then the full width: a round lip runs ahead of each
  vec3 col=touched(c.rgb,vec2(0.),vec4(A.xy*.5,mix(1.,A.z,.5),A.w),.6);
  if(air>.001){vec2 su=u-vec2(.16,.24)*air*vec2(1./(cut.x*hs),1./(cut.y*hs));float k=0.;for(int i=0;i<10;i++){float f=sqrt((float(i)+.5)/10.),g=float(i)*2.39996;vec2 e=su+vec2(cos(g),sin(g))*f*(.03+.12*air)/vec2(cut.x*hs,cut.y*hs);k+=step(0.,e.x)*step(e.x,1.)*step(0.,e.y)*step(e.y,1.)*textureLod(but,e,ld+2.).a;}k*=.034;o=vec4(col*(1.-.06*pressin)*1.,a);o=vec4(o.rgb+vec3(.45,.12,.18)*k*(1.-a),a+k*(1.-a));return;}
  o=vec4(col*(1.-.06*pressin),a);}`
@@ -152,8 +152,8 @@ void main(){vec4 A=cub(a0,tor(p)),B=texture(a1,tor(p));vec2 l=p-B.xy-box.xy;if(f
 // A cake standing clear of the icing. h: how far off it (0 resting height, more as it is lifted towards us). First its shadow, then the cake.
 export const FLOATV = V3 + `in vec2 q;uniform vec4 box;uniform vec4 pose;out vec2 w,p;` + PUT + `uniform float big;
 void main(){w=q*big*.5+.5;vec2 d=(w-vec2(.5,.62))*box.zw*pose.y;float c=cos(pose.z),s=sin(pose.z);d=vec2(d.x*c-d.y*s,d.x*s+d.y*c);p=box.xy+vec2(.5,.62)*box.zw+d+vec2(0.,-pose.x*.35);gl_Position=put(p);}`
-export const SHADEF = V3 + PREC + `in vec2 w,p;uniform sampler2D cake,a0;uniform vec4 box,pose,part,part2,SM;uniform float solid,between;out vec4 o;
-float a(vec2 u,float l){vec2 k=step(vec2(0.),u)*step(u,vec2(1.));u=clamp(u,.01,.99);float c=textureLod(cake,part.xy+u*part.zw,l).a;if(between>0.)c=mix(c,textureLod(cake,part2.xy+u*part2.zw,l).a,between);return c*k.x*k.y;}
+export const SHADEF = V3 + PREC + `in vec2 w,p;uniform sampler2D cake,a0;uniform vec4 box,pose,part,part2,SM;uniform float solid,between,reel,go;uniform sampler2D film0;out vec4 o;       // reel: the cake is a film, its cover beside its colour
+float a(vec2 u,float l){vec2 k=step(vec2(0.),u)*step(u,vec2(1.));u=clamp(u,.01,.99);if(reel>.5){vec2 q=vec2(.5+clamp(u.x,.04,.99)*.5,u.y);return smoothstep(.45,.95,mix(textureLod(film0,q,l-1.).r,textureLod(cake,q,l-1.).r,go))*k.x*k.y;}float c=textureLod(cake,part.xy+u*part.zw,l).a;if(between>0.)c=mix(c,textureLod(cake,part2.xy+u*part2.zw,l).a,between);return c*k.x*k.y;}
 float soft(vec2 u,float r,float l){float s=0.,t=0.;for(int i=0;i<20;i++){float f=(float(i)+.5)/20.,g=float(i)*2.39996;vec2 d=vec2(cos(g),sin(g))*sqrt(f)*r;float k=1.-.6*f;s+=k*a(u+d,l);t+=k;}return s/t;}
 void main(){float h=pose.x;float z=texture(a0,vec2((p.x-SM.x)/SM.z,p.y/SM.w)).w;vec2 u=w-vec2(.045,.060)*(1.+h*2.2)-vec2(.02,.03)*z*8.;
  float near=soft(u,.030+.05*h,3.),far=soft(u-vec2(.035,.05)*(1.+h),.085+.12*h,4.5);float k=(near*.50/(1.+h*1.6)+far*.36/(1.+h*.6))*pose.w;
@@ -183,8 +183,8 @@ void main(){if(w.x<0.||w.y<0.||w.x>1.||w.y>1.)discard;vec2 dx=dFdx(w),dy=dFdy(w)
  if(t<.004)r=look(w,i,gx,gy);else if(t>.996)r=look(w,j,gx,gy);else{r=ray(w-.375*dx-.125*dy,i,j,t,gx,gy);if(edge>.02)r=(r+ray(w+.125*dx-.375*dy,i,j,t,gx,gy)+ray(w+.375*dx+.125*dy,i,j,t,gx,gy)+ray(w-.125*dx+.375*dy,i,j,t,gx,gy))*.25;}
  o=r*pose.w;}`
 // A film of a cake being made: colour on the left, cover on the right. Its own shadow is the dark, half covering part.
-export const FILMF = V3 + PREC + `in vec2 w,p;uniform sampler2D film;uniform vec4 pose;out vec4 o;
-void main(){if(w.x<.002||w.y<.002||w.x>.998||w.y>.998)discard;vec2 e=vec2(.5/960.,0.);vec3 c=texture(film,vec2(clamp(w.x*.5,e.x,.5-e.x*2.),w.y)).rgb;float a=texture(film,vec2(clamp(.5+w.x*.5,.5+e.x*2.,1.),w.y)).r;a=smoothstep(.02,.98,a);float dark=(1.-smoothstep(.06,.30,max(c.r,max(c.g,c.b))))*(1.-smoothstep(.70,.92,a));o=vec4(c*a+dark*a*vec3(.44,.0,.06),a)*pose.w;   // its shadow is pink, like every other one here
+export const FILMF = V3 + PREC + `in vec2 w,p;uniform sampler2D film,film0;uniform vec4 pose;uniform float go;out vec4 o;
+void main(){if(w.x<.002||w.y<.002||w.x>.998||w.y>.998)discard;vec2 e=vec2(.5/960.,0.);vec2 u1=vec2(clamp(w.x*.5,e.x,.5-e.x*2.),w.y),u2=vec2(clamp(.5+w.x*.5,.5+e.x*2.,1.),w.y);float a0=textureLod(film0,u2,0.).r,a1=textureLod(film,u2,0.).r,a=mix(a0,a1,go);vec3 c=mix(textureLod(film0,u1,0.).rgb*a0,textureLod(film,u1,0.).rgb*a1,go)/max(a,.004);a=smoothstep(.02,.98,a);float dark=(1.-smoothstep(.06,.30,max(c.r,max(c.g,c.b))))*(1.-smoothstep(.70,.92,a));a*=1.-dark;o=vec4(c*a,a)*pose.w;   // without the grey shadow it was filmed with: it throws the same one as every cake here
 }`
 
 // Reworking the page. The picture of the old page lies on top of the new icing and is taken away by the tool.
@@ -225,8 +225,8 @@ void main(){vec2 u=vec2(gl_FragCoord.x/C.x,gl_FragCoord.y/C.y);vec2 s=vec2(u.x*t
 }`
 export const COPY = V3 + PREC + `in vec2 v;uniform sampler2D c;out vec4 o;void main(){o=texture(c,v);}`
 // A loading film laid exactly where the home icing will be, going over into it at the end; outside the picture it is not drawn: nothing is flipped.
-export const LOAD = V3 + PREC + `in vec2 v;uniform vec4 V;uniform sampler2D film;uniform float alpha;out vec4 o;uniform vec2 HP;
-void main(){vec2 p=vec2(gl_FragCoord.x,V.w-gl_FragCoord.y)*V.x+V.yz;vec2 u=p/HP;float in_=step(0.,u.x)*step(u.x,1.)*step(0.,u.y)*step(u.y,1.);o=vec4(texture(film,clamp(u,.002,.998)).rgb*alpha*in_,alpha*in_);}`
+export const LOAD = V3 + PREC + `in vec2 v;uniform vec4 V;uniform sampler2D film,film0;uniform float alpha,go;out vec4 o;uniform vec2 HP;
+void main(){vec2 p=vec2(gl_FragCoord.x,V.w-gl_FragCoord.y)*V.x+V.yz;vec2 u=p/HP;float in_=step(0.,u.x)*step(u.x,1.)*step(0.,u.y)*step(u.y,1.);o=vec4(mix(texture(film0,clamp(u,.002,.998)).rgb,texture(film,clamp(u,.002,.998)).rgb,go)*alpha*in_,alpha*in_);}`
 export const JOIN = V3 + PREC + `in vec2 v;uniform sampler2D c,a;out vec4 o;void main(){float k=texture(a,v).r;k=k<.008?0.:k;o=vec4(texture(c,v).rgb*k,k);}`
 // a baked picture of words has colour, then cover, then shade and time below each other: put them where the word shader reads them
 export const SPLIT = V3 + PREC + `in vec2 v;uniform sampler2D c;uniform float half_;out vec4 o;void main(){if(half_<.5)o=vec4(texture(c,vec2(v.x,v.y*.4)).rgb,texture(c,vec2(v.x,.4+v.y*.4)).r);else o=vec4(texture(c,vec2(v.x*.5,.8+v.y*.2)).r,texture(c,vec2(.5+v.x*.5,.8+v.y*.2)).r,0.,1.);}`

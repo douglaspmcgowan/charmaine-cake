@@ -4,7 +4,7 @@ Made by `node web/tools/map.mjs`; do not edit. The parts are in `web/js/parts.js
 
 | Page | Address | Parts |
 |---|---|---|
-| Home | `/` | Button, Link, Words |
+| Home | `/` | Button, Link, Cake, Words |
 | Cakes | `/cakes` | Menu, Link, Choice, Cake, Words |
 | Cakes for one occasion | `/cakes/for/GROUP` | Menu, Link, Choice, Cake, Words |
 | One cake | `/cakes/CAKE` | Menu, Button, Link, Cake, Words |

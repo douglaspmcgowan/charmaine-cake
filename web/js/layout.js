@@ -7,7 +7,7 @@ import { clamp } from './stage.js'
 import { SPEED } from '../settings.js'
 import { calm } from './calm.js'
 const CAP = .78, LEAD = 1.62, TALL = 1.86, known = new WeakMap()
-let st, root, focusRing = null
+let st, root, focusRing = null, pressed = ''
 export const attach = (stage, el) => { st = stage; root = el; words.on.arrived = () => { lay(); st.wake(.3) } }
 export const capOf = el => parseFloat(getComputedStyle(el).fontSize) * CAP
 const mem = el => { let m = known.get(el); if (!m) known.set(el, m = {}); return m }
@@ -34,19 +34,22 @@ export function layout() {
     if (d.state === 'focus' && d.field === undefined) { const h = m.h ||= { el, d: 0, depth: 0, x: r.x - 2, y: r.y, w: r.w + 4, h: r.h, round: .2 }; h.held = 1; if (!list.hollows.includes(h)) list.hollows.push(h) }
     if (d.cake !== undefined) { const c = m.c ||= { el, id: d.cake }, k = Math.min(r.w, r.h); if (c.gen !== X.gen) { c.gen = X.gen; c.start = null; c.alpha = 0 } Object.assign(c, { x: r.x + (r.w - k) / 2, y: r.y + (r.h - k), w: k, h: k }); list.cakes.push(c) }
     if (d.words !== undefined) { const w = m.w ||= { el }, cap = m.cap; if (m.start === undefined) { m.start = null; w.start = null; if (m.timed !== m.rows) { m.timed = m.rows; m.time = words.hands(m.rows, cap) } w.dur = m.time.dur / SPEED.letters; w.step = m.time.step / SPEED.letters } Object.assign(w, r, { cap, tone: d.words || 'brown', fade: el.closest(':disabled') ? .38 : 1 }); const n = m.rows.length; w.lines = m.rows.map((l, k) => ({ x: m.align === 'center' ? (r.w - l.w) / 2 : m.align === 'right' ? r.w - l.w : 0, y: cap * .25 + k * cap * m.lead, pieces: l.pieces, n, k })); w.button = btn.get(el.closest('[data-button]')); list.words.push(w) }
-    if (d.field !== undefined) typed(el, m, r, list.words) }
-  Object.assign(items, list); ring(); st.stale(); if (X.stayWhen) keep(X.stayWhen); lay(); st.wake(.1)
+    if (d.field !== undefined) typed(el, m, r, list.words, list.buttons) }
+  Object.assign(items, list); ring(); const now = X.gen + list.hollows.map(h => [h.x, h.y, h.w, h.h, h.depth].map(Math.round).join()).join('|'); if (now !== pressed) { pressed = now; st.stale() }          // typing leaves the icing itself alone
+  if (X.stayWhen) keep(X.stayWhen); lay(); st.wake(.1)
 }
 
 // what is in a field, letter by letter: a new letter is piped as it is typed
-function typed(el, m, r, out) {
+function typed(el, m, r, out, strips) {
   const many = el.tagName === 'TEXTAREA', v = el.value, was = m.typed ?? null, cap = capOf(el), max = (r.w - 40) / cap, rows = flow(v, max, many), now = st.X.time, t = m.w ||= { el }; let same = 0; if (was !== null) while (same < v.length && was[same] === v[same]) same++
   let tail = 0; if (was !== null) while (tail < v.length - same && tail < was.length - same && was[was.length - 1 - tail] === v[v.length - 1 - tail]) tail++
   m.typed = v; const focused = document.activeElement === el, at = focused ? el.selectionStart ?? v.length : -1, rowOf = i => { let k = 0; rows.forEach((l, j) => { if (i >= l.from) k = j }); return k }
   let slide = 0; if (!many) { const s = words.stops(v), end = s[s.length - 1], here = at >= 0 ? s[at] : 0; if (end > max) slide = clamp(here - max * .9, 0, end - max) }
   const total = many ? 0 : words.measure(v), pad = !many && getComputedStyle(el).textAlign === 'center' && total < max ? (r.w - total * cap) / 2 : 20; m.rowsAt = { rows, slide, cap, many, pad }; Object.assign(t, r, { cap, tone: 'brown', start: now - 99, dur: 0 }); const top = many ? 25 : (r.h - cap) / 2
   t.lines = rows.map((l, k) => ({ x: pad - slide * cap, y: top + k * cap * LEAD, n: 1, k: 0, pieces: words.pieces(l.text).map(p => { const i = l.from + p.i, fresh = was !== null && i >= same && i < v.length - tail; return { ...p, start: fresh ? now : -99 } }).filter(p => p.x + p.w * .5 >= slide - .05 && p.x + p.w * .5 < slide + max + .6) })); out.push(t)
-  if (at >= 0) { const k = rowOf(at), l = rows[k], x = words.stops(l.text)[at - l.from] ?? 0, c = m.caret ||= {}, bar = words.pieces('I')[0], g = .72; Object.assign(c, r, { cap: cap * 1.25, tone: 'cream', start: now - 99, dur: 0, lines: [{ x: pad + (x - slide) * cap - cap * .13, y: top + k * cap * LEAD - cap * .12, n: 1, k: 0, pieces: [{ ...bar, x: bar.x * g, w: bar.w * g, start: -99 }] }] }); out.push(c) }
+  // chosen text lies on a strip of yellow, as everything chosen does, one strip a row
+  const to = focused ? el.selectionEnd ?? at : -1; if (to > at) { rows.forEach((l, k) => { const a = Math.max(at, l.from) - l.from, b = Math.min(to, l.from + l.text.length) - l.from; if (b <= a) return; const s = words.stops(l.text), x0 = clamp(pad + ((s[a] ?? 0) - slide) * cap - cap * .22, 6, r.w - 6), x1 = clamp(pad + ((s[b] ?? 0) - slide) * cap + cap * .16, 6, r.w - 6); if (x1 > x0) { const c = (m.strips ||= [])[k] ||= { z: 0 }; Object.assign(c, { x: r.x + x0, y: r.y + top + k * cap * LEAD - cap * .2, w: x1 - x0, h: cap * 1.4, start: now - 99, show: 1 }); strips.push(c) } }) }
+  if (at >= 0 && !(to > at)) { const k = rowOf(at), l = rows[k], x = words.stops(l.text)[at - l.from] ?? 0, c = m.caret ||= {}, bar = words.pieces('I')[0], g = .72; Object.assign(c, r, { cap: cap * 1.25, tone: 'cream', start: now - 99, dur: 0, lines: [{ x: pad + (x - slide) * cap - cap * .13, y: top + k * cap * LEAD - cap * .12, n: 1, k: 0, pieces: [{ ...bar, x: bar.x * g, w: bar.w * g, start: -99 }] }] }); out.push(c) }
 }
 export function caretAt(el, x, y) { const m = known.get(el), f = m?.rowsAt; if (!f) return null; const r = el.getBoundingClientRect(), k = f.many ? clamp(Math.floor((y - r.top - 25 + f.cap * .3) / (f.cap * LEAD)), 0, f.rows.length - 1) : 0, l = f.rows[k], s = words.stops(l.text), at = (x - r.left - f.pad) / f.cap + f.slide; let b = 0; s.forEach((v, i) => { if (Math.abs(v - at) < Math.abs(s[b] - at)) b = i }); return l.from + b }
 
@@ -59,18 +62,18 @@ export function ring() {
 }
 
 // decide when each thing is laid: in reading order, as it comes near the screen, one flowing into the next
-let queue = 0
+let queue = 0, most = null
+export function within(s) { most = s }                                                // the next things are laid in this many seconds: small changes inside a page
 export function hold(until) { queue = until }                                        // nothing is laid before this
 export function lay() {
   const { items, X, view } = st, now = X.time, still = calm.matches || X.done, near = o => o.y - view.scroll < view.h - 8 && o.y + o.h - view.scroll > -40
   const todo = [...items.buttons.filter(b => b.start == null && near(b)), ...items.words.filter(w => w.start == null && near(w) && words.ready(w))].sort((a, b) => (a.y + (a.lines ? 6 : 0)) - (b.y + (b.lines ? 6 : 0)) || a.x - b.x); if (X.waiting) return
-  const step = t => t.lines ? t.step ?? t.dur * .5 : .10, all = todo.reduce((s, t) => s + step(t), 0), quick = Math.min(1, (words.setting() && !X.after ? 3.8 : 3) / SPEED.letters / (all || 1))      // a full page is laid faster, not over a longer time, and only then by more hands
-  const pace = X.after ? 1 : Math.max(.62, quick)
-  for (const t of todo) { if (still) { t.start = now - 99; if (t.lines) { t.dur = 0; known.get(t.el).start = t.start } else t.show = 1; continue } const at = Math.max(now, queue, X.after?.(t) ?? 0, t.button?.start > now - 1 ? t.button.start + (words.setting() ? .8 : .3) : 0); t.start = at; if (t.lines) t.dur *= pace; queue = at + step(t) * quick * (X.after ? .08 : 1); if (t.lines) known.get(t.el).start = at }
-  if (queue > now) st.wake(queue - now + 1); if (!X.cakeLater) for (const c of items.cakes) if (c.start == null && c.tex && !near(c)) c.start = now - 99; else if (c.start == null && c.tex) {   // one that is not on the screen yet simply stands there when it is reached
+  const step = t => t.lines ? t.step ?? t.dur * .5 : .10, all = todo.reduce((s, t) => s + step(t), 0), quick = Math.min(1, (most ?? (words.setting() && !X.after ? 3.8 : 3)) / SPEED.letters / (all || 1))      // a full page is laid faster, not over a longer time, and only then by more hands
+  const pace = X.after ? 1 : Math.max(.62, quick); most = null
+  for (const t of todo) { if (still) { t.start = now - 99; if (t.lines) { t.dur = 0; known.get(t.el).start = t.start } else t.show = 1; continue } const at = Math.max(now, queue, X.after?.(t) ?? 0, t.button?.start > now - 1 ? t.button.start + (words.setting() ? .95 : .62) : 0); t.start = at; if (t.lines) t.dur *= pace; queue = at + step(t) * quick * (X.after ? .08 : 1); if (t.lines) known.get(t.el).start = at }
+  if (queue > now) st.wake(queue - now + 1); if (!X.cakeLater) for (const c of items.cakes) if (c.awaits) continue; else if (c.start == null && c.tex && !near(c)) c.start = now - 99; else if (c.start == null && c.tex) {   // one that is not on the screen yet simply stands there when it is reached
     c.from = X.hintDir ? -X.hintDir : c.x + c.w / 2 < view.w / 2 ? -1 : 1; c.start = still ? now - 99 : Math.max(now, X.after?.(c) ?? 0, X.cakesAt || 0); X.cakesAt = c.start + .13; st.wake(c.start - now + 1) }
 }
 export function keep(pred) {                                          // things that are the same on both pages are simply there, not laid again
   const { items, X } = st; for (const w of items.words) if (pred(w)) { w.start = X.time - 99; w.dur = 0; const m = known.get(w.el); if (m) m.start = w.start }
 }
-export function finish() { const { items, X } = st; X.done = true; queue = 0; for (const w of [...items.words, ...items.buttons, ...items.cakes]) if (w.start != null && w.start > X.time - 5) { w.start = X.time - 99; if (w.lines) w.dur = 0 } lay(); st.wake(.3) }

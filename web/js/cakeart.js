@@ -32,20 +32,22 @@ export function turner(g, id, wake) {
 
 // a film drawn as a picture that changes. rate: how much faster than it was made
 export const films_ = new Set()                                                      // every film that exists, so all can be paused when the page is out of sight
-export function film(g, src, { rate = 1, wrap } = {}) {
-  const v = Object.assign(document.createElement('video'), { muted: true, playsInline: true, preload: 'auto' }); v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); let tex = null, at = -1, over = false, done, own = null, step = 0;
+// Its pictures come 8 or 12 a second; each goes over into the next, so nothing jumps: tex0 and tex are the last two and k how far it has gone from one to the other
+export function film(g, src, { rate = 1, fps = 0, mips } = {}) {
+  const v = Object.assign(document.createElement('video'), { muted: true, playsInline: true, preload: 'auto' }); v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); let tex = null, tex0 = null, count = -1, came = 0, at = -1, over = false, done, own = null, step = 0;
   // fetched whole, so it plays from hosts that cannot send a part of a file. Where a phone refuses to play films by itself (low power), its pictures are stepped through instead
   const straight = () => { if (over || v.src === src) return f.stop(); v.src = src }, loaded = Promise.resolve(window.PRELOAD?.[src] || fetch(src)).then(r => { if (window.PRELOAD) delete window.PRELOAD[src]; if (!r?.ok) throw 0; return r.blob() }).then(b => { if (over) return; v.src = own = URL.createObjectURL(b) }).catch(() => straight());
-  const end = new Promise(r => done = r), f = { v, end, get tex() { return tex }, get ready() { return !!tex }, get over() { return over }, get time() { return v.currentTime }, get length() { return v.duration || 0 },
-    rate, async play() { const slow = setTimeout(() => f.stop(), 9000); await loaded; clearTimeout(slow); if (over) return; const guard = setTimeout(() => { if (v.currentTime === 0) step = performance.now() }, 1500); v.defaultPlaybackRate = v.playbackRate = f.rate; try { await v.play(); v.playbackRate = f.rate } catch { clearTimeout(guard); step ||= performance.now() } },
+  const end = new Promise(r => done = r), f = { v, end, get tex() { return tex }, get tex0() { return tex0 || tex }, get k() { const x = Math.min(1, fps ? (performance.now() - came) / 1000 * fps * v.playbackRate : 1); return x * x * (3 - 2 * x) }, get ready() { return !!tex }, get over() { return over }, get time() { return v.currentTime }, get length() { return v.duration || 0 },
+    rate, pace(x) { f.rate = rate * x; if (!step) v.defaultPlaybackRate = v.playbackRate = f.rate }, async play() { const slow = setTimeout(() => f.stop(), 9000); await loaded; clearTimeout(slow); if (over) return; const guard = setTimeout(() => { if (v.currentTime === 0) step = performance.now() }, 1500); v.defaultPlaybackRate = v.playbackRate = f.rate; try { await v.play(); v.playbackRate = f.rate } catch { clearTimeout(guard); step ||= performance.now() } },
     tick() { if (over && at === 1e9) return false;
-      if (v.readyState >= 2 && !(step && v.seeking) && v.currentTime !== at) { at = v.currentTime; const { gl } = g; if (!tex) tex = g.texture(1, 1); gl.bindTexture(gl.TEXTURE_2D, tex); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.BROWSER_DEFAULT_WEBGL); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, v) }
+      if (v.readyState >= 2 && !(step && v.seeking) && v.currentTime !== at && (!fps || Math.floor(v.currentTime * fps - .2) !== count || v.ended)) { at = v.currentTime; count = Math.floor(at * fps - .2); const { gl } = g; if (fps && tex) { [tex, tex0] = [tex0 || g.texture(1, 1, { mips }), tex]; came = performance.now() } if (!tex) tex = g.texture(1, 1, { mips }); gl.bindTexture(gl.TEXTURE_2D, tex); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.BROWSER_DEFAULT_WEBGL); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, v); if (mips) g.mips(tex) }
       if (step && !over && !v.seeking) { const t = (performance.now() - step) / 1000, end_ = v.duration; if (!(v.readyState >= 1)) { if (t > 3) f.stop() } else if (t * f.rate >= end_ - .05) { over = true; done() } else if (v.paused) v.currentTime = t * f.rate; else step = 0 } if (v.ended && !over) { over = true; done() } return true },
-    stop() { over = true; at = 1e9; v.pause(); done() }, end_() { films_.delete(f); v.pause(); v.removeAttribute('src'); v.load(); if (own) URL.revokeObjectURL(own); if (tex) g.drop(tex); tex = null } }
+    stop() { over = true; at = 1e9; v.pause(); done() }, end_() { films_.delete(f); v.pause(); v.removeAttribute('src'); v.load(); if (own) URL.revokeObjectURL(own); if (tex) g.drop(tex); if (tex0) g.drop(tex0); tex = tex0 = null } }
   v.addEventListener('error', () => { if (v.src || v.currentSrc) straight() }); films_.add(f); return f
 }
 export async function making(id) {                                                   // the film of a cake being made, in its own way: makes.js
   const l = await films(), all = (Array.isArray(l) ? l : []).filter(x => x.file.startsWith(id + '-') && HAVE.make.includes(x.file.replace('.mp4', ''))), want = makes[id]?.way, f = all.find(x => x.way === want) || all.find(x => x.way === 'timelapse') || all[0]; if (!f) return null
   const b = f.box_css; return { ...f, src: `${root}assets/make/${f.file}`, box: b ? [b.left / 100, b.top / 100, (b.left + b.width) / 100, (b.top + b.height) / 100] : null }
 }
+export const filmed = id => (HAVE.make || []).some(f => f.startsWith(id + '-'))
 export const loading = (name) => HAVE.load?.includes(name) ? `${root}assets/load/${name}.mp4` : null
