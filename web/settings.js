@@ -13,4 +13,4 @@ export const OPTIONS = {                           // what each of those can be 
 export const SPEED = { load: 1, letters: 1, cake: 1, turn: 1 }     // 2 is twice as fast
 export const TOUCH = true                          // the icing gives when it is rubbed
 // Where orders go. Fill in one or both and the summary of an order gets a button for it, and every page a way to write to her. Empty: visitors copy or share the order themselves
-export const ORDER = { email: '', phone: '' }
+export const ORDER = { email: 'douglas@pyrgos.ai', phone: '' }
