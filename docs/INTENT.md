@@ -24,7 +24,7 @@ Her work is the subject. These are showpiece cakes, so well made they look unrea
 
 ## Where the cakes go
 
-- **Home:** one of her cakes (the crown on its pillow) sits on a ledge in the icing and is made there.
+- **Home:** one of her cakes (the tall one with stripes and sugar flowers) stands on a ledge in the icing and is made there.
 - **Gallery:** each cake floats clear of the icing, turns, and can be turned by hand. It takes the same light as the page and drops its shadow on it.
 
 ## Picked on 24 December
@@ -69,7 +69,7 @@ These lead over anything older on this page.
 - **Letters go down one at a time, on their own place.** A hand holds the letter just over where it belongs, lowers it, nudges it straight and presses it. Nothing ever flies in from the side or from off the screen, letters or cakes. This has been asked for more than once.
 - **Many small movements shape a thing.** A button is a lump pushed out by a dozen presses, each one seen. It never goes from a blob to a finished shape in one step.
 - **The kinds of cake are shown by cakes**, not by a row of words.
-- **The front page has the crown for now**, because the ledge in the icing was made for it. The taller cake with sugar flowers comes back when it has a ledge of its own. No steelpan for now.
+- **A cake on the front page stands on a ledge made for it.** The tall cake with sugar flowers has its own now: a half-round shelf in the same icing, as deep as its stand, with its shadow on it. Another cake there needs another ledge. No steelpan for now.
 - **The mouse gets a hand's answer.** Resting on a cake lifts it and turns it at once. Resting on a button presses it a little.
 - **More small movements** in how a button is spread and a cake is built.
 - **A small change stays small.** Choosing a day changes that day. The rest of the page is not made again.

@@ -12,7 +12,7 @@ const alt = c => `${c.name}: ${c.details.join(', ').toLowerCase()}`
 const foot = here => `<footer class="foot">${here === 'privacy' ? '' : quiet('Privacy', '#/privacy')}${ORDER.email ? quiet('Write to Charmaine', 'mailto:' + ORDER.email) : ''}</footer>`
 const some = (id, k) => { const x = Math.sin(+id * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x) - .5 }, placed = id => `style="--dx:${(some(id, 1) * 2).toFixed(2)};--dy:${(some(id, 2) * 2).toFixed(2)};--s:${(1 + some(id, 3) * .13).toFixed(3)}"`      // no two cakes are put down quite in line
 const home = () => ({ name: 'home', title: "Charmaine's Cakes", html: `<div class="home"><h1 tabindex="-1"><span data-words="cream" data-span class="one">Charmaine's</span> <span data-words="cream" data-span class="two">Cakes</span></h1>
-<div class="cake front" data-cake="${FRONT}" ${SIDES[FRONT] ? 'data-turns ' : ''}role="img" aria-label="${esc(alt(CAKES.find(c => c.id === FRONT.slice(0, 3))))}"></div>${button('See the cakes', '#/cakes')}${quiet('Order a cake', '#/order')}</div>` })
+<div class="cake front" data-cake="${FRONT}" ${SIDES[FRONT] ? 'data-turns ' : ''}role="img" aria-label="${esc(alt(CAKES.find(c => c.id === FRONT)))}"></div>${button('See the cakes', '#/cakes')}${quiet('Order a cake', '#/order')}</div>` })
 
 const listOf = g => CAKES.filter(c => !g || inGroup(c, g)), groupOf = o => GROUPS.find(g => slug(g) === o)
 const SOME = ['025', '036', '003']                                            // the three that stand for all of them, the back one first

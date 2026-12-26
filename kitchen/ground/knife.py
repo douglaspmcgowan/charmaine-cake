@@ -9,7 +9,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); WORK = os.environ.get('EXP_WO
 step = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
 lin = lambda c: np.array([((int(c[i:i + 2], 16) / 255 + .055) / 1.055) ** 2.4 for i in (1, 3, 5)])
 TRACE = None                                                                   # strokes.py sets this to watch every blade step
-PINK, YELLOW, BOARD = lin('#f0a3b2'), lin('#f6c445'), lin('#f7ece0'); TIP = math.radians(33)
+PINK, YELLOW, BOARD = lin('#f0a3b2'), lin('#f6c445'), lin('#f7ece0'); TIP = math.radians(22)
 def lib():
     so = f'{WORK}/plough-{int(os.path.getmtime(HERE + "/plough.c"))}.so'
     if not os.path.exists(so): subprocess.run(['gcc', '-O3', '-march=native', '-ffast-math', '-shared', '-fPIC', '-o', so + '.part', HERE + '/plough.c', '-lm'], check=True); os.replace(so + '.part', so)
@@ -22,7 +22,7 @@ class Shape:
         s.name, s.D = name, D
         # A line of the plan is one of: 'pipe' (a swirl of icing is piped: t0, t1, x, y, half across, half down, height), 'knife' (t0, t1, path, half the blade, height above the wanted surface at the start and at the end, turn of the blade, icing already on the knife), 'mound' (the heap the cake stands in, piped as a swirl).
         if name == 'tall':
-            s.W, s.H, s.cake, s.button = 3.9, 8.44, (0, -.62), (0, -3.15); w = 1.14
+            s.W, s.H, s.cake, s.button = 3.9, 8.44, (0, -1.40), (0, -3.15); w = 1.14; s.ledge = (1.30, .80, .46, .62)
             s.plan = [('pipe', .0, .42, .02, .10, 1.50, 1.85, 1.25),
                 ('knife', .50, .80, [(-.55, -1.1), (-.80, 1.6), (-.92, 5.0)], w, (.34, .03), .10, 0), ('knife', .90, 1.20, [(.55, -1.0), (.86, 1.6), (.96, 5.0)], w, (.26, .03), -.09, 0),
                 ('knife', 1.30, 1.58, [(-.50, .9), (-.80, -1.6), (-.92, -5.0)], w, (.24, .02), .09, 0), ('knife', 1.68, 1.94, [(.50, .8), (.82, -1.6), (.96, -5.0)], w, (.16, .02), -.10, 0),
@@ -30,7 +30,7 @@ class Shape:
                 ('mound', 3.54, 3.98)]
             s.yellow = (4.08, 4.34, [(-1.30, -3.19), (0, -3.10), (1.34, -3.14)], .36)
         else:
-            s.W, s.H, s.cake, s.button = 13.4, 5.6, (2.0, -.66), (-2.0, -1.55); w = 1.62
+            s.W, s.H, s.cake, s.button = 13.4, 5.6, (2.0, -1.20), (-2.0, -1.55); w = 1.62; s.ledge = (1.42, 1.05, .50, .85)
             s.plan = [('pipe', .0, .45, -.10, .0, 1.95, 3.25, 1.75),
                 ('knife', .53, .93, [(1.2, 1.15), (-3, 1.45), (-7.6, 1.40)], w, (.42, .03), .10, 0), ('knife', 1.03, 1.42, [(-.9, 1.05), (3, 1.42), (7.6, 1.40)], w, (.34, .03), -.09, 0),
                 ('knife', 1.52, 1.92, [(1.1, -1.10), (-3, -1.42), (-7.6, -1.40)], w, (.30, .02), -.09, 0), ('knife', 2.02, 2.40, [(-.9, -1.05), (3, -1.42), (7.6, -1.40)], w, (.24, .02), .10, 0),
@@ -40,10 +40,15 @@ class Shape:
         B = .5; s.X = np.arange(-s.W / 2 - B, s.W / 2 + B, D); s.Y = np.arange(-s.H / 2 - B, s.H / 2 + B, D); s.GX, s.GY = np.meshgrid(s.X, s.Y); s.end = s.yellow[1]
     def soft(s, size, seed): a = gaussian_filter(np.random.default_rng(seed).standard_normal((len(s.Y) // 4 + 1, len(s.X) // 4 + 1)), size / s.D / 4, mode='wrap'); a /= a.std(); return map_coordinates(a, np.meshgrid(np.arange(len(s.Y)) / 4, np.arange(len(s.X)) / 4, indexing='ij'), order=1, mode='nearest')
     def hill(s):
-        """The heap the cake is pushed into (as nest() in scene.py, without its rough skin)."""
-        x, y = s.GX - s.cake[0], s.GY - s.cake[1]; e = np.hypot(x / 1.36, y / (1.36 * math.sin(TIP))) + 1e-6; d = (e - 1) * np.hypot(x, y) / e; hold = 1 - step(-.05, 1.45, d); return np.maximum(.16 * np.logaddexp(0, (.30 - y / math.tan(TIP)) / .16), 0) * hold
+        """The ledge the cake stands on: half round, flat on top as seen from a little above, a soft lip, and tapering back into the wall under it. Shaped for the round foot of a cake stand (cake 025)."""
+        (R, Q, z0, L), E, lip, D = s.ledge, TIP, .10, s.D; lean = s.soft(.55, 43); x, y = s.GX - s.cake[0] + .035 * s.soft(.7, 44), s.GY - s.cake[1] + .022 * lean; c = np.sqrt(1 - np.clip(np.abs(x) / R, 0, 1) ** 2.1); front = -Q * math.sin(E) * c
+        top = np.maximum(z0 - np.maximum(y, front) / math.tan(E), 0); under = np.maximum(front - y, 0); q = np.clip(np.maximum(under - lip * (.6 + .4 * c), 0) / (.12 + L * c ** 1.3 * (1 + .06 * lean)), 0, 1); h = top * (1 - q ** 1.7) ** 1.5 * (np.abs(x) < R)
+        a, b = gaussian_filter(h, .050 / D), gaussian_filter(h, .17 / D); return b + (a - b) * step(.05, .70, b)                    # rounded by the fingers on top, and run softly into the wall
+    def round_foot(s, x, y):
+        """How far a spot is from the edge of the ledge, seen from here: below 0 inside."""
+        R, Q = s.ledge[:2]; e = np.hypot(x / R, (y + .08) / (Q * math.sin(TIP) * 1.25)) + 1e-6; return (e - 1) * np.hypot(x, y) / e
     def mound(s):
-        x, y = s.GX - s.cake[0], s.GY - s.cake[1]; e = np.hypot(x / 1.36, y / (1.36 * math.sin(TIP))) + 1e-6; d = (e - 1) * np.hypot(x, y) / e + .05 * s.soft(.8, 33); a = np.arctan2(y, x); turns = 3.4; r = (d + .74) / 2.0; lane = (1 - r) * turns - a / 2 / np.pi; n = np.floor(lane + 1); f = lane + 1 - n; up = s.hill() * 1.02; rope = np.clip(1 - (2 * f - 1) ** 2, 0, 1) ** .6
+        x, y = s.GX - s.cake[0], s.GY - s.cake[1]; d = s.round_foot(x, y) + .05 * s.soft(.8, 33); a = np.arctan2(y, x); turns = 3.4; r = (d + .74) / 2.0; lane = (1 - r) * turns - a / 2 / np.pi; n = np.floor(lane + 1); f = lane + 1 - n; up = s.hill() * 1.02; rope = np.clip(1 - (2 * f - 1) ** 2, 0, 1) ** .6
         return up + (.12 * rope - .03) * step(.02, .30, up), np.clip((n + a / 2 / np.pi + .5) / (turns + 1), 0, 1)
 def curve(P, n=400):
     P = np.array(P, float); t = np.linspace(0, 1, n)[:, None]

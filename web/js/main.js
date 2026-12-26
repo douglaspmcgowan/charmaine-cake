@@ -90,7 +90,7 @@ async function build(c, coming) {
   const f = await Promise.race([coming, late]); if (!f || !ok() || !stage.items.cakes.includes(c)) { coming.then(f => f?.end_()); return stand() }
   f.pace(.1); f.play(); c.film = f; await Promise.race([new Promise(r => { const t = setInterval(() => { f.tick(); if (f.ready || f.over || !ok()) { clearInterval(t); r() } }, 30) }), late]); if (!ok()) return
   if (!f.ready || f.over) { c.film = null; f.end_(); return stand() }
-  await (stage.X.turn ? new Promise(r => setTimeout(r, 1000 * (1 - stage.X.turn.t) * stage.X.turn.dur * .8)) : 0); if (!ok()) return; c.awaits = false; c.from = 1; const bare = /s$/.test(c.id); c.start = stage.X.time - (bare ? 99 : 0); stage.wake(2); setTimeout(() => { if (ok()) { f.pace(stage.X.fast); stage.wake(4) } }, bare ? 0 : PACE.board * 1000 / SPEED.cake / stage.X.fast); return f.end
+  await (stage.X.turn ? new Promise(r => setTimeout(r, 1000 * (1 - stage.X.turn.t) * stage.X.turn.dur * .8)) : 0); if (!ok()) return; c.awaits = false; c.from = 1; c.start = stage.X.time; stage.wake(2); setTimeout(() => { if (ok()) { f.pace(stage.X.fast); stage.wake(4) } }, PACE.board * 1000 / SPEED.cake / stage.X.fast); return f.end
 }
 // the film of the cake under the mouse or the finger is sent for before the press
 const ahead = async id => { if (!tobuild(id)) return; const m = await art.making(id); if (m) (window.PRELOAD ||= {})[m.src] ||= fetch(m.src).catch(() => null) }
@@ -202,7 +202,7 @@ async function opening() {
   const front = stage.items.cakes[0], made_ = home && front ? await filmed(front.id) : null
   if (!stage) return; const pg = page, on = () => stage && page === pg, over = () => { if (cut === stop) cut = null; skipping = null; X.fast = 1 }, stop = () => { X.waiting = X.cakeLater = false; X.load?.end(); if (made_ && front.film !== made_) made_.end_(); over() }; cut = stop
   skipping = () => { X.fast = PACE.hurry; X.load?.fast(); if (front?.film && front.alpha) front.film.pace(PACE.hurry); stage.wake(4) }                     // a tap: the hands work four times as fast, and nothing is jumped over
-  X.on = true; stage.wake(1); shown(() => !first || first.ready || first.over); await iced; if (!on()) return; if (src && !words.setting()) for (const b of stage.items.buttons) { b.start = X.time - 99; b.show = 1 }   // the frosting film ends with the button laid; on fondant it is laid here
+  X.on = true; stage.wake(1); shown(() => !first || first.ready || first.over); await iced; if (!on()) return
   X.waiting = false; lay(); stage.wake(3); if (!home) { setTimeout(() => on() && over(), 900); return }
   const start = X.time + (Math.max(0, ...stage.items.words.map(w => (w.start ?? 0) + w.dur)) - X.time) * .5; await new Promise(r => { const t = setInterval(() => { if (!on() || X.time >= start) { clearInterval(t); r() } }, 30) }); if (!on()) return
   X.cakeLater = false; if (made_) { await build(front, Promise.resolve(made_)); await made_.end; if (on()) over() } else { lay(); stage.wake(2); setTimeout(() => on() && over(), 900) }

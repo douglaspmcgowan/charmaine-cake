@@ -22,7 +22,7 @@ def plan(name):
     for i, p in enumerate(P): out.append((p[0], t, t + .27, *p[1:])); t += .31
     t += .06
     for i, (o, a, far, w, gap) in enumerate(R): d = (.32, .32, .44, .44, .56)[i]; out.append(('pin', t, t + d, o, a, far, w, gap)); t += d + .05
-    return lump, out, (t + .05, t + .72), (t + .80, t + 1.22), yellow
+    return lump, out, (t + .05, t + 1.25), (t + 1.33, t + 1.75), yellow
 def pace(v): return np.clip(v, 0, 1) ** 1.25 * (1 - .25 * np.clip(v, 0, 1)) / .75 if v < 1 else 1.                    # leans in slowly, then follows through
 def push(s, h, job, v):
     """The dough when this push is v of the way (0 to 1)."""
@@ -41,15 +41,12 @@ def lump(s, L):
     x0, y0, rx, ry, top = L; x, y = (s.GX - x0) / rx, (s.GY - y0) / ry; a = np.arctan2(y, x); r = (np.abs(x) ** 2.5 + np.abs(y) ** 2.5) ** .4 * (1 + .05 * np.cos(2 * a + .6) + .035 * np.cos(3 * a + 2) + .012 * np.cos(7 * a + 1) + .010 * s.soft(.12, 4)); body = top * np.clip(1 - np.clip(r, 0, 1) ** 3.2, 0, 1) ** .55 * (1 + .035 * s.soft(.5, 6))
     turn = r - (.30 + .115 * (a + np.pi) / 1.35 + .02 * np.sin(4 * a)); fold = np.exp(-(turn / .035) ** 2) * step(-2.6, -1.7, a) * step(2.4, 1.2, a); lap = step(-.02, .30, turn) * step(.62, .2, turn) * step(-2.6, -1.7, a) * step(2.4, 1.2, a); return np.where(r < 1, np.maximum(body * (1 - .10 * fold) + .07 * lap * step(1, .8, r), 0), 0)
 def stand(s, v):
-    """The second piece: a ball set down, pressed twice with the flat of the hand into the slope the cake stands on, its edges smoothed into the sheet."""
+    """The second piece: a ball set down, then pressed five times, each time in another place, until it is the ledge the cake stands on, its edges smoothed into the sheet."""
     if v <= 0: return 0 * s.GX
-    k = .5 * step(.14, .46, v) + .5 * step(.56, .95, v); x, y = s.GX - s.cake[0], s.GY - s.cake[1] - .10 * (1 - k); q = math.sin(knife.TIP); grow = .74 + .26 * k; x, y = x / grow, y / (grow * (1.12 - .12 * k)); lean = s.soft(.8, 43); e = np.hypot(x / 1.36, y / (1.36 * q)) + 1e-6; d = (e - 1) * np.hypot(x, y) / e + .035 * s.soft(.6, 41)
-    slope = .16 * np.logaddexp(0, (.30 - y / math.tan(knife.TIP)) / .16); rim = np.clip((.66 + .07 * lean - d) / (1.12 + .7 * step(-.3, .7, y) + .10 * lean), 0, 1); ball = 1.50 * np.clip(1 - np.minimum((d + .74) / 1.14, 1).clip(0) ** 2.3, 0, 1) ** .6; end = slope * (rim * rim * (3 - 2 * rim)); return (ball + (end - ball) * k) * step(0, .12, v) ** .5
-
-
-def onto(h, up, v=1.):
-    """Laid on the sheet: at first with a crease all round where it touches, and none once its edges have been smoothed in."""
-    k = .05; loose = np.where(up > .004, h + k * np.logaddexp(0, (up - .03) / k) - k * math.log(2) * step(.12, .0, up), h) if up.max() > 0 else h; m = step(.50, .92, v); return loose * (1 - m) + (h + up) * m
+    R, Q, z0, L = s.ledge; when = (.16, .32, .47, .61, .75); k = sum(q * step(t, t + .13, v) for t, q in zip(when, (.22, .22, .20, .18, .18))); wide = R * (.50 + .52 * k); tall = .56 + (.74 - .56) * k + .10 * (1 - k)
+    x, y = s.GX - s.cake[0], s.GY - s.cake[1] + .16; turn = .16 * (1 - k); x, y = x * math.cos(turn) + y * math.sin(turn), y * math.cos(turn) - x * math.sin(turn); r = np.sqrt((x / wide) ** 2 + (y / (tall * (.92 + .10 * (y > 0)))) ** 2) * (1 + .05 * s.soft(.45, 41)); ball = (1.02 - .22 * k) * np.clip(1 - np.minimum(r, 1) ** 2.4, 0, 1) ** .62
+    for n, (t, at) in enumerate(zip(when, ((-.30, .10), (.34, .02), (.02, .16), (-.55, -.02), (.55, .04)))): ball = ball * (1 - .20 * step(t, t + .10, v) * (1 - step(t + .12, t + .42, v)) * np.exp(-((x / R - at[0]) / .30) ** 2 - ((y - at[1]) / .22) ** 2))            # where the hand was, until the next press closes it
+    m = k ** 1.35; up = ball + (s.hill() - ball) * m; return gaussian_filter(up, (.012 + .03 * k * (1 - k) * 4) / s.D) * step(0, .10, v) ** .5
 def yellow(s, Y, v):
     """A bit of yellow rolled longer under the fingers, then pressed on and patted square: its corners stay soft."""
     x0, y0, half = Y; r1 = .345; vol = half * 2 * r1 * .13; k = step(0, .55, v); L = .16 + (half - r1 - .16 - .05) * k; r = math.sqrt(vol / (2 * (L + .12)) / 1.5) ; r = max(r, .11); flat = step(.60, .97, v); L += .05 * flat; wide = r + (r1 - r) * flat; top = 1.5 * r + (.13 - 1.55 * r) * flat; x, y = s.GX - x0, s.GY - y0 - .025 * np.sin((s.GX - x0) * 1.9 + .8)
@@ -59,7 +56,7 @@ def work(name, D, times, keep):
     def look(t, show):
         while todo and todo[0][1] <= t + 1e-9: i, tt = todo.pop(0); a, col = show(tt); keep(i, s, a + skin * step(.02, .10, a) - T, col, a > .004)
     for j in jobs: look(j[1], lambda t: (h, c)); look(j[2] - 1e-6, lambda t: (push(s, h, j, (t - j[1]) / (j[2] - j[1])), c)); h = gaussian_filter(push(s, h, j, 1.), .010 / D); print(j[0], j[4], vol(h), 'thinnest seen', round(float(h[(abs(s.GX) < s.W / 2) & (abs(s.GY) < s.H / 2)].min()), 3), flush=True)
-    look(ts[0], lambda t: (h, c)); look(ts[1], lambda t: (onto(h, stand(s, (t - ts[0]) / (ts[1] - ts[0])), (t - ts[0]) / (ts[1] - ts[0])), c)); h = onto(h, stand(s, 1.)); base = h.copy(); look(ty[0], lambda t: (h, c))
+    look(ts[0], lambda t: (h, c)); look(ts[1], lambda t: (h + stand(s, (t - ts[0]) / (ts[1] - ts[0])), c)); h = h + s.hill(); base = h.copy(); look(ty[0], lambda t: (h, c))
     def gold(v): u = yellow(s, Y, v); k = step(.004, .03, u)[..., None]; dip = .03 * step(.6, 1, v) * step(.35, .0, np.hypot(np.maximum(np.abs(s.GX - Y[0]) - Y[2] + .2, 0), s.GY - Y[1]) - .2) * 1; return h - dip * (u < .004) * 0 + u, c * (1 - k) + YELLOW * k
     look(ty[1], lambda t: gold((t - ty[0]) / (ty[1] - ty[0]))); h, c = gold(1.); look(1e9, lambda t: (h, c)); s.end = ty[1]; return s, h + skin * step(.02, .1, h) - T, c, base + skin * step(.02, .1, base) - T
 def film(name, n, fps, D=.013):

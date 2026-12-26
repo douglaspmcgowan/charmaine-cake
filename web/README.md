@@ -19,8 +19,8 @@ What it is for: [PRODUCT](../docs/PRODUCT.md). What it must do: [SPEC](../docs/S
 | the cakes, their names and details | `js/cakes.js` |
 | the questions of the order | `js/order.js` and `ASK` in `js/pages.js` |
 | a button, link or field | `js/parts.js`; `#/parts` shows them all |
-| a clean edge on the cake shown on the front page | `python3 web/tools/edge.py 036s`, once for a newly picked cake |
-| a cake without its board, to sit on the ledge of the front page | `python3 web/tools/seat.py 036`, then `edge.py` and `have.sh`. Its number ends in `s` |
+| a clean edge on the cake shown on the front page | `python3 web/tools/edge.py 025`, once for a newly picked cake |
+| a ledge for another cake on the front page | `s.cake`, `s.ledge` in `kitchen/ground/knife.py`, the sizes in `kitchen/ground/ledge.py`, then the opening films ([how](assets/ground/README.md)) and `.front` in `style.css` |
 | sizes and spaces | the lists at the top of `style.css`, and `docs/DESIGN.md` |
 | how long each movement takes | `js/pace.js`, and `docs/DESIGN.md` |
 | the words on a page | `js/pages.js` |
