@@ -35,7 +35,7 @@ Outlines, borders, trims, piped edges, patterns, layers of sponge behind things,
 
 ## Sizes
 
-Every letter and every space on an inner page is one of these, set at the top of `web/style.css`. They grow with the window (1.2 times from 1100 px, 1.45 from 1500, 1.8 from 2000). The home page is measured in the size of its scene instead.
+Every letter and every space on an inner page is one of these, set at the top of `web/style.css`. They grow with the window (1.2 times from 1100 px, 1.45 from 1500, 1.8 from 2000, and less in a low window). The home page is measured in the size of its scene instead.
 
 | Letters | Size | For |
 |---|---|---|

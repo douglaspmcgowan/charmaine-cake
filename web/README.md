@@ -19,6 +19,8 @@ What it is for: [PRODUCT](../docs/PRODUCT.md). What it must do: [SPEC](../docs/S
 | the cakes, their names and details | `js/cakes.js` |
 | the questions of the order | `js/order.js` and `ASK` in `js/pages.js` |
 | a button, link or field | `js/parts.js`; `#/parts` shows them all |
+| sizes and spaces | the lists at the top of `style.css`, and `docs/DESIGN.md` |
+| how long each movement takes | `js/pace.js`, and `docs/DESIGN.md` |
 | the words on a page | `js/pages.js` |
 | where things stand | `style.css` |
 

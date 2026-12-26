@@ -1,6 +1,6 @@
 // faults.mjs: node web/test/faults.mjs [name]   Checks the checks. Breaks one rule at a time in a copy of the site and expects the checks to notice; a fault nobody notices is a failure here.
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url'
-const root = fileURLToPath(new URL('../../', import.meta.url)), only = process.argv[2]
+const root = fileURLToPath(new URL('../../', import.meta.url)), only = process.argv[2], start = +only || 1       // a name, or the number of the first one to try
 // name, file, what stands there, what it becomes, which checks should notice
 const FAULTS = [
   ['a button made by hand', 'web/js/pages.js', /$/, "\nexport const stray = '<button>x</button>'\n", 'parts'],
@@ -32,7 +32,7 @@ const FAULTS = [
   ['a phone number written another way is refused', 'web/js/order.js', "s.replace(/\\P{Nd}/gu, '').length >= 7", '/^[0-9 ]{7,}$/.test(s)', 'e'],
   ['loading again loses the place', 'web/js/address.js', "from = seen.get(here())", '', 'e'],
   ['a second tap presses the new page', 'web/js/main.js', '< 350', '< 0', 'e'],
-  ['a failed opening leaves the page blank', 'web/js/main.js', 'skipping = null; broken(); return }', 'return }', 'e'],
+  ['a failed opening leaves the page blank', 'web/js/main.js', 'skipping = null; cut = null; broken(); return }', 'return }', 'e'],
   ['every new letter is worked out alone', 'web/js/words.js', 'own?.chars || MORE', 'own?.chars || []', 'e'],
   ['an accented letter is of another kind', 'web/js/words.js', "MARKS[d[1]] ? d : [ch]", 'false ? d : [ch]', 'e'],
   ['long nonsense holds up the place problems are told', 'web/deploy/api/problem.js', '.slice(0, n * 3)', '', 'parts'],
@@ -42,7 +42,7 @@ const FAULTS = [
   ['the menu lies on the old page after scrolling', 'web/js/main.js', 'still = Math.abs(scrollY - there) < 4', 'still = true', 'pages'],
   ['a page is taken away before the drawing has caught up', 'web/js/stage.js', '    fresh(); const { dur, top: tp }', '    const { dur, top: tp }', 'pages'],
   ['the chosen cake is missing from some questions on a phone', 'web/style.css', '.at-idea .stand,.at-contact .stand{display:block', '.at-idea .stand{display:block', 'd'],
-  ['the first step runs off a laptop', 'web/style.css', '(max-height:960px)', '(max-height:96px)', 'd'],
+  ['the first step runs off a laptop', 'web/style.css', '(max-height:1100px)', '(max-height:96px)', 'd'],
   ['a heading word was never written', 'web/bake/said.mjs', "'Order sent',", "'Order sent', 'Zebra',", 'parts'],
   ['all letters land together', 'web/js/words.js', 't += gap * (', 't += 0 * (', 'f'],
   ['choosing a day lays the whole month again', 'web/js/main.js', "t.innerHTML = inner; match(el, t.content)", 'el.innerHTML = inner', 'pages'],
@@ -64,8 +64,8 @@ const FAULTS = [
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'faults-')), missed = []; let n = 0
 try {
   for (const f of fs.readdirSync(root)) if (!['web', 'dist', '.git'].includes(f)) fs.symlinkSync(root + f, path.join(tmp, f))
-  for (const [name, file, from, to, part] of FAULTS) {
-    if (only && !name.includes(only)) continue
+  for (const [i, [name, file, from, to, part]] of FAULTS.entries()) {
+    if (+only ? i + 1 < start : only && !name.includes(only)) continue
     fs.rmSync(path.join(tmp, 'web'), { recursive: true, force: true }); fs.cpSync(root + 'web', path.join(tmp, 'web'), { recursive: true, filter: f => !f.startsWith(root + 'web/assets/') }); fs.rmSync(path.join(tmp, 'web/assets'), { recursive: true, force: true }); fs.symlinkSync(root + 'web/assets', path.join(tmp, 'web/assets'))
     const at = path.join(tmp, file), was = fs.readFileSync(at, 'utf8'), now = was.replace(from, () => to); n++
     if (now === was) { missed.push(name); console.log(`FAIL ${name}: nothing to break, bring faults.mjs up to date`); continue }

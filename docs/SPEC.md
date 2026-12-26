@@ -6,7 +6,7 @@ What the site has to do. The last column is the check that covers it: `site` is 
 
 | | A visitor can | Check |
 |---|---|---|
-| F1 | open the site, see the cake put together, and go to the cakes; one tap skips to the finished page | site |
+| F1 | open the site, see the cake put together, and go to the cakes; one tap makes the hands four times as quick, and nothing is jumped over | site |
 | F2 | see all the cakes or those for one occasion, with how many there are | site, live b |
 | F3 | open a cake, turn it round by hand or with the arrow keys, and go to the next one without returning to the list | site, live b |
 | F4 | start an order from a cake, which fills in the occasion; one already chosen by hand is kept | live b |
@@ -41,3 +41,8 @@ What the site has to do. The last column is the check that covers it: `site` is 
 | R17 | A flood of orders is stopped | live f |
 | R14 | Every control comes from `web/js/parts.js`, and every part is shown at `#/parts` of the working copy, which is not in the built site | parts |
 | R15 | Both looks, fondant and frosting, do all of the above | site |
+| R18 | A cake that is new to the visitor is built on its empty board, and no picture of it finished shows before that | site |
+| R19 | A change inside a page, such as another day, lays only what changed | site |
+| R20 | No two things touch on any page, at six window sizes, and every step shows its button without scrolling from 1280 by 800 up | site, live |
+| R21 | Sizes, spaces and paces come from the lists in `docs/DESIGN.md`, which match the code | parts |
+| R22 | The icing keeps its colour wherever the page is scrolled | site |
