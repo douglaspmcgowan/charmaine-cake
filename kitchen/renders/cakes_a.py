@@ -7,10 +7,10 @@ def cake(id, **view):
     return d
 WHITE, BLACK = '#f6f1e6', '#17151a'
 
-BENT = {'S': [[(-.36, .42), (-.12, .47), (.16, .66), (.27, .88), (.14, 1.02), (-.04, .94), (-.05, .72), (.12, .5), (.27, .27), (.17, .05), (-.08, .0), (-.29, .1), (-.27, .27), (-.12, .27)]],
+BENT = {'S': [[(-.14, .10), (.09, .42), (.26, .70), (.35, .88), (.30, 1.01), (.19, .93), (.18, .72), (.27, .52), (.36, .30), (.29, .10), (.09, .0), (-.18, .06), (-.35, .25), (-.33, .47), (-.18, .57), (.0, .54), (.06, .45)]],
         'B': [[(-.02, .93), (-.08, .6), (-.13, .25), (-.2, .04), (-.34, .0), (-.4, .1), (-.31, .17)], [(-.42, .66), (-.36, .87), (-.14, 1.0), (.12, 1.0), (.28, .86), (.22, .66), (.0, .54), (-.06, .54), (.22, .49), (.36, .3), (.28, .08), (.06, .0), (-.1, .08)]]}
 def monogram(ch, size, z, th=0, r=0):                                 # wire letters pushed into the top
-    o, h = ([tube([(x * size, (y - .5) * size, 0) for x, y in smoothpts(P, 9, False)], .03, silver(), res=4) for P in BENT[ch]], size / 2) if ch in BENT else wire(ch, size * 1.35, .03, silver()); g = group(o, (r * math.sin(th), 0, z + h - .02), (PI / 2, 0, 0)); [tube([(x, 0, z - .1), (x, 0, z + .3 * h)], .012, silver()) for x in (-.05, .05)]; return g
+    o, h = ([tube([(x * size, (y - .5) * size, 0) for x, y in smoothpts(P, 9, False)], .03, silver(), res=4) for P in BENT[ch]], size / 2) if ch in BENT else wire(ch, size * 1.35, .03, silver()); g = group(o, (r * math.sin(th), 0, z + h - .02), (PI / 2, 0, 0)); [tube([(x, 0, z - .1), (x, 0, z + (.02 if ch in BENT else .3 * h))], .012, silver()) for x in (-.05, .05)]; return g
 def leaf(m, L=.4, w=.16, seed=0): return petal(L, w, m, .25, .15, .05, 1, .01, seed)
 
 def blooms():                                                         # the run of flowers on 025, in the order they go on

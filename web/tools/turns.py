@@ -33,7 +33,7 @@ def one(p):
         q = past(g.clip(0, 255)); q[..., 3] = ((gaussian_filter(q[..., 3], .8) - 127) * 1.35 + 127).clip(0, 255); page[y:y + CELL, x:x + CELL] = q; back[y:y + CELL, x:x + CELL] = grow(np.asarray(cut(d, Image.Resampling.NEAREST)))
     Image.fromarray(np.where(back > 0, np.maximum(back // 2 * 2, 2), 0).astype(np.uint8)).convert('RGB').save(to[:-5] + '.d.webp', lossless=True, quality=90, method=5); Image.fromarray(page).save(to, quality=78, method=5, alpha_quality=95, exact=True)
     # where a sheet's first picture must lie for the cake to stand exactly where its still picture does (shares of the still's square)
-    s = bounds(np.asarray(Image.open(f'web/assets/cakes/{id}.webp').convert('RGBA'))[..., 3] * 1.0); S = 640; v = bounds(page[:CELL, :CELL, 3] * 1.0); z = ((s[3] - s[1]) / S) / ((v[3] - v[1]) / CELL); fit = [(s[0] + s[2]) / 2 / S - (v[0] + v[2]) / 2 / CELL * z, s[3] / S - v[3] / CELL * z, z]
+    still = Image.open(f'web/assets/cakes/{id}.webp').convert('RGBA'); s = bounds(np.asarray(still)[..., 3] * 1.0); S = still.width; v = bounds(page[:CELL, :CELL, 3] * 1.0); z = ((s[3] - s[1]) / S) / ((v[3] - v[1]) / CELL); fit = [(s[0] + s[2]) / 2 / S - (v[0] + v[2]) / 2 / CELL * z, s[3] / S - v[3] / CELL * z, z]
     print(id, 'widths', round((s[2] - s[0]) / S / ((v[2] - v[0]) / CELL) / z, 3), os.path.getsize(to) // 1000, os.path.getsize(to[:-5] + '.d.webp') // 1000, 'KB', flush=True)
     fit = settle(np.asarray(Image.open(f'web/assets/cakes/{id}.webp').convert('RGBA').resize((320, 320), Image.LANCZOS)), page[:CELL, :CELL], fit)
     return id, [round(float(q), 4) for q in (CELL / k * T, (mid + oy / k) * T, math.radians(cam['el']), cam['z'], cam['dist'], cam['M'])] + [round(float(q), 5) for q in fit]
