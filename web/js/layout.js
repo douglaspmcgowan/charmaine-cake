@@ -6,7 +6,7 @@ import * as words from './words.js'
 import { clamp } from './stage.js'
 import { SPEED } from '../settings.js'
 import { calm } from './calm.js'
-import { PACE } from './pace.js'
+import { PACE, share } from './pace.js'
 const CAP = .78, LEAD = 1.62, TALL = 1.86, known = new WeakMap()
 let st, root, focusRing = null, pressed = ''
 export const attach = (stage, el) => { st = stage; root = el; words.on.arrived = () => { lay(); st.wake(.3) } }
@@ -36,6 +36,7 @@ export function layout() {
     if (d.cake !== undefined) { const c = m.c ||= { el, id: d.cake }, k = Math.min(r.w, r.h); if (c.gen !== X.gen) { c.gen = X.gen; c.start = null; c.alpha = 0 } Object.assign(c, { x: r.x + (r.w - k) / 2, y: r.y + (r.h - k), w: k, h: k }); list.cakes.push(c) }
     if (d.words !== undefined) { const w = m.w ||= { el }, cap = m.cap; if (m.start === undefined) { m.start = null; w.start = null; if (m.timed !== m.rows) { m.timed = m.rows; m.time = words.hands(m.rows, cap) } w.dur = m.time.dur / SPEED.letters; w.step = m.time.step / SPEED.letters } Object.assign(w, r, { cap, tone: d.words || 'brown', fade: el.closest(':disabled') ? .38 : 1 }); const n = m.rows.length; w.lines = m.rows.map((l, k) => ({ x: m.align === 'center' ? (r.w - l.w) / 2 : m.align === 'right' ? r.w - l.w : 0, y: cap * .25 + k * cap * m.lead, pieces: l.pieces, n, k })); w.button = btn.get(el.closest('[data-button]')); list.words.push(w) }
     if (d.field !== undefined) typed(el, m, r, list.words, list.buttons) }
+  for (const b of items.buttons) if (!list.buttons.includes(b) && (b.gen === X.gen || b.put) && b.show > .5 && !calm.matches) { items.taken.push({ ...b, off: X.time }); b.gen = null }
   Object.assign(items, list); ring(); const now = X.gen + list.hollows.map(h => [h.x, h.y, h.w, h.h, h.depth].map(Math.round).join()).join('|'); if (now !== pressed) { pressed = now; st.stale() }          // typing leaves the icing itself alone
   if (X.stayWhen) keep(X.stayWhen); lay(); st.wake(.1)
 }
@@ -70,11 +71,12 @@ export function lay() {
   const { items, X, view } = st, now = X.time, still = calm.matches || X.done, near = o => o.y - view.scroll < view.h - 8 && o.y + o.h - view.scroll > -40
   const todo = [...items.buttons.filter(b => b.start == null && near(b)), ...items.words.filter(w => w.start == null && near(w) && words.ready(w))].sort((a, b) => (a.y + (a.lines ? 6 : 0)) - (b.y + (b.lines ? 6 : 0)) || a.x - b.x); if (X.waiting) return
   const step = t => t.lines ? t.step ?? t.dur * .5 : .10, all = todo.reduce((s, t) => s + step(t), 0), quick = Math.min(1, (most ?? PACE.page[X.after ? 'frosting' : X.kind]) / SPEED.letters / (all || 1))      // a full page is laid faster, not over a longer time, and only then by more hands
-  const pace = X.after ? 1 : Math.max(.62, quick); most = null
-  for (const t of todo) { if (still) { t.start = now - 99; if (t.lines) { t.dur = 0; known.get(t.el).start = t.start } else t.show = 1; continue } const at = Math.max(now, queue, X.after?.(t) ?? 0, t.button?.start > now - 1 ? t.button.start + PACE.label[X.kind] : 0); t.start = at; if (t.lines) t.dur *= pace; queue = at + step(t) * quick * (X.after ? .08 : 1); if (t.lines) known.get(t.el).start = at }
+  const pace = X.after ? 1 : Math.max(.62, quick), most0 = most; most = null
+  for (const t of todo) { if (still) { t.start = now - 99; if (t.lines) { t.dur = 0; known.get(t.el).start = t.start } else t.show = 1; continue } const at = Math.max(now, queue, X.after?.(t) ?? 0, t.button?.start > now - 1 ? t.button.start + PACE.label[X.kind] * share(t.button) : 0); t.start = at; if (t.lines) t.dur *= pace; else t.brisk = !!X.after || most0 != null; queue = (t.button ? Math.max(now, queue) : at) + step(t) * quick * (X.after ? .08 : 1); if (t.lines) known.get(t.el).start = at }
   if (queue > now) st.wake(queue - now + 1); if (!X.cakeLater) for (const c of items.cakes) if (c.awaits) continue; else if (c.start == null && c.tex && !near(c)) c.start = now - 99; else if (c.start == null && c.tex) {   // one that is not on the screen yet simply stands there when it is reached
-    c.from = X.hintDir ? -X.hintDir : c.x + c.w / 2 < view.w / 2 ? -1 : 1; c.start = still ? now - 99 : Math.max(now, X.after?.(c) ?? 0, X.cakesAt || 0); X.cakesAt = c.start + PACE.next; st.wake(c.start - now + 1) }
+    c.from = X.hintDir ? -X.hintDir : c.x + c.w / 2 < view.w / 2 ? -1 : 1; c.start = still ? now - 99 : Math.max(now, X.after?.(c) ?? 0, X.cakesAt || 0); X.cakesAt = c.start + PACE.next * (c.el.closest('.types') ? .4 : 1); st.wake(c.start - now + 1) }
 }
 export function keep(pred) {                                          // things that are the same on both pages are simply there, not laid again
   const { items, X } = st; for (const w of items.words) if (pred(w)) { w.start = X.time - 99; w.dur = 0; const m = known.get(w.el); if (m) m.start = w.start }
+  for (const c of items.cakes) if (pred(c)) { c.start = X.time - 99; c.alpha = 1 }
 }

@@ -1,13 +1,14 @@
 // cakeart.js: the pictures and films of the cakes. A cake's picture is fetched as it nears the screen and let go once it is far away.
 import { HAVE } from './have.js'
-import { picture } from './ground.js'
+import { file, picture } from './get.js'
 import { pushes, glide } from './hand.js'
 import { makes } from '../makes.js'
 import { SIDES } from './sides.js'
 const root = new URL('../', import.meta.url).href, pics = new Map()
-let list = null; const films = async () => list ||= HAVE.make?.length ? await fetch(root + 'assets/make/index.json').then(r => r.ok ? r.json() : null).catch(() => null) : {}          // without it the cakes simply stand there
+let list = null; const films = async () => list ||= HAVE.make?.length ? await file(root + 'assets/make/index.json').then(r => r.json()).catch(() => null) : {}          // without it the cakes simply stand there
 const own = new Map(); export const give = (id, canvas) => { own.set(id, canvas); pics.delete(id) }, mine = id => own.get(id)                    // a picture that is not one of hers: an example added to an order
-const take = (g, id) => { let p = pics.get(id); if (!p) { p = { tex: null, used: 0 }; pics.set(id, p); (id.startsWith('own-') ? own.has(id) ? Promise.resolve(own.get(id)) : Promise.reject() : picture(`${root}assets/cakes/${id}.webp`)).then(i => { if (pics.get(id) !== p) return; p.tex = g.texture(0, 0, { from: i, mips: true }); p.done?.forEach(f => f()) }).catch(() => setTimeout(() => pics.get(id) === p && pics.delete(id), 4000)); p.done = [] } return p }
+// a picture that does not come is asked for every few seconds, for as long as it is wanted
+const take = (g, id) => { let p = pics.get(id); if (!p) { p = { tex: null, used: 0 }; pics.set(id, p); const ask = () => (id.startsWith('own-') ? own.has(id) ? Promise.resolve(own.get(id)) : Promise.reject() : picture(`${root}assets/cakes/${id}.webp`)).then(i => { if (pics.get(id) !== p) return; p.tex = g.texture(0, 0, { from: i, mips: true }); p.done?.forEach(f => f()) }).catch(() => id.startsWith('own-') ? pics.delete(id) : setTimeout(() => pics.get(id) === p && ask(), 8000)); p.done = []; ask() } return p }
 
 export function near(st, then) {                                                     // called when something moves or the page changes
   const { items, view, g } = st, keep = new Set(); for (const c of items.cakes) { const y = c.y - view.scroll; if (y > view.h * 1.8 || y + c.h < -view.h * .8) { if (y > view.h * 3 || y + c.h < -view.h * 2) { if (c.tex) { c.tex = null; if (c.start != null) c.start = -99 } } else if (c.tex) keep.add(c.id); continue } keep.add(c.id); const p = take(g, c.id); if (p.tex) { if (!c.tex) { c.tex = p.tex; then() } } else if (!p.done.some(f => f.c === c)) p.done.push(Object.assign(() => { if (st.items.cakes.includes(c)) { c.tex = p.tex; then() } }, { c })) }
@@ -36,7 +37,7 @@ export const films_ = new Set()                                                 
 export function film(g, src, { rate = 1, fps = 0, mips } = {}) {
   const v = Object.assign(document.createElement('video'), { muted: true, playsInline: true, preload: 'auto' }); v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); let tex = null, tex0 = null, count = -1, came = 0, at = -1, over = false, done, own = null, step = 0;
   // fetched whole, so it plays from hosts that cannot send a part of a file. Where a phone refuses to play films by itself (low power), its pictures are stepped through instead
-  const straight = () => { if (over || v.src === src) return f.stop(); v.src = src }, loaded = Promise.resolve(window.PRELOAD?.[src] || fetch(src)).then(r => { if (window.PRELOAD) delete window.PRELOAD[src]; if (!r?.ok) throw 0; return r.blob() }).then(b => { if (over) return; v.src = own = URL.createObjectURL(b) }).catch(() => straight());
+  const straight = () => { if (over || v.src === src) return f.stop(); v.src = src }, loaded = file(src).then(r => r.blob()).then(b => { if (over) return; v.src = own = URL.createObjectURL(b) }).catch(() => straight());
   const end = new Promise(r => done = r), f = { v, end, get tex() { return tex }, get tex0() { return tex0 || tex }, get k() { const x = Math.min(1, fps ? (performance.now() - came) / 1000 * fps * v.playbackRate : 1); return x * x * (3 - 2 * x) }, get ready() { return !!tex }, get over() { return over }, get time() { return v.currentTime }, get length() { return v.duration || 0 },
     rate, pace(x) { f.rate = rate * x; if (!step) v.defaultPlaybackRate = v.playbackRate = f.rate }, async play() { const slow = setTimeout(() => f.stop(), 9000); await loaded; clearTimeout(slow); if (over) return; const guard = setTimeout(() => { if (v.currentTime === 0) step = performance.now() }, 1500); v.defaultPlaybackRate = v.playbackRate = f.rate; try { await v.play(); v.playbackRate = f.rate } catch { clearTimeout(guard); step ||= performance.now() } },
     tick() { if (over && at === 1e9) return false;

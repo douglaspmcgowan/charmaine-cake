@@ -4,7 +4,7 @@ import { order, STEPS, TITLES, KINDS, DETAILS, iso, day, rows, ways, unanswered,
 import { pictures, MOST } from './pictures.js'; import { inbox, shows } from './inbox.js'
 import { SIDES } from './sides.js'
 import { ORDER, FRONT } from '../settings.js'
-import { esc, w, big, button, quiet, menu, step, choice, pick, dayOf, field, area, ask, wrong, files, user, cake as picture, STATES } from './parts.js'
+import { esc, w, big, button, quiet, menu, step, type, pick, dayOf, field, area, ask, wrong, files, user, cake as picture, STATES } from './parts.js'
 const slug = s => s.toLowerCase().replace(/\W+/g, '-')
 const top = here => `<nav class="top" aria-label="Site">${quiet("Charmaine's Cakes", '#/', '', 'quiet home-link')}<span>${menu('Cakes', '#/cakes', here === 'cakes')}${menu('Order', '#/order', here === 'order')}</span></nav>`
 const alt = c => `${c.name}: ${c.details.join(', ').toLowerCase()}`
@@ -12,13 +12,14 @@ const alt = c => `${c.name}: ${c.details.join(', ').toLowerCase()}`
 const foot = here => `<footer class="foot">${here === 'privacy' ? '' : quiet('Privacy', '#/privacy')}${ORDER.email ? quiet('Write to Charmaine', 'mailto:' + ORDER.email) : ''}</footer>`
 const some = (id, k) => { const x = Math.sin(+id * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x) - .5 }, placed = id => `style="--dx:${(some(id, 1) * 2).toFixed(2)};--dy:${(some(id, 2) * 2).toFixed(2)};--s:${(1 + some(id, 3) * .13).toFixed(3)}"`      // no two cakes are put down quite in line
 const home = () => ({ name: 'home', title: "Charmaine's Cakes", html: `<div class="home"><h1 tabindex="-1"><span data-words="cream" data-span class="one">Charmaine's</span> <span data-words="cream" data-span class="two">Cakes</span></h1>
-<div class="cake front" data-cake="${FRONT}" ${SIDES[FRONT] ? 'data-turns ' : ''}role="img" aria-label="${esc(alt(CAKES.find(c => c.id === FRONT)))}"></div>${button('See the cakes', '#/cakes')}${quiet('Order a cake', '#/order')}</div>` })
+<div class="cake front" data-cake="${FRONT}" ${SIDES[FRONT] ? 'data-turns ' : ''}role="img" aria-label="${esc(alt(CAKES.find(c => c.id === FRONT.slice(0, 3))))}"></div>${button('See the cakes', '#/cakes')}${quiet('Order a cake', '#/order')}</div>` })
 
 const listOf = g => CAKES.filter(c => !g || inGroup(c, g)), groupOf = o => GROUPS.find(g => slug(g) === o)
+const SOME = ['025', '036', '003']                                            // the three that stand for all of them, the back one first
 const cakes = occasion => {
   const pick = groupOf(occasion), list = listOf(pick), at = pick ? 'for/' + slug(pick) + '/' : ''; if (occasion && !pick) return lost()
   return { name: 'cakes', part: pick || 'All', title: pick === 'Others' ? 'Other cakes' : pick ? pick + ' cakes' : 'Cakes', about: `${list.length} ${pick && pick !== 'Others' ? pick.toLowerCase() + ' ' : pick ? 'other ' : ''}cakes made by Charmaine.`, html: `${top('cakes')}${big('Cakes')}
-<nav aria-label="Occasion"><ul class="choices">${['All', ...GROUPS].map(o => { const on = o === (pick || 'All'), n = listOf(o === 'All' ? null : o).length; return `<li>${choice(`${o} ${n}`, '#/cakes' + (o === 'All' ? '' : '/for/' + slug(o)), on)}</li>` }).join('')}</ul></nav>
+<nav aria-label="Occasion"><ul class="kinds types">${['All', ...GROUPS].map(o => { const ids = o === 'All' ? SOME : [KINDS[o] || KINDS['Something else']]; return `<li ${placed(ids[0])}>${type(o, '#/cakes' + (o === 'All' ? '' : '/for/' + slug(o)), o === (pick || 'All'), ids)}</li>` }).join('')}</ul></nav>
 <ul class="cakes" data-part>${list.map(c => `<li ${placed(c.id)}><a href="#/cakes/${at}${c.slug}">${picture(c.id, alt(c))}${w(c.name, 'brown', 'class="name"')}</a></li>`).join('')}</ul>${foot()}` }
 }
 const cake = (s, occasion) => {

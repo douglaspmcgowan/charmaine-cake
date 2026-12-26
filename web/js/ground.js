@@ -2,12 +2,12 @@
 import { HAVE } from './have.js'
 import * as S from './shaders.js'
 import { relief } from './relief.js'
+import { file, picture } from './get.js'
 const HP = [3.9, 8.44], cache = new Map()                                          // the tall home picture; the wide one says its own size
 export async function unpack(url) {
-  const r = await (window.PRELOAD?.[url] || fetch(url)); if (!r.ok) throw new Error(url + ' ' + r.status); const head = await r.json(), pic = {}
+  const head = await (await file(url)).json(), pic = {}
   await Promise.all(Object.entries(head.files).map(async ([f, b]) => { pic[f] = await picture('data:image/webp;base64,' + b) })); return { head, pic }
 }
-export async function picture(src) { const i = new Image(); i.src = src; await i.decode(); return i }
 const get = url => { if (!cache.has(url)) cache.set(url, unpack(url).catch(e => { cache.delete(url); throw e })); return cache.get(url) }
 const root = new URL('../', import.meta.url).href, has = n => HAVE.ground?.includes(n), url = n => `${root}assets/ground/${n}.json`
 let P, loaded = '', wide = false
@@ -26,12 +26,12 @@ export async function page(g, kind) {                                           
 }
 export async function home(g, kind) {
   const n_ = homeOf(kind); if (loaded === n_) return; const real = has(n_), d = await get(url(n_)), first = !loaded; loaded = n_; if (!first && real) await button(g, kind)
-  for (const [k, n] of [['hl', 'low'], ['hd', 'detail'], ['hs', 'slope']]) if (d.pic[n]) swap(g, k, g.texture(0, 0, { from: d.pic[n] }))
+  for (const [k, n] of [['hl', 'low'], ['hd', 'detail'], ['hs', 'slope'], ['shadow', 'shadow']]) if (d.pic[n]) swap(g, k, g.texture(0, 0, { from: d.pic[n] }))
   g.G.HP = d.head.size || HP; Object.assign(G0, { size: g.G.HP, home: true })
 }
 export function forget(g) { loaded = ''; G0.home = false }
 // before a home ground is loaded the shaders still need something in every place
-export function blank(g) { for (const [k, c] of Object.entries({ pl: [240, 156, 170], pd: [128, 128, 128], ps: [128, 128, 128], hl: [240, 156, 170], hd: [128, 128, 128], hs: [128, 128, 128] })) if (!g.G[k]) g.G[k] = dot(g, ...c); g.G.PG ||= HP; g.G.HP ||= HP; g.G.fr ??= 1 }
+export function blank(g) { for (const [k, c] of Object.entries({ pl: [240, 156, 170], pd: [128, 128, 128], ps: [128, 128, 128], hl: [240, 156, 170], hd: [128, 128, 128], hs: [128, 128, 128], shadow: [204, 204, 204] })) if (!g.G[k]) g.G[k] = dot(g, ...c); g.G.PG ||= HP; g.G.HP ||= HP; g.G.fr ??= 1 }
 
 async function button(g, kind) {
   const f = kind + '-button'

@@ -3,7 +3,7 @@
 // Everything is measured with capitals 1 high. A piece is { set, uv, x, y, w, h, t0, t1 }: which pictures, where in them, where it goes, and when it is laid.
 import { relief } from './relief.js'
 import { HAVE } from './have.js'
-import { picture } from './ground.js'
+import { file as bring, picture } from './get.js'
 import { VS, SPLIT } from './shaders.js'
 const rnd = n => { const x = Math.sin(n * 127.1 + 3.7) * 43758.5453; return x - Math.floor(x) }
 let G, style = 'chunky', sets = {}, lines = new Map(), own = null, script = null                            // script: every word of the headings and buttons, joined up; their pictures are fetched when a page needs them
@@ -42,7 +42,7 @@ export const joined = () => !!script                                           /
 export const setting = () => style === 'cutouts' || style === 'ropes' ? 1 : 0       // laid down whole, piece by piece, or piped along its length
 let split; async function pair(file, w, h) { const i = await picture(root + file); split ||= G.program(VS, SPLIT); const c = G.texture(0, 0, { from: i }), a = G.target(w, h, { mips: true }), b = G.target(w >> 1, h >> 1, { mips: true }); G.draw(split, { c, half_: 0 }, a.f, w, h); G.draw(split, { c, half_: 1 }, b.f, w >> 1, h >> 1); for (const t of [a, b]) { G.mips(t.t); G.gl.deleteFramebuffer(t.f) } G.drop(c); return { ink: a.t, cast: b.t } }
 async function load(name) {
-  const twin = { loose: 'chunky', ropes: 'cutouts' }[name] || name, json = f => fetch(root + f).then(r => r.json()), [index, alphabet] = await Promise.all([json('index.json'), json('alphabet.json')]), a = alphabet[twin] || {}     // the script styles write the name; the small words with them come from their sister in capitals
+  const twin = { loose: 'chunky', ropes: 'cutouts' }[name] || name, json = f => bring(root + f).then(r => r.json()), [index, alphabet] = await Promise.all([json('index.json'), json('alphabet.json')]), a = alphabet[twin] || {}     // the script styles write the name; the small words with them come from their sister in capitals
 
   await Promise.all(['brown', 'cream'].map(async tone => {
     const t = a[tone]; if (!t) return; const [w, h] = t.px, c = t.cap * t.u, glyphs = new Map(); for (const [ch, all] of Object.entries(t.glyphs)) glyphs.set(ch, all.map(([x, y, gw, gh, ox, oy]) => ({ uv: [x / w, y / h, (x + gw) / w, (y + gh) / h], x: -ox / c, y: 1 - oy / c, w: gw / c, h: gh / c, adv: 0 })))
@@ -89,14 +89,14 @@ export function pieces(text, tone) {
   return out.map(([set, g, x, i], k) => { const dot = /[.,]/.test(s[i]), z = 1 + (dot ? 0 : some(i, 40) * size); return { set, turn: dot ? 0 : some(i, 0) * turn / 57.3, uv: g.uv, x: x + g.x + g.w * (1 - z) / 2, y: 1 + (g.y - 1) * z + (dot ? 0 : some(i, 80) * up), w: g.w * z, h: g.h * z, t0: k / n, t1: (k + 1) / n, i } })
 }
 // how a text is put on by hand: when each letter is, and how long it all takes. Sets t0 and t1 (0 to 1 of dur) on the pieces of its rows. step: how long until the next text is begun.
-// Piped: along its length, the nozzle lifted between words. Cut or rolled: one letter is brought, laid and pressed while the other hand fetches the next, so two are in the air at most, and never at an even pace.
+// Piped: along its length, the nozzle lifted between words. Cut or rolled: one letter is brought, laid and pressed while the other hand fetches the next, so few are in the air at once, and never at an even pace.
 // Small capitals are too many for that: they go down a word at a time, kept together as they were cut
 export function hands(rows, cap) {
   const big = cap > 30, all = rows.flatMap(r => r.pieces), chars = rows.reduce((s, r) => s + r.text.length, 0), n = rows.length
   if (!setting()) { const caps = rows.reduce((s, r) => s + (r.pieces[0]?.set.caps ? r.pieces.reduce((s, p) => s + p.set.caps, 0) : r.text.length * 2.2), 0), dur = big ? Math.min(2.4, .35 + .080 * caps) : Math.min(1, .2 + .038 * chars); return { dur, step: dur * (big ? .97 : .3) } }
-  const rolled = all.every(p => p.cut || p.word), single = rolled || big && chars <= 17, each = single ? big ? .86 : .70 : big ? .90 : .64, gap = single ? big ? .20 : .10 : big ? .24 : .12, sets = []
+  const rolled = all.every(p => p.cut || p.word), single = rolled || big && chars <= 17, each = single ? big ? .95 : .80 : big ? 1 : .76, gap = single ? big ? .30 : .12 : big ? .34 : .14, sets = []
   rows.forEach(r => { const ws = [], by = []; let w = 0; for (const c of spell(r.text)) { if (c === ' ') w++; else ws.push(w); by.push(w) } const known = r.pieces.every(p => p.i >= 0); r.pieces.forEach((p, i) => sets.push(single ? '' : known ? r.text + by[p.i] : ws.length !== r.pieces.length ? '' : r.text + ws[i])) })
-  let t = 0, g = 0; const own = [], at = all.map((p, i) => { if (i && !(sets[i] && sets[i] === sets[i - 1])) { g++; const q = rnd(g * 3.3 + chars); t += gap * (.62 + .60 * q + (q > .86 ? .5 : 0) + (p.new ? .5 : 0)) } own.push(sets[i] ? .42 + .16 * rnd(g * 5.1 + chars) : rnd(i * 5.1 + chars)); return t }), k = Math.min(1, (big ? 3.4 : 1) / (t || 1)), dur = t * k + .03 + each
+  let t = 0, g = 0; const own = [], at = all.map((p, i) => { if (i && !(sets[i] && sets[i] === sets[i - 1])) { g++; const q = rnd(g * 3.3 + chars); t += gap * (.62 + .60 * q + (q > .86 ? .5 : 0) + (p.new ? .5 : 0)) } own.push(sets[i] ? .42 + .16 * rnd(g * 5.1 + chars) : rnd(i * 5.1 + chars)); return t }), k = Math.min(1, (big ? 4.8 : 1.2) / (t || 1)), dur = t * k + .03 + each
   let i = 0; rows.forEach((r, j) => { r.pieces = r.pieces.map(p => { const a = at[i] * k; return { ...p, own: own[i++], t0: a / dur * n - j, t1: (a + each) / dur * n - j } }) }); return { dur, step: t * k + (big ? gap * 1.4 : .12) }        // stage.js spreads the rows over the time; here they share it
 }
 // break a text into lines no wider than max (capitals 1 high), as even as they can be

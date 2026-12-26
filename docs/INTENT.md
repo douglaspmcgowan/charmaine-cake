@@ -66,13 +66,15 @@ These lead over anything older on this page.
 
 - **All of it moves, none of it clicks into place.** The opening, the cakes and the buttons are made from start to finish. A tap makes the hands quicker and never jumps to the end. Nothing flashes, and nothing moves once it has been put down.
 - **A cake is never shown before it is made.** Press a cake that is new to the visitor and its empty board comes first.
-- **Letters go down one at a time**, each brought, touched down and pressed.
+- **Letters go down one at a time, on their own place.** A hand holds the letter just over where it belongs, lowers it, nudges it straight and presses it. Nothing ever flies in from the side or from off the screen, letters or cakes. This has been asked for more than once.
+- **Many small movements shape a thing.** A button is a lump pushed out by a dozen presses, each one seen. It never goes from a blob to a finished shape in one step.
+- **The kinds of cake are shown by cakes**, not by a row of words.
+- **The front page has the crown for now**, because the ledge in the icing was made for it. The taller cake with sugar flowers comes back when it has a ledge of its own. No steelpan for now.
 - **The mouse gets a hand's answer.** Resting on a cake lifts it and turns it at once. Resting on a button presses it a little.
 - **More small movements** in how a button is spread and a cake is built.
 - **A small change stays small.** Choosing a day changes that day. The rest of the page is not made again.
 - **Nothing touches anything it should not**, at any size, and chosen text looks like part of the cake.
 - **One design system** ([DESIGN.md](DESIGN.md)), checked by the tests.
-- **The front page has a cake with sugar flowers** that looks most like a cake.
 
 ## Questions to ask of every part
 

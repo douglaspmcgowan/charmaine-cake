@@ -65,10 +65,11 @@ Everything arrives by the same steps: the ground, then the words of a heading, t
 
 | Pace | Takes | What is seen |
 |---|---|---|
-| `button` | 0.85 frosting, 1.15 fondant | frosting: the knife goes over it twice, a narrow stroke and then the full width. Fondant: a ball is put down and pressed out in two pushes |
-| `label` | 0.62 frosting, 0.95 fondant | its words go on once there is something to put them on |
-| `page` | 3 frosting, 3.8 fondant at most | words one at a time: each is brought down, touches, and is pressed at two places |
-| `next` | 0.13 | cakes are set down one after another, with a small settle |
+| `button` | 1.8 frosting, 2.8 fondant | frosting: a dab, then six short strokes of the knife, each running into the one before. Fondant: a lump is lowered on and pushed out by fourteen finger presses, to one side and the other, then the corners, then along the edge. Each press moves the outline where it lands and leaves a dent, and the last ones smooth the dents. A small one takes a share of the time. One no longer wanted is gathered up the same way |
+| `brisk` | 0.62 of that | a button on a page that was turned to |
+| `label` | 1.55 frosting, 2.35 fondant | its words go on once there is something to put them on |
+| `page` | 3 frosting, 3.8 fondant at most | one letter at a time, never more than half a letter away from its own place: held just over it, lowered, one edge touches, laid down, nudged straight twice, pressed at the top, the middle and the foot |
+| `next` | 0.13 | cakes are set down one after another: held over the place, lowered, aimed, let down. Taken away, they are lifted straight up. Nothing comes in or goes out over an edge of the screen |
 | `board` | 0.78 | a cake's own page: its board is set down empty, and the cake is built on it |
 | `rest` | 0.11 | a cake under the mouse is lifted a little and turned, push after push |
 | `small` | 1 | a change inside a page lays only what is new. What was there stays |
@@ -86,7 +87,8 @@ All in `web/js/parts.js`, shown in every state at `#/parts`. [MAP.md](MAP.md) li
 | Link | resting, reached by keyboard, off |
 | Less and more | resting, pressed |
 | Menu | resting, where you are (pressed in) |
-| Choice, Occasion, Day | resting, chosen (lemon), day past |
+| Kind of cake | a cake of that kind over its name; chosen: the name on lemon. All of them: three cakes together |
+| Occasion, Day | resting, chosen (lemon), day past |
 | Field, Long field | empty, filled, being typed in (deeper, with a mark of icing at the caret) |
 | Chosen text | on a strip of lemon, one to a row |
 | Words | text |

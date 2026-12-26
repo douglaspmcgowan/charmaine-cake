@@ -1,5 +1,5 @@
 // smooth.js: the fondant way of changing page. A palm is pressed on the place that was touched, then on the places round it, one after another.
-// Under each the old words flatten into the sheet and are smoothed away. Cakes are lifted off as the palm reaches them and carried to the nearest edge; new ones are set down where the sheet is smooth.
+// Under each the old words flatten into the sheet and are smoothed away. Cakes are lifted off as the palm reaches them and taken straight up; new ones are set down where the sheet is smooth.
 import { away, setDown } from './hands.js'
 export default {
   name: 'smooth', way: 1, dur: .95,

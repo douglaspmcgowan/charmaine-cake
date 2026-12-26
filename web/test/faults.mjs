@@ -50,7 +50,7 @@ const FAULTS = [
   ['the icing burns out when the page is scrolled', 'web/js/stage.js', 'if (!stale) return; g.blend(null);', "if (!stale) return; g.blend('over');", 'pages'],
   ['a heading comes down on the line under it', 'web/style.css', 'margin:var(--s3) 0 .26em}', 'margin:var(--s3) 0 -.7em}', 'pages'],
   ['a size of letter outside the scale', 'web/style.css', '.about{text-align:center;font-size:var(--text)}', '.about{text-align:center;font-size:19px}', 'parts'],
-  ['a space outside the scale', 'web/style.css', 'margin:0 0 var(--s4)}\n.choice{', 'margin:0 0 31px}\n.choice{', 'parts'],
+  ['a space outside the scale', 'web/style.css', 'margin:0 -10px var(--s6)}', 'margin:0 -10px 31px}', 'parts'],
   ['a pace that the design system does not know', 'web/js/pace.js', 'small: 1,', 'small: 2,', 'parts'],
   ['a cake under the mouse waits before it turns', 'web/js/main.js', 'hover.t.round() }, PACE.rest * 1000)', 'hover.t.round() }, 2000)', 'pages'],
   ['orders are open to everyone', 'web/deploy/api/orders.js', 'if (!may(req)) return req.query', 'if (false) return req.query', 'f'],
@@ -59,7 +59,9 @@ const FAULTS = [
   ['a saved order comes back as a new one', 'web/deploy/api/orders.js', 'at: new Date(at).toISOString()', 'at: new Date().toISOString()', 'f'],
   ['a sent order has no number', 'web/js/order.js', 'number: number(id) })', "number: '' })", 'f'],
   ['the answers of a sent order are forgotten', 'web/js/order.js', 'answers = rows(name)', 'answers = [].concat([])', 'f'],
-  ['orders without end are taken', 'web/deploy/api/order.js', 'late.length >= HOUR', 'late.length >= 1e9', 'f']
+  ['orders without end are taken', 'web/deploy/api/order.js', 'late.length >= HOUR', 'late.length >= 1e9', 'f'],
+  ['letters fly in from afar', 'web/js/shaders.js', 'float up=.42*', 'float up=4.2*', 'parts'],
+  ['a cake comes in over the edge', 'web/js/turns/hands.js', 'by: [.045 * s * aim', 'by: [3 * s * aim', 'parts']
 ]
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'faults-')), missed = []; let n = 0
 try {
