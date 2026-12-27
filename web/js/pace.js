@@ -6,6 +6,7 @@ export const PACE = {
   small: 1,                                       // what changed inside a page, such as another month
   next: .13,                                      // from one cake to the next
   rest: .11,                                      // the mouse rests on a cake this long before it is turned
+  opening: 4,                                     // the icing is made, from the first lump to the ledge
   board: .78,                                     // an empty board stands before the cake is built on it
   hurry: 4,                                       // times faster, after a tap on the opening
   brisk: .62,                                     // share of a button's time on a page that was turned to: the hands are warm by then

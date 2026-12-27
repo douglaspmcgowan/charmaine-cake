@@ -64,6 +64,7 @@ These lead over anything older on this page.
 
 ## Asked for on 26 December
 
+- **The whole sheet is made, for everyone.** The opening starts with the first lump and ends with the ledge, on every phone, tablet and window. A visitor who only sees the ledge being made has missed the point of it.
 - **All of it moves, none of it clicks into place.** The opening, the cakes and the buttons are made from start to finish. A tap makes the hands quicker and never jumps to the end. Nothing flashes, and nothing moves once it has been put down.
 - **A cake is never shown before it is made.** Press a cake that is new to the visitor and its empty board comes first.
 - **Letters go down one at a time, on their own place.** A hand holds the letter just over where it belongs, lowers it, nudges it straight and presses it. Nothing ever flies in from the side or from off the screen, letters or cakes. This has been asked for more than once.

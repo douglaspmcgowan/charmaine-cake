@@ -38,7 +38,7 @@ Home page films: timelapse 13 min, covered 15, moulded 21.
 ## Format
 
 Colour in the left half, cover in the right, not premultiplied, shadow in the cover, h264, yuv420p, bt709.
-Gallery halves are 480 x 480 and framed as `site/assets/cakes/NNN.webp`; the last picture is that still.
+Gallery halves are 480 x 480 and framed as `kitchen/stills/NNN.webp`; the last picture is that still.
 Home halves are 480 wide and as tall as their box needs. Each has its own box: use `box_css` in `index.json`.
 
 ## What was learned

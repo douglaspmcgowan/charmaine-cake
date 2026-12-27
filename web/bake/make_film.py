@@ -1,7 +1,7 @@
 """make_film.py: how a cake being made is framed, drawn on nothing and packed into a film.
 
 A film is two pictures side by side: colour on the left, cover on the right. The cake covers fully; its shadow is dark colour with partial cover.
-Two poses: 'site' is framed exactly like site/assets/cakes/NNN.webp; 'home' is the cake sunk in the icing of the home page (036 only).
+Two poses: 'site' is framed exactly like kitchen/stills/NNN.webp; 'home' is the cake sunk in the icing of the home page (036 only).
 """
 import sys, os, json, math, time, subprocess
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, '..', '..'); sys.dont_write_bytecode = True

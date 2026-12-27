@@ -170,7 +170,7 @@ def text(s, size=.3, m=None, f='hand', t=.03, bev=.008, fat=0, space=1):
 GLYPHS = None
 def wire(s, size, w, m, thick=0):                                     # script drawn along the site's own piping paths, in x and y, centred. thick=1 keeps the brush widths
     global GLYPHS
-    if GLYPHS is None: import json, re; t = open(os.path.join(HERE, '../../site/js/glyphs.js')).read(); GLYPHS = json.loads(t[t.index('{', t.index('GLYPHS')):t.rindex('}') + 1])
+    if GLYPHS is None: import json, re; t = open(os.path.join(HERE, '../glyphs.js')).read(); GLYPHS = json.loads(t[t.index('{', t.index('GLYPHS')):t.rindex('}') + 1])
     x, L = 0, []
     for ch in s:
         g = GLYPHS.get(ch)

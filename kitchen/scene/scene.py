@@ -89,7 +89,7 @@ def icing(kind, c=None):
 
 def pen(text, size, x, y):
     """The path the nozzle takes: every stroke of every letter in writing order, as (x, y, radius)."""
-    import json; t = open(os.path.join(kit.HERE, '../../site/js/glyphs.js')).read(); G = json.loads(t[t.index('{', t.index('GLYPHS')):t.rindex('}') + 1]); at, out = 0, []
+    import json; t = open(os.path.join(kit.HERE, '../glyphs.js')).read(); G = json.loads(t[t.index('{', t.index('GLYPHS')):t.rindex('}') + 1]); at, out = 0, []
     for ch in text:
         g = G.get(ch)
         if not g: at += 260; continue

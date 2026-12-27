@@ -22,8 +22,8 @@ const TOLD = { role: 'slider', tabindex: 0, 'aria-valuemin': 0, 'aria-valuemax':
 function plain() { main.querySelectorAll('[data-turns]').forEach(t => canTurn(t, false)); html.classList.remove('wait', 'soon'); html.style.background = ''; html.classList.add('drawn'); main.querySelectorAll('[data-cake]').forEach(face) }
 
 // ---- the size of things
-// The wide home picture (13.4 x 5.6 units) fills the window from top to bottom and its middle is in the middle; the tall one (3.9 x 8.44) fills it from side to side. gap: how much more than the picture the window shows
-const homeView = (w, h) => { const wide = w / h > .95; if (wide) { const k = Math.max(w / 13.4, Math.min(h / 5.6, w / 7)); return { wide, k, x: w / 2 - 6.7 * k, y: (h - 5.6 * k) / 2, gap: [0, Math.max(0, (h / k - 5.6) / 2)] } } let k = Math.min(w / 3.9, h / 7.75); if (h > 8.44 * k && w / (h / 8.44) >= 3.6) k = h / 8.44; const full = 8.44 * k, x = w / 2 - 1.95 * k, y = h < full ? -(full - h) * .9 : (h - full) / 2; return { wide, k, x, y, gap: [Math.max(0, x / k), Math.max(0, y / k)] } }
+// The wide home picture (13.4 x 5.6 units) fills the window from top to bottom and its middle is in the middle; the tall one (3.9 x 8.44) fills it from side to side. web/index.html works out the same for the picture that stands there first: change both. gap: how much more than the picture the window shows
+const homeView = (w, h) => { const wide = w / h > .95; if (wide) { const k = Math.max(w / 13.4, Math.min(h / 5.6, w / 7.8)); return { wide, k, x: w / 2 - 6.7 * k, y: (h - 5.6 * k) / 2, gap: [0, Math.max(0, (h / k - 5.6) / 2)] } } let k = Math.min(w / 3.9, h / 7.75); if (h > 8.44 * k && w / (h / 8.44) >= 3.6) k = h / 8.44; const full = 8.44 * k, x = w / 2 - 1.95 * k, y = h < full ? -(full - h) * .9 : (h - full) / 2; return { wide, k, x, y, gap: [Math.max(0, x / k), Math.max(0, y / k)] } }
 // how far down the page the drawing begins. It stays with the window, but an iPhone moves it along with the page while its keyboard is open
 const down = () => scrollY + cv.getBoundingClientRect().top
 function measure() {
@@ -191,18 +191,20 @@ let skipping = null, cut = null; const skip = () => { if (!skipping) return fals
 
 // ---- the first time: icing, then words, then the cake, one flowing into the next. A tap makes it go faster
 const shown = (when = () => true) => requestAnimationFrame(() => requestAnimationFrame(function look() { if (!when()) return requestAnimationFrame(look); html.classList.add('drawn'); html.classList.remove('soon'); html.style.background = '' }))   // the canvas is seen only once something is drawn on it
+// once the canvas is seen and drawing runs evenly: three pictures in a row without a pause, or a second and a half at most
+const steady = () => new Promise(r => { let n = 0, was = 0, from = 0; requestAnimationFrame(function look(t) { if (html.classList.contains('drawn')) { from ||= t; n = t - was < 90 ? n + 1 : 0; if (n > 2 || t - from > 1500) return r() } was = t; requestAnimationFrame(look) }) })
 async function opening() {
-  const { X, g } = stage, home = page.name === 'home', wide = html.classList.contains('wide'), src = home && stage.view.gap[0] + stage.view.gap[1] < .06 ? art.loading(look.load + (wide ? '-wide' : '')) : null
+  const { X, g } = stage, home = page.name === 'home', wide = html.classList.contains('wide'), src = home ? art.loading(look.load + (wide ? '-wide' : '')) : null
   if (calm.matches || look.load === 'none' && look.cake === 'none' || html.classList.contains('soon') && performance.now() > 1050) {          // the last: the words have been there to read already, so they simply turn into icing
      X.done = true; X.waiting = false; X.on = true; lay(); stage.wake(.5); shown(); return }
   X.waiting = true; X.cakeLater = home;
   let icingDone, first = null; const iced = new Promise(r => icingDone = r)
-  if (!src) icingDone(); else { const f = first = art.film(g, src, { fps: 12 }); await new Promise(r => { if (f.v.readyState >= 1) r(); else { f.v.addEventListener('loadedmetadata', r, { once: true }); setTimeout(r, 3000) } }); const base = Math.max(.5, (f.length || 3) / 2.9) * SPEED.load; let fade = 1; f.pace(base); f.play()
-    X.load = { tick(dt) { f.tick(); if (f.over || f.length && f.time > f.length - .25 * f.rate) icingDone(); if (f.over) { fade -= dt / .22; if (fade <= 0) { X.load = null; f.end_() } } }, draw(g, P, v, w, h, under) { if (!f.ready) { g.clear(null, w, h, [.95, .93, .90, 1]); return true } under(); g.blend('over'); g.draw(P('load', S.VS, S.LOAD), { film: f.tex, film0: f.tex0, go: f.k, alpha: clamp(fade), V: v }, null, w, h); g.blend(null); return true } }; X.load.fast = () => f.pace(3 * base); X.load.end = () => { f.stop(); f.end_(); X.load = null; icingDone() } }
+  if (!src) icingDone(); else { const f = first = art.film(g, src, { fps: 12, held: true }); await new Promise(r => { if (f.v.readyState >= 1) r(); else { f.v.addEventListener('loadedmetadata', r, { once: true }); setTimeout(r, 3000) } }); const base = Math.max(.5, (f.length || 3) / PACE.opening) * SPEED.load; let fade = 1; f.pace(base); f.play()
+    X.load = { tick(dt) { f.tick(); if (f.over || f.length && f.time > f.length - .25 * f.rate) icingDone(); if (f.over) { fade -= dt / .22; if (fade <= 0) { X.load = null; f.end_() } } }, draw(g, P, v, w, h, under) { if (!f.ready) { g.clear(null, w, h, [.95, .93, .90, 1]); return true } under(); g.blend('over'); g.draw(P('load', S.VS, S.LOAD), { film: f.tex, film0: f.tex0, go: f.k, alpha: clamp(fade), V: v, gap: stage.view.gap, keep: wide ? [5, 2.1] : [1.35, 3] }, null, w, h); g.blend(null); return true } }; X.load.fast = () => f.pace(3 * base); X.load.end = () => { f.stop(); f.end_(); X.load = null; icingDone() } }
   const front = stage.items.cakes[0], made_ = home && front ? await filmed(front.id) : null
   if (!stage) return; const pg = page, on = () => stage && page === pg, over = () => { if (cut === stop) cut = null; skipping = null; X.fast = 1 }, stop = () => { X.waiting = X.cakeLater = false; X.load?.end(); if (made_ && front.film !== made_) made_.end_(); over() }; cut = stop
   skipping = () => { X.fast = PACE.hurry; X.load?.fast(); if (front?.film?.laid) front.film.pace(PACE.hurry); stage.wake(4) }                     // a tap: the hands work four times as fast, and nothing is jumped over: the cake still waits for its board
-  X.on = true; stage.wake(1); shown(() => !first || first.ready || first.over); await iced; if (!on()) return
+  X.on = true; stage.wake(1); shown(() => !first || first.ready || first.over); if (first) steady().then(() => first.go()); await iced; if (!on()) return
   X.waiting = false; lay(); stage.wake(3); if (!home) { setTimeout(() => on() && over(), 900); return }
   const start = X.time + (Math.max(0, ...stage.items.words.map(w => (w.start ?? 0) + w.dur)) - X.time) * .5; await new Promise(r => { const t = setInterval(() => { if (!on() || X.time >= start) { clearInterval(t); r() } }, 30) }); if (!on()) return
   X.cakeLater = false; if (made_) { await build(front, Promise.resolve(made_)); await made_.end; if (on()) over() } else { lay(); stage.wake(2); setTimeout(() => on() && over(), 900) }

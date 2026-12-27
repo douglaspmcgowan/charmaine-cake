@@ -21,4 +21,4 @@ if __name__ == '__main__':
         import collections; print(collections.Counter(x.kind for x in c.A)); print('main', [(x.name, x.kind, round(x.size, 2), x.t, x.each, bool(x.pattern)) for x in c.main]); print('start', round(c.start, 1))
         for k, q in c.runs: print(k[1:] if len(k) > 1 else ('unit', q[0][0].kind), 'x', len(q), 'at', min(x.t for u in q for x in u), 'to', max(x.t for u in q for x in u), 'each', q[0][0].each)
         sys.exit()
-    make(f'{a.id}-{a.way}', c.N, f, c.pose, 8, a.budget, only, a.samples, last=f'{ROOT}/site/assets/cakes/{a.id}.webp', meta=dict(id=a.id, way=a.way, box=f'the box of site/assets/cakes/{a.id}.webp'))
+    make(f'{a.id}-{a.way}', c.N, f, c.pose, 8, a.budget, only, a.samples, last=f'{ROOT}/kitchen/stills/{a.id}.webp', meta=dict(id=a.id, way=a.way, box=f'the box of kitchen/stills/{a.id}.webp'))

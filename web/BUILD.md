@@ -22,7 +22,7 @@ One unit is 100 css pixels, y down the page in the browser, up in Blender. Every
 
 1. **Ground**, `assets/ground/KIND-PLACE.json`: the icing with nothing on it, taken apart the way `experiments/e/layers.py` does (low, detail, slope, field, shadow). PLACE is `home` (3.9 x 8.44, the hill for the cake, with the button's yellow as its own layer) or `page` (7.8 x 16.88, no hill, no yellow, **repeats seamlessly both ways**, used for every scrolling page and for wide screens).
 2. **Words**, `assets/words/STYLE/SLUG.webp` with `index.json`: each line of text baked by Blender on flat icing, as colour + cover + the shade it casts, plus a map of when each spot is laid (0 to 1) so the browser can pipe it on or set it down.
-3. **Cakes**: `site/assets/cakes/NNN.webp` standing still; `assets/make/NNN-WAY.mp4` being made, on nothing (left half colour, right half cover, with its shadow as a separate strip or film).
+3. **Cakes**: `kitchen/stills/NNN.webp` standing still; `assets/make/NNN-WAY.mp4` being made, on nothing (left half colour, right half cover, with its shadow as a separate strip or film).
 4. **Loading**, `assets/load/NAME.mp4`: the whole home screen, bare board to finished bare ground with its ledge, no button and no words. Its last frame has to match the bare picture `ledge.py pack` writes (`ledge-NAME-KIND-ground.png`).
 
 ## Working together on one machine

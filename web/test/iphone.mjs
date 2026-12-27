@@ -44,7 +44,7 @@ try {
   for (const made of ['fondant', 'frosting']) {
     const more = `?made=${made}`, end = film(made); await sleep(1500)
     try {
-      await js(() => localStorage.clear()); await go('/' + more); for (const t of [1, 2, 3, 5]) { await sleep(t === 1 ? 600 : 1300); shot(`${made}-1-opening-${t}`) }
+      await js(() => localStorage.clear()); await go('/' + more); ok(await until(() => CAKE.stage.X.load && document.documentElement.classList.contains('drawn'), 20000), `${made}: the icing is made on opening`); for (const t of [1, 2, 3, 5]) { await sleep(t === 1 ? 600 : 1300); shot(`${made}-1-opening-${t}`) }
       ok(await iced(), `${made}: the home page is drawn`); await sleep(9000); shot(`${made}-2-home`)
       ok(await js(() => document.documentElement.scrollWidth <= innerWidth), `${made}: nothing runs off the side`)
       await tap('a', 'See the cakes'); ok(await isAt('/cakes'), `${made}: a tap opens the cakes`); await sleep(400); shot(`${made}-3-changing`); await sleep(4000); shot(`${made}-3-cakes`)

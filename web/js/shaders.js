@@ -260,9 +260,9 @@ void main(){vec2 u=vec2(gl_FragCoord.x/C.x,gl_FragCoord.y/C.y);vec2 s=vec2(u.x*t
  }else{vec4 k=palms(s);float m=k.x;vec4 c=textureLod(old,u,m*4.5);float a=1.-smoothstep(.45,1.,m);vec3 r=lit(k.zw*2.6)/lit(vec2(0.));o=vec4(c.rgb*a,a);float d=1.-min(r.g,1.),l=max(r.g-1.,0.);o=o*(1.-d*.75)+vec4(vec3(.55,.22,.30)*d*.75,d*.75);o.rgb+=l*.35*vec3(1.,.93,.92)*o.a+l*.18;}
 }`
 export const COPY = V3 + PREC + `in vec2 v;uniform sampler2D c;out vec4 o;void main(){o=texture(c,v);}`
-// A loading film laid exactly where the home icing will be, going over into it at the end; outside the picture it is not drawn: nothing is flipped.
-export const LOAD = V3 + PREC + `in vec2 v;uniform vec4 V;uniform sampler2D film,film0;uniform float alpha,go;out vec4 o;uniform vec2 HP;
-void main(){vec2 p=vec2(gl_FragCoord.x,V.w-gl_FragCoord.y)*V.x+V.yz;vec2 u=p/HP;float in_=step(0.,u.x)*step(u.x,1.)*step(0.,u.y)*step(u.y,1.);o=vec4(mix(texture(film0,clamp(u,.002,.998)).rgb,texture(film,clamp(u,.002,.998)).rgb,go)*alpha*in_,alpha*in_);}`
+// A loading film laid exactly where the home icing will be, going over into it at the end. Where the window shows more than the picture (gap), the plain dough between the middle (keep) and the edge is drawn wider, so the work always goes on to the edges of the screen; the middle, with the ledge, stays as it is
+export const LOAD = V3 + PREC + `in vec2 v;uniform vec4 V;uniform sampler2D film,film0;uniform float alpha,go;out vec4 o;uniform vec2 HP,gap,keep;
+void main(){vec2 p=vec2(gl_FragCoord.x,V.w-gl_FragCoord.y)*V.x+V.yz,q=abs(p-HP*.5),a=HP*.5-keep,b=a+gap,t=clamp((q-keep)/b,0.,1.);q=mix(q,keep+a*(.5*t+.5*(1.-pow(1.-t,2.*b/a-1.))),step(keep,q)*step(1e-4,gap));vec2 u=.5+sign(p-HP*.5)*q/HP;float in_=step(0.,u.x)*step(u.x,1.)*step(0.,u.y)*step(u.y,1.);o=vec4(mix(texture(film0,clamp(u,.002,.998)).rgb,texture(film,clamp(u,.002,.998)).rgb,go)*alpha*in_,alpha*in_);}`
 export const JOIN = V3 + PREC + `in vec2 v;uniform sampler2D c,a;out vec4 o;void main(){float k=texture(a,v).r;k=k<.008?0.:k;o=vec4(texture(c,v).rgb*k,k);}`
 // a baked picture of words has colour, then cover, then shade and time below each other: put them where the word shader reads them
 export const SPLIT = V3 + PREC + `in vec2 v;uniform sampler2D c;uniform float half_;out vec4 o;void main(){if(half_<.5)o=vec4(texture(c,vec2(v.x,v.y*.4)).rgb,texture(c,vec2(v.x,.4+v.y*.4)).r);else o=vec4(texture(c,vec2(v.x*.5,.8+v.y*.2)).r,texture(c,vec2(.5+v.x*.5,.8+v.y*.2)).r,0.,1.);}`

@@ -6,6 +6,6 @@ set -u; here=$(cd "$(dirname "$0")" && pwd); script=experiments/$1; shift; who=$
 exec 8>"$tmp/cake-far"; flock 8
 host=${FAR_HOST:-$(cat "$(dirname "$EXP_WORK")/far/host")}   # its name stays out of the repository
 ssh_() { ssh -o BatchMode=yes -o ConnectTimeout=15 -o ServerAliveInterval=10 "$host" "$@"; }
-tar -C "$here/.." --exclude=__pycache__ -czf - $(cd "$here/.." && ls experiments/*.py experiments/?/*.py kitchen/scene/*.py kitchen/renders/*.py site/js/glyphs.js) | ssh_ "tar -C cake-render\\repo -xzf -" || { echo "the computer did not answer"; exit 9; }
+tar -C "$here/.." --exclude=__pycache__ -czf - $(cd "$here/.." && ls experiments/*.py experiments/?/*.py kitchen/scene/*.py kitchen/renders/*.py kitchen/glyphs.js) | ssh_ "tar -C cake-render\\repo -xzf -" || { echo "the computer did not answer"; exit 9; }
 timeout -k 5 $((limit + 60)) ssh -o BatchMode=yes "$host" "cake-render\\b45\\blender.exe -b --factory-startup --python cake-render\\run.py -- $who $script $limit $*" 2>&1 | grep -vE "initialization failed|Saved:|^Blender |\| *$|Fra:|^\s*$" | tail -40; code=${PIPESTATUS[0]}
 ssh_ "cd cake-render\\w\\$who && tar -czf - -T made.txt" 2>/dev/null | tar -C "$EXP_WORK" -xzf - 2>/dev/null; exit $code

@@ -63,7 +63,10 @@ const FAULTS = [
   ['letters fly in from afar', 'web/js/shaders.js', 'float up=.42*', 'float up=4.2*', 'parts'],
   ['a cake comes in over the edge', 'web/js/turns/hands.js', 'by: [.045 * s * aim', 'by: [3 * s * aim', 'parts'],
   ['the links at the end float in the middle of a short page', 'web/style.css', 'position:sticky;top:calc(100svh - 92px)', '', 'pages'],
-  ['a tap builds the cake before its board is down', 'web/js/main.js', 'if (front?.film?.laid)', 'if (front?.film)', 'pages']
+  ['a tap builds the cake before its board is down', 'web/js/main.js', 'if (front?.film?.laid)', 'if (front?.film)', 'pages'],
+  ['the icing is only made in windows of one shape', 'web/js/main.js', 'src = home ? art', 'src = home && stage.view.gap[0] < .06 ? art', 'pages'],
+  ['the icing is made before it can be seen', 'web/js/main.js', "{ fps: 12, held: true }", '{ fps: 12 }', 'pages'],
+  ['the first picture lies beside the film', 'web/index.html', 'h/7.75);', 'h/7.5);', 'pages']
 ]
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'faults-')), missed = []; let n = 0
 try {

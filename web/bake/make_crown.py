@@ -255,6 +255,6 @@ def film(way, home, budget, only, samples, size):
     if way == 'covered': fall_first = fall()
     S = Crown(home)
     if home: f = Home(box, size / (box[2] - box[0]), S.page); name = 'home-' + way; meta = dict(id='036', way=way, box=dict(x0=box[0], y0=box[1], x1=box[2], y1=box[3], unit='100 css px, middle of the page, y up'), box_css=dict(left=round((box[0] + 1.95) * 100), top=round((4.22 - box[3]) * 100), width=round((box[2] - box[0]) * 100), height=round((box[3] - box[1]) * 100), page='390 x 844')); last = None
-    else: f = Site('036', size); name = '036-' + way; meta = dict(id='036', way=way, box='the box of site/assets/cakes/036.webp'); last = f'{ROOT}/site/assets/cakes/036.webp'
+    else: f = Site('036', size); name = '036-' + way; meta = dict(id='036', way=way, box='the box of kitchen/stills/036.webp'); last = f'{ROOT}/kitchen/stills/036.webp'
     if way == 'timelapse': [painted(m) for m in {S.ring.o.material_slots[0].material, S.dots[0].o.material_slots[0].material}]
     make(name, n, f, lambda i: fn(S, i), fps, budget, only, samples, last=last, meta=meta)

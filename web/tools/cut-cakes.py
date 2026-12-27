@@ -1,9 +1,9 @@
-"""cut-cakes.py: take the painted shadow off the standing pictures in site/assets/cakes, so the page can cast its own.
+"""cut-cakes.py: take the painted shadow off the standing pictures in kitchen/stills, so the page can cast its own.
 Run from the repository root. Writes web/assets/cakes/NNN.webp, same size and place, only the cake."""
 import glob, os, numpy as np
 from PIL import Image
 from scipy.ndimage import binary_dilation, distance_transform_edt as edt, label
-for f in sorted(glob.glob('site/assets/cakes/*.webp')):
+for f in sorted(glob.glob('kitchen/stills/*.webp')):
     a = np.asarray(Image.open(f).convert('RGBA'), np.float32) / 255; c, al = a[..., :3], a[..., 3]
     core = al > .93; L, n = label(core, np.ones((3, 3))); size = np.bincount(L.ravel()); keep = size > 12; keep[0] = False; core = keep[L]
     rim = binary_dilation(core, iterations=2) & ~core                       # the soft edge of the cake itself
