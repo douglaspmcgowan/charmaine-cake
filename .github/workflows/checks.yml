@@ -1,0 +1,25 @@
+# Every check on each pull request, and once a week with a look for known faults in the two packages the checks use.
+name: Checks
+on:
+  pull_request:
+  schedule:
+    - cron: '17 13 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm audit
+      - run: npx playwright install --with-deps chromium
+      - run: npm test

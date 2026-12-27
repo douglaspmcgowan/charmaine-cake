@@ -1,0 +1,9 @@
+__pycache__/
+experiments/__pycache__/
+media-inbox/crops/050.png
+media-inbox/feed-strip.png
+media-inbox/originals/
+packed/
+kitchen/ground/work/page-v1/
+dist/
+node_modules/

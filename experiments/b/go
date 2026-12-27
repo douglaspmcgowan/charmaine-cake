@@ -1,0 +1,3 @@
+#!/bin/bash
+# go FILE.py ARGS…: run one of these on its place in the queue.
+export S=/tmp/claude-0/s/586347289971/scratchpad; export CAKE_FONTS=$S EXP_WORK=$S/exp-b; H=$(dirname "$(readlink -f "$0")"); exec "$H/../slot" $S/bl/bin/python "$H/$1" "${@:2}"
