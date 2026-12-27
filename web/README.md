@@ -44,7 +44,7 @@ The HTML is real: links, headings, fields. One canvas behind it draws all of it 
 | `js/ground.js`, `js/words.js`, `js/cakeart.js` | the baked icing, letters and cakes |
 | `js/shaders.js`, `js/gl.js`, `js/turns/` | the drawing itself, and how one page becomes the next |
 
-After adding a file to `assets/ground`, `load`, `make` or `words`, run `tools/have.sh`. `tools/turns.py DIR` packs the pictures of a cake seen from all round.
+After adding a file to `assets/ground`, `load`, `make` or `words`, run `tools/have.sh`. `tools/first.py NAME` adds the board around the first picture of a new opening. `tools/turns.py DIR` packs the pictures of a cake seen from all round.
 
 ## Going live
 

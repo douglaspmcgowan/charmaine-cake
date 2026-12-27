@@ -66,7 +66,9 @@ const FAULTS = [
   ['a tap builds the cake before its board is down', 'web/js/main.js', 'if (front?.film?.laid)', 'if (front?.film)', 'pages'],
   ['the icing is only made in windows of one shape', 'web/js/main.js', 'src = home ? art', 'src = home && stage.view.gap[0] < .06 ? art', 'pages'],
   ['the icing is made before it can be seen', 'web/js/main.js', "{ fps: 12, held: true }", '{ fps: 12 }', 'pages'],
-  ['the first picture lies beside the film', 'web/index.html', 'h/7.75);', 'h/7.5);', 'pages']
+  ['the first picture lies beside the film', 'web/index.html', 'h/7.75);', 'h/7.5);', 'pages'],
+  ['a phone that plays no film waits for ever', 'web/js/cakeart.js', 'still > 5', 'still > 5e9', 'pages'],
+  ['the board of the first picture ends before the window', 'web/index.html', 'A=1.8', 'A=0', 'pages']
 ]
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'faults-')), missed = []; let n = 0
 try {
