@@ -50,11 +50,9 @@ After adding a file to `assets/ground`, `load`, `make` or `words`, run `tools/ha
 
 The live site is https://charmaines-cakes.vercel.app (fondant; `?made=frosting` shows the other look).
 
-    node web/tools/build.mjs dist https://ADDRESS
-    node web/tools/deploy.mjs https://ADDRESS
-    LIVE=https://ADDRESS node web/test/live.mjs
+    npm run release
 
-The first writes every page as its own file, the second sends them to Vercel, the third checks the live site. The Vercel project is not joined to this repository, so a push changes nothing that visitors see. To go back, promote the earlier deployment in Vercel. Faults on the live site are lines with `page-problem` in its log.
+It builds every page as its own file, sends them to Vercel, waits until they are live and checks them. It needs everything in `web/` committed, and `VERCEL_TOKEN` and `VERCEL_TEAM` set (see `web/tools/deploy.mjs`). For another address: `bash web/tools/release.sh https://ADDRESS`. The Vercel project is not joined to this repository, so a push changes nothing that visitors see. To go back, promote the earlier deployment in Vercel. Faults on the live site are lines with `page-problem` in its log.
 
 ### Orders
 

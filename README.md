@@ -22,4 +22,4 @@ Start with [docs/INTENT.md](docs/INTENT.md) for how it should look, [docs/SPEC.m
 | Pages and orders | pages, addresses, titles and the sitemap come from `web/js/cakes.js` and `web/js/pages.js`; saving, reading and restoring orders | emailing orders waits for a key | her phone, area, notice and prices |
 | Cakes | once drawn, one command each for the film, the turning and the clean edge | the way of making is chosen per cake (`web/makes.js`) | the 3D cake itself, from a photo: a new cake is a new scene in `kitchen/renders` |
 | Openings | the page plays any film at any window size | | the films: each is its own simulation, and another front cake needs a new ledge and eight films |
-| Quality | `npm test`, faults planted on purpose, and the iPhone simulator on every push | release is one build and one deploy command, run by hand | whether it looks right: a person has to look |
+| Quality | `npm test`, faults planted on purpose, and the iPhone simulator on every push | release is one command (`npm run release`), run by hand | whether it looks right: a person has to look |
