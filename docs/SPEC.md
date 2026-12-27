@@ -43,7 +43,8 @@ What the site has to do. The last column is the check that covers it: `site` is 
 | R15 | Both looks, fondant and frosting, do all of the above | site |
 | R18 | A cake that is new to the visitor is built on its empty board, and no picture of it finished shows before that | site |
 | R19 | A change inside a page, such as another day, lays only what changed | site |
-| R20 | On the front page the whole sheet of icing is made from the first lump, in a window of any size, and nothing of it happens before it can be seen. A phone that plays no film gets the finished page within seconds | site, iphone |
 | R20 | No two things touch on any page, at six window sizes, and every step shows its button without scrolling from 1280 by 800 up | site, live |
 | R21 | Sizes, spaces and paces come from the lists in `docs/DESIGN.md`, which match the code | parts |
 | R22 | The icing keeps its colour wherever the page is scrolled | site |
+| R23 | On the front page the whole sheet of icing is made from the first lump, in a window of any size, and nothing of it happens before it can be seen. A phone that plays no film gets the finished page within seconds, and so does one turned while the sheet is being made | site, iphone |
+| R24 | A release has a new name when anything that goes out has changed, so a release is never taken for live while the old one still is | site |

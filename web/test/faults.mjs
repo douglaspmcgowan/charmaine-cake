@@ -68,7 +68,10 @@ const FAULTS = [
   ['the icing is made before it can be seen', 'web/js/main.js', "{ fps: 12, held: true }", '{ fps: 12 }', 'pages'],
   ['the first picture lies beside the film', 'web/index.html', 'h/7.75);', 'h/7.5);', 'pages'],
   ['a phone that plays no film waits for ever', 'web/js/cakeart.js', 'still > 5', 'still > 5e9', 'pages'],
-  ['the board of the first picture ends before the window', 'web/index.html', 'A=1.8', 'A=0', 'pages']
+  ['the board of the first picture ends before the window', 'web/index.html', 'A=1.8', 'A=0', 'pages'],
+  ['a late answer from the film player stops the film', 'web/js/cakeart.js', 'go && v.pause()', 'v.pause()', 'pages'],
+  ['a turned phone keeps the film of the other shape', 'web/js/main.js', 'return X.load.end()', 'void 0', 'pages'],
+  ['the release is not named after the page itself', 'web/tools/build.mjs', "['index.html', ", '[', 'pages']
 ]
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'faults-')), missed = []; let n = 0
 try {
